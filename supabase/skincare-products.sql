@@ -8,3 +8,4 @@
 --   sunblock-anti-melasma-cream-combo  Forsvar SPF100 + Miracle Anti Melasma   Rs 1,699 (parts 1,930) cost 738
 --   acne-brightening-face-wash-combo   Miracle Anti Acne + Ragazza Brightening Rs 1,549 (parts 1,780) cost 680
 -- Buying both parts separately gets the same combo price automatically (place_order combo logic).
+-- 2026-11-30: Miracle melasma cream + acne face wash now lead with studio photos (*-studio.jpg, from myvitaminstore.pk); combos use *-v2.jpg.
