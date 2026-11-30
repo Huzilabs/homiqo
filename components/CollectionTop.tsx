@@ -56,13 +56,13 @@ export default function CollectionTop({
       <span className="inline-flex items-center gap-2 rounded-full bg-[#DCE8C2] px-4 py-1.5 text-[12px] font-bold uppercase tracking-[.14em] text-[#2F4A23]">
         <Leaf className="h-4 w-4" strokeWidth={1.8} /> {banner.badge}
       </span>
-      <h1 className="mt-4 whitespace-pre-line font-serif text-[44px] font-semibold leading-[0.98] tracking-[-0.01em] text-[#1F3B2A] sm:text-[58px] lg:text-[72px]">
+      <h1 className={`mt-4 whitespace-pre-line font-serif font-semibold leading-[0.98] tracking-[-0.01em] text-[#1F3B2A] ${banner.compact ? "text-[42px] sm:text-[50px] lg:text-[54px]" : "text-[44px] sm:text-[58px] lg:text-[72px]"}`}>
         {banner.title}
       </h1>
       <svg viewBox="0 0 260 14" className="mt-3 h-3 w-48 text-[#8DAE4E] sm:w-60" aria-hidden>
         <path d="M2 10 C 70 1, 170 1, 258 8" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" />
       </svg>
-      <p className="mt-4 max-w-md text-[16px] leading-relaxed text-ink/75 sm:text-[19px]">{banner.subtitle}</p>
+      <p className={`mt-4 text-[16px] leading-relaxed text-ink/75 ${banner.compact ? "max-w-[340px] lg:text-[16px]" : "max-w-md sm:text-[19px]"}`}>{banner.subtitle}</p>
       {banner.features?.length ? (
         <ul className="mt-6 flex flex-wrap gap-x-1 gap-y-4">
           {banner.features.map((f, i) => {
@@ -95,7 +95,7 @@ export default function CollectionTop({
             style={{ "--hero-h": `min(480px, ${((banner.photo.h / banner.photo.w) * 100).toFixed(2)}vw)` } as React.CSSProperties}
           >
             <div className="hidden lg:absolute lg:left-12 lg:top-6 lg:block">{crumbs}</div>
-            <div className="pb-8 pt-1 lg:max-w-[520px] lg:py-12">{heroText}</div>
+            <div className={`pb-8 pt-1 lg:py-12 ${banner.compact ? "lg:max-w-[380px] lg:pb-6 lg:pt-10" : "lg:max-w-[520px]"}`}>{heroText}</div>
           </div>
         </section>
       ) : banner ? (

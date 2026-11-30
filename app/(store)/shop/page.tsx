@@ -52,6 +52,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Params 
         heroAlt={hero?.name || "Homiqo products"}
         banner={q ? undefined : {
           layout: "bg",
+          compact: true,
           photo: { src: "/products/hero-shop.jpg", w: 2000, h: 484 },
           badge: "The Homiqo collection",
           title: "Shop Our\nCollection",

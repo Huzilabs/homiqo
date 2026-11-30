@@ -20,6 +20,7 @@ export type HeroIcon = "droplet" | "sparkles" | "shield" | "sprout" | "sun" | "d
 export interface HeroBanner {
   /** "split": text left, photo right · "bg": the photo fills the hero (its left side is clear wall) and the text sits on it */
   layout?: "split" | "bg";
+  compact?: boolean; // smaller headline, for wide/short photos with little free wall (shop banner)
   photo: { src: string; w: number; h: number };
   badge: string;
   title: string; // "\n" = line break
