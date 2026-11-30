@@ -12,3 +12,4 @@
 -- 2026-11-30: owner-supplied photos for Folli-Grow, Forsvar, Ragazza (*-studio.jpg; Ragazza cropped to remove a distributor price badge); sunblock combo uses combo-sunblock-melasma-v3.jpg.
 -- 2026-11-30: combos now use designed banners combo-*-v4.jpg (cards + 'Save Rs 231' pill — update the image if the combo price changes).
 -- 2026-11-30: bundle_save = 300 on every single (non-combo) product, incl. the 5 skincare items.
+-- 2026-11-30: Folli-Grow images = only folli-grow-shampoo-v3.jpg (owner-supplied 800px photo; carries an AMFORIA.PK watermark — replace when a clean photo is available).
