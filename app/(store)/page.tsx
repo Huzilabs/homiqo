@@ -13,6 +13,7 @@ import { recentOrderCounts } from "@/lib/recent";
 import { getLatestReviews, getReviewStats } from "@/lib/reviews";
 import ReviewsShowcase from "@/components/ReviewsShowcase";
 import CategoryBento from "@/components/CategoryBento";
+import ProductGridMore from "@/components/ProductGridMore";
 import { supabaseConfigured } from "@/lib/supabase/server";
 import { discountPercent, formatPrice, previewVideo } from "@/lib/format";
 import { BANK, STORE } from "@/lib/config";
@@ -256,9 +257,7 @@ export default async function HomePage() {
       {/* ═════════ FULL RANGE ═════════ */}
       <section className="container-x pt-28 sm:pt-36">
         <SectionHead eyebrow="The full range" title="Everything for your home" href="/shop" />
-        <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
-          {products.map((p) => <ProductCard key={p.id} product={p} />)}
-        </div>
+        <ProductGridMore products={products} initial={8} />
       </section>
 
       {/* ═════════ HOW IT WORKS ═════════ */}
