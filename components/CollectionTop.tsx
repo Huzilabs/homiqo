@@ -90,9 +90,12 @@ export default function CollectionTop({
             <div className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-[#FDF3E6] to-transparent lg:hidden" />
             <div className="pointer-events-none absolute inset-y-0 left-0 hidden w-[42%] bg-gradient-to-r from-[#FBF1E3]/80 via-[#FBF1E3]/40 to-transparent lg:block" />
           </div>
-          <div className="container-x relative lg:flex lg:min-h-[480px] lg:items-center">
+          <div
+            className="container-x relative lg:flex lg:min-h-[var(--hero-h)] lg:items-center"
+            style={{ "--hero-h": `min(480px, ${((banner.photo.h / banner.photo.w) * 100).toFixed(2)}vw)` } as React.CSSProperties}
+          >
             <div className="hidden lg:absolute lg:left-12 lg:top-6 lg:block">{crumbs}</div>
-            <div className="pb-8 pt-1 lg:max-w-[520px] lg:py-14">{heroText}</div>
+            <div className="pb-8 pt-1 lg:max-w-[520px] lg:py-12">{heroText}</div>
           </div>
         </section>
       ) : banner ? (

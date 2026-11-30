@@ -73,7 +73,6 @@ export const CATEGORIES: CategoryInfo[] = [
       features: [
         { icon: "slice", label: "Even dicing & slicing" },
         { icon: "leaf", label: "No electricity needed" },
-        { icon: "tool", label: "Sharp knives at home" },
       ],
     },
     highlight: "faster prep",
@@ -99,7 +98,7 @@ export const CATEGORIES: CategoryInfo[] = [
     slug: "kitchen-storage",
     banner: {
       layout: "bg",
-      photo: { src: "/products/hero-storage.jpg", w: 1774, h: 887 },
+      photo: { src: "/products/hero-storage-v2.jpg", w: 1774, h: 887 },
       badge: "Kitchen storage",
       title: "Kitchen\nStorage",
       subtitle: "A place for everything. A calmer kitchen.",
