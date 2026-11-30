@@ -171,9 +171,9 @@ export default async function HomePage() {
       <section className="container-x pt-24 sm:pt-28">
         <div className="text-center">
           <p className="eyebrow">Shop by category</p>
-          <h2 className="h-section mt-4">Find your kitchen essentials</h2>
+          <h2 className="h-section mt-4">Find your home essentials</h2>
         </div>
-        <div className="mt-14 grid grid-cols-2 gap-x-5 gap-y-12 sm:grid-cols-3 lg:grid-cols-5">
+        <div className="mt-14 grid grid-cols-2 gap-x-5 gap-y-12 sm:grid-cols-3 lg:grid-cols-6">
           {categories.map((c) => (
             <Link key={c.name} href={categoryPath(c.name)} className="group flex flex-col items-center text-center">
               {/* Rounded square (not a circle) so square product photos — and the text on them — show in full */}
