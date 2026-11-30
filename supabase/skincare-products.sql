@@ -9,3 +9,4 @@
 --   acne-brightening-face-wash-combo   Miracle Anti Acne + Ragazza Brightening Rs 1,549 (parts 1,780) cost 680
 -- Buying both parts separately gets the same combo price automatically (place_order combo logic).
 -- 2026-11-30: Miracle melasma cream + acne face wash now lead with studio photos (*-studio.jpg, from myvitaminstore.pk); combos use *-v2.jpg.
+-- 2026-11-30: owner-supplied photos for Folli-Grow, Forsvar, Ragazza (*-studio.jpg; Ragazza cropped to remove a distributor price badge); sunblock combo uses combo-sunblock-melasma-v3.jpg.
