@@ -55,7 +55,7 @@ export default function ReviewsShowcase({ reviews, stats }: { reviews: ShowcaseR
                   <Star className="h-7 w-7 text-[#1E5B3A]" strokeWidth={1.5} />
                   <span className="leading-tight">
                     <b className="block text-[18px] text-ink">{stats.average.toFixed(1)}/5</b>
-                    <span className="text-[11.5px] text-ink/65">Average rating</span>
+                    <span className="whitespace-nowrap text-[11.5px] text-ink/65">Average rating</span>
                   </span>
                 </span>
               </div>
@@ -71,24 +71,27 @@ export default function ReviewsShowcase({ reviews, stats }: { reviews: ShowcaseR
               </span>
               <Stars rating={r.rating} size="h-[18px] w-[18px]" />
               <blockquote className="mt-3 line-clamp-4 flex-1 text-[15px] leading-relaxed text-ink/85" dir="auto">“{r.comment}”</blockquote>
-              <figcaption className="mt-4 flex items-center gap-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#1E5B3A] text-[15px] font-bold text-white">
-                  {(r.name || "?").trim().charAt(0).toUpperCase()}
-                </span>
-                <span className="min-w-0 flex-1 leading-tight">
-                  <span className="flex items-center gap-1 text-[14px] font-semibold text-ink">
-                    <span className="truncate">{r.name}</span>
-                    {r.verified && <BadgeCheck className="h-4 w-4 shrink-0 fill-[#1E8A4C] text-white" aria-label="Verified buyer" />}
+              <figcaption className="mt-4">
+                <span className="flex items-center gap-2.5">
+                  <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#1E5B3A] text-[14px] font-bold text-white">
+                    {(r.name || "?").trim().charAt(0).toUpperCase()}
                   </span>
-                  {r.product ? (
-                    <Link href={`/product/${r.product.slug}`} className="mt-0.5 line-clamp-2 text-[12px] text-ink/55 hover:text-brand-600">{r.product.name}</Link>
-                  ) : r.city ? (
-                    <span className="text-[12px] text-ink/55">{r.city}</span>
-                  ) : null}
+                  <span className="min-w-0 leading-tight">
+                    <span className="flex items-center gap-1 text-[14px] font-semibold text-ink">
+                      <span className="truncate">{r.name}</span>
+                      {r.verified && <BadgeCheck className="h-4 w-4 shrink-0 fill-[#1E8A4C] text-white" aria-label="Verified buyer" />}
+                    </span>
+                    {r.city && <span className="text-[12px] text-ink/50">{r.city}</span>}
+                  </span>
                 </span>
-                {r.product?.image && (
-                  <Link href={`/product/${r.product.slug}`} className="relative h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-[#F1F4E6]" aria-label={r.product.name}>
-                    <ProductImage src={r.product.image} alt={r.product.name} sizes="56px" />
+                {r.product && (
+                  <Link href={`/product/${r.product.slug}`} className="mt-3 flex items-center gap-2.5 rounded-xl bg-[#F4F7EC] p-1.5 pr-3 transition hover:bg-[#EAF0DC]">
+                    {r.product.image && (
+                      <span className="relative h-10 w-10 shrink-0 overflow-hidden rounded-lg bg-white">
+                        <ProductImage src={r.product.image} alt={r.product.name} sizes="40px" />
+                      </span>
+                    )}
+                    <span className="line-clamp-2 text-[12px] font-medium leading-snug text-ink/70">{r.product.name}</span>
                   </Link>
                 )}
               </figcaption>
