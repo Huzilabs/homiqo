@@ -86,6 +86,26 @@ export const CATEGORIES: CategoryInfo[] = [
       },
     ],
   },
+  {
+    name: "Skincare",
+    slug: "skincare",
+    title: "Skincare in Pakistan — Sunblock, Melasma Cream, Face Wash & Hair Fall Shampoo",
+    description:
+      "Neutec sunblock SPF 100, Miracle anti melasma cream, acne & brightening face wash and Folli-Grow hair fall shampoo. Cash on delivery in Pakistan.",
+    h1: "Skincare & hair care",
+    intro:
+      "Everyday care for face, skin and hair — sun protection, help with dark spots and acne, and an anti-hair fall shampoo. Delivered free with cash on delivery.",
+    sections: [
+      {
+        heading: "For dark spots and melasma",
+        body: "Use Miracle Anti Melasma Cream on the spots and Forsvar SPF 100 sunblock every day. Sun exposure makes dark spots darker, so the two work best together.",
+      },
+      {
+        heading: "Which face wash?",
+        body: "Choose Miracle Anti Acne Face Wash for oily skin and pimples, or Ragazza Brightening Face Wash for a dull, uneven skin tone.",
+      },
+    ],
+  },
 ];
 
 export const slugifyCategory = (name: string) =>

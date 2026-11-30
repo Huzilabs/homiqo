@@ -1,0 +1,5 @@
+-- 2026-11-30: new "Skincare" category with 5 products (price = MRP, stock 10 placeholder, Buy-2 saves Rs 100).
+-- Buying prices in product_costs: Folli-Grow 360, Forsvar SPF100 321, Miracle Anti Melasma 417,
+-- Miracle Anti Acne Face Wash 340, Ragazza Brightening Face Wash 340 (MRP 890 used; owner also mentioned 1090 / 417).
+-- Images: public/products/{folli-grow-shampoo,forsvar-sunscreen-spf100,miracle-anti-melasma-cream,
+--   miracle-anti-acne-face-wash,ragazza-brightening-face-wash}.jpg (cropped from the owner's photos).
