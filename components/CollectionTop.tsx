@@ -1,17 +1,6 @@
 import Link from "next/link";
 import { Banknote, Home, PackageOpen, RefreshCw, Tags, Truck } from "lucide-react";
 import ProductImage from "./ProductImage";
-import { categoryPath } from "@/lib/categories";
-import type { Product } from "@/lib/types";
-
-const SHORT: Record<string, string> = {
-  "Kitchen Appliances": "Appliances",
-  "Kitchen Tools": "Kitchen tools",
-  "Kitchen Storage": "Sink organizers",
-  "Home Cleaning": "Cleaning",
-  "Health & Care": "Health & care",
-  Skincare: "Skincare",
-};
 
 /** Title with one word on a green highlight, like "Skincare & hair care". */
 function Title({ text, highlight }: { text: string; highlight?: string }) {
@@ -27,7 +16,7 @@ function Title({ text, highlight }: { text: string; highlight?: string }) {
 }
 
 /**
- * Collection page top: hero (text + big photo), "shop by category" tiles and the slanted trust strip.
+ * Collection page top: hero (text + big photo) and the slanted trust strip.
  * Used by /shop and /category/<slug>.
  */
 export default function CollectionTop({
@@ -37,9 +26,6 @@ export default function CollectionTop({
   intro,
   heroImage,
   heroAlt,
-  all,
-  active,
-  sold = {},
 }: {
   crumb: string;
   title: string;
@@ -47,23 +33,11 @@ export default function CollectionTop({
   intro: string;
   heroImage?: string;
   heroAlt: string;
-  all: Product[];
-  active?: string; // category name, undefined = all
-  sold?: Record<string, number>; // orders this week, to pick each tile's best-selling photo
 }) {
-  // one tile per category, with that category's first single product photo
-  const cats = Array.from(new Set(all.map((p) => p.category))).map((name) => {
-    const inCat = all.filter((p) => p.category === name);
-    const singles = inCat.filter((p) => !(p.components || []).length && p.images[0]);
-    const best = [...singles].sort((a, b) => (sold[b.id] || 0) - (sold[a.id] || 0) || Number(b.is_featured) - Number(a.is_featured))[0];
-    const pic = (best || inCat[0])?.images[0];
-    return { name, pic, count: inCat.length };
-  });
-
   return (
     <>
       <section className="bg-cream">
-        <div className="container-x grid items-center gap-6 py-6 sm:py-8 lg:grid-cols-[1fr_1fr] lg:gap-12">
+        <div className="container-x grid items-center gap-6 py-6 sm:py-8 lg:pb-10 lg:grid-cols-[1fr_1fr] lg:gap-12">
           <div>
             <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[12.5px] text-ink/55">
               <Link href="/" aria-label="Home" className="hover:text-ink"><Home className="h-3.5 w-3.5" /></Link>
@@ -86,26 +60,6 @@ export default function CollectionTop({
           )}
         </div>
 
-        {/* shop by category */}
-        <div className="container-x pb-8">
-          <ul className="-mx-5 flex gap-3 overflow-x-auto px-5 pb-1 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-4 lg:grid-cols-6 sm:overflow-visible sm:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {cats.map((c) => {
-              const on = c.name === active;
-              return (
-                <li key={c.name} className="w-[38%] shrink-0 sm:w-auto">
-                  <Link href={categoryPath(c.name)} className="group block">
-                    <span className={`relative block aspect-[6/5] overflow-hidden rounded-xl bg-white ring-2 transition ${on ? "ring-brand-600" : "ring-transparent group-hover:ring-brand-200"}`}>
-                      {c.pic && <ProductImage src={c.pic} alt={c.name} sizes="(max-width: 640px) 40vw, 20vw" />}
-                    </span>
-                    <span className={`mt-2 block text-[13.5px] font-semibold sm:text-[14.5px] ${on ? "text-brand-600" : "text-ink"}`}>
-                      {SHORT[c.name] || c.name}
-                    </span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </div>
       </section>
 
       {/* slanted trust strip */}

@@ -51,7 +51,7 @@ export default async function CategoryPage({ params }: { params: Params }) {
   const { slug } = await params;
   const data = await load(slug);
   if (!data) notFound();
-  const { info, products, others, all } = data;
+  const { info, products, others } = data;
   const [sold, ratings] = await Promise.all([recentOrderCounts(), getReviewSummaries()]);
   // hero photo: a featured single product, else the first single product
   const singles = products.filter((p) => !(p.components || []).length && p.images[0]);
@@ -90,9 +90,6 @@ export default async function CategoryPage({ params }: { params: Params }) {
         intro={info.intro}
         heroImage={hero?.images[0]}
         heroAlt={hero?.name || info.h1}
-        all={all}
-        active={info.name}
-        sold={sold}
       />
 
       <div className="container-x pt-10">

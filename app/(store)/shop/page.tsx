@@ -50,8 +50,6 @@ export default async function ShopPage({ searchParams }: { searchParams: Params 
         intro="Kitchen gadgets, home helpers and skincare — every order ships free across Pakistan, and you pay cash when it arrives."
         heroImage={hero?.images[0]}
         heroAlt={hero?.name || "Homiqo products"}
-        all={all}
-        sold={sold}
       />
 
       <div className="container-x pt-10">

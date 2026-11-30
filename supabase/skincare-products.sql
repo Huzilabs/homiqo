@@ -14,3 +14,6 @@
 -- 2026-11-30: bundle_save = 300 on every single (non-combo) product, incl. the 5 skincare items.
 -- 2026-11-30: Folli-Grow images = only folli-grow-shampoo-v3.jpg (owner-supplied 800px photo; carries an AMFORIA.PK watermark — replace when a clean photo is available).
 -- 2026-11-30: Folli-Grow images = folli-grow-shampoo-v4.jpg (clean 1254px photo from the owner); watermarked v3 deleted.
+-- 2026-11-30: Ragazza Brightening Face Wash price 1090 (cost 417). Face wash combo re-priced to Rs 1,749
+--   (parts 890 + 1090 = 1980, keeps the "Save Rs 231" on its banner), cost 757.
+--   Main photos now owner banners: combo-face-wash-model-a/b.jpg, combo-sunblock-melasma-v5.jpg, folli-grow-shampoo-blue.jpg.
