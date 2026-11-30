@@ -17,9 +17,9 @@ type Params = Promise<{ category?: string; q?: string; sort?: string }>;
 export async function generateMetadata({ searchParams }: { searchParams: Params }): Promise<Metadata> {
   const { category, q, sort } = await searchParams;
   if (q) return { title: `Search: ${q}`, robots: { index: false, follow: true } };
-  const title = "Shop Kitchen Gadgets & Home Essentials Online in Pakistan";
+  const title = "Shop Kitchen Gadgets, Home Essentials & Skincare in Pakistan";
   const description =
-    "Browse all Homiqo products — vegetable choppers, electric choppers, coffee beaters, sink organizers, handheld vacuums and more. Cash on delivery across Pakistan.";
+    "Browse all Homiqo products — choppers, coffee beaters, sink organizers, handheld vacuums, skincare and more. Cash on delivery across Pakistan.";
   const canonical = category ? categoryPath(category) : "/shop";
   return {
     title,

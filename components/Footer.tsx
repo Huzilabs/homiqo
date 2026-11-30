@@ -9,7 +9,7 @@ export default function Footer() {
         <div className="flex flex-col items-center lg:items-start">
           <Image src="/logo-white.png" alt={STORE.name} width={280} height={86} className="h-12 w-auto" />
           <p className="mt-6 max-w-xs font-serif text-xl leading-snug text-white/90">
-            Thoughtful tools for the modern Pakistani kitchen.
+            Thoughtful essentials for the modern Pakistani home.
           </p>
           {STORE.whatsapp && (
             <a href={`https://wa.me/${STORE.whatsapp}`} target="_blank" rel="noopener noreferrer" className="btn-light mt-8">

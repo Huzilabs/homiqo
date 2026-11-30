@@ -10,7 +10,7 @@ const serif = Cormorant_Garamond({ subsets: ["latin"], weight: ["400", "500", "6
 export const metadata: Metadata = {
   metadataBase: new URL(STORE.siteUrl),
   title: { default: `${STORE.name} — Kitchen Gadgets & Home Essentials in Pakistan`, template: `%s | ${STORE.name}` },
-  description: `Shop kitchen gadgets online in Pakistan — vegetable choppers, electric choppers, coffee beaters, sink organizers & handheld vacuums. Cash on delivery nationwide.`,
+  description: `Shop kitchen gadgets, home essentials and skincare online in Pakistan — choppers, coffee beaters, sink organizers, handheld vacuums, sunblock & face wash. Cash on delivery nationwide.`,
   keywords: KEYWORDS,
   applicationName: STORE.name,
   openGraph: {

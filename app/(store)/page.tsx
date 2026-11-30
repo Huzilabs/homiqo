@@ -255,7 +255,7 @@ export default async function HomePage() {
 
       {/* ═════════ FULL RANGE ═════════ */}
       <section className="container-x pt-28 sm:pt-36">
-        <SectionHead eyebrow="The full range" title="Everything for the kitchen" href="/shop" />
+        <SectionHead eyebrow="The full range" title="Everything for your home" href="/shop" />
         <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
           {products.map((p) => <ProductCard key={p.id} product={p} />)}
         </div>
