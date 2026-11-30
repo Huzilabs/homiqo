@@ -135,7 +135,7 @@ export default async function HomePage() {
             </div>
             <Link href="/shop" className="shrink-0 text-sm font-semibold text-brand-700 hover:underline">Shop all →</Link>
           </div>
-          <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-6 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
             {bestSellers.map((p, i) => <ProductCard key={p.id} product={p} priority={i < 2} sold={counts[p.id] || 0} />)}
           </div>
         </section>
@@ -190,7 +190,7 @@ export default async function HomePage() {
       {/* ═════════ FEATURED EDIT ═════════ */}
       <section className="container-x pt-28 sm:pt-36">
         <SectionHead eyebrow="Featured collection" title="The Bestseller Edit" href="/shop" />
-        <div className="grid grid-cols-2 gap-x-4 gap-y-12 sm:gap-x-7 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
           {edit.map((p) => <ProductCard key={p.id} product={p} />)}
         </div>
       </section>
@@ -262,7 +262,7 @@ export default async function HomePage() {
       {/* ═════════ FULL RANGE ═════════ */}
       <section className="container-x pt-28 sm:pt-36">
         <SectionHead eyebrow="The full range" title="Everything for the kitchen" href="/shop" />
-        <div className="grid grid-cols-2 gap-x-4 gap-y-12 sm:gap-x-7 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
           {products.map((p) => <ProductCard key={p.id} product={p} />)}
         </div>
       </section>

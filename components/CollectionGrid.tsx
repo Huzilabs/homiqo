@@ -1,6 +1,6 @@
 "use client";
 import { useMemo, useState } from "react";
-import BoxProductCard from "./BoxProductCard";
+import ProductCard from "./ProductCard";
 import type { Product } from "@/lib/types";
 
 const SORTS = [
@@ -50,7 +50,7 @@ export default function CollectionGrid({
         </label>
       </div>
       <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
-        {list.map((p, i) => <BoxProductCard key={p.id} product={p} priority={i < 4} sold={sold[p.id]} rating={ratings[p.id]} />)}
+        {list.map((p, i) => <ProductCard key={p.id} product={p} priority={i < 4} sold={sold[p.id]} rating={ratings[p.id]} />)}
       </div>
     </>
   );

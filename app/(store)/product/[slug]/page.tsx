@@ -349,7 +349,7 @@ export default async function ProductPage({ params }: { params: Params }) {
             </div>
             <Link href={categoryPath(product.category)} className="link-arrow self-start sm:shrink-0 sm:self-auto sm:pb-2">All {product.category.toLowerCase()} →</Link>
           </div>
-          <div className="grid grid-cols-2 gap-x-4 gap-y-12 sm:gap-x-7 lg:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
             {related.map((p) => <ProductCard key={p.id} product={p} />)}
           </div>
         </section>
