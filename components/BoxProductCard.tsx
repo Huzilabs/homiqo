@@ -34,7 +34,6 @@ export default function BoxProductCard({
           ) : off > 0 ? (
             <span className="rounded bg-rose-600 px-2 py-0.5 text-[11px] font-bold text-white">-{off}%</span>
           ) : null}
-          {combo && !soldOut && <span className="rounded bg-accent-500 px-2 py-0.5 text-[11px] font-bold text-white">Combo</span>}
           {!combo && sold != null && sold >= 3 && !soldOut && (
             <span className="rounded bg-leaf-100 px-2 py-0.5 text-[11px] font-semibold text-leaf-600">Best seller</span>
           )}

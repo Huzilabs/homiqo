@@ -1,8 +1,17 @@
 import Link from "next/link";
 import { Banknote, Home, PackageOpen, RefreshCw, Tags, Truck } from "lucide-react";
 import ProductImage from "./ProductImage";
-import { categoryInfo, categoryPath } from "@/lib/categories";
+import { categoryPath } from "@/lib/categories";
 import type { Product } from "@/lib/types";
+
+const SHORT: Record<string, string> = {
+  "Kitchen Appliances": "Appliances",
+  "Kitchen Tools": "Kitchen tools",
+  "Kitchen Storage": "Sink organizers",
+  "Home Cleaning": "Cleaning",
+  "Health & Care": "Health & care",
+  Skincare: "Skincare",
+};
 
 /** Title with one word on a green highlight, like "Skincare & hair care". */
 function Title({ text, highlight }: { text: string; highlight?: string }) {
@@ -30,6 +39,7 @@ export default function CollectionTop({
   heroAlt,
   all,
   active,
+  sold = {},
 }: {
   crumb: string;
   title: string;
@@ -39,11 +49,14 @@ export default function CollectionTop({
   heroAlt: string;
   all: Product[];
   active?: string; // category name, undefined = all
+  sold?: Record<string, number>; // orders this week, to pick each tile's best-selling photo
 }) {
   // one tile per category, with that category's first single product photo
   const cats = Array.from(new Set(all.map((p) => p.category))).map((name) => {
     const inCat = all.filter((p) => p.category === name);
-    const pic = (inCat.find((p) => !(p.components || []).length && p.images[0]) || inCat[0])?.images[0];
+    const singles = inCat.filter((p) => !(p.components || []).length && p.images[0]);
+    const best = [...singles].sort((a, b) => (sold[b.id] || 0) - (sold[a.id] || 0) || Number(b.is_featured) - Number(a.is_featured))[0];
+    const pic = (best || inCat[0])?.images[0];
     return { name, pic, count: inCat.length };
   });
 
@@ -63,10 +76,10 @@ export default function CollectionTop({
             <p className="mt-4 max-w-xl text-[14.5px] leading-relaxed text-ink/65 sm:text-[15px]">{intro}</p>
           </div>
           {heroImage && (
-            <div className="relative hidden h-[300px] overflow-hidden rounded-2xl bg-gradient-to-br from-brand-50 via-white to-accent-50 lg:block">
+            <div className="relative hidden h-[340px] overflow-hidden rounded-2xl bg-gradient-to-br from-brand-50 via-white to-accent-50 lg:block">
               <div className="absolute -left-10 -top-10 h-48 w-48 rounded-full bg-brand-100/70" />
               <div className="absolute -bottom-12 -right-8 h-56 w-56 rounded-full bg-accent-100/70" />
-              <div className="absolute inset-6 mix-blend-multiply">
+              <div className="absolute inset-3 mix-blend-multiply">
                 <ProductImage src={heroImage} alt={heroAlt} sizes="560px" priority />
               </div>
             </div>
@@ -75,7 +88,7 @@ export default function CollectionTop({
 
         {/* shop by category */}
         <div className="container-x pb-8">
-          <ul className="-mx-5 flex gap-3 overflow-x-auto px-5 pb-1 sm:mx-0 sm:grid sm:grid-cols-5 sm:gap-4 sm:overflow-visible sm:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <ul className="-mx-5 flex gap-3 overflow-x-auto px-5 pb-1 sm:mx-0 sm:grid sm:grid-cols-3 sm:gap-4 lg:grid-cols-6 sm:overflow-visible sm:px-0 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {cats.map((c) => {
               const on = c.name === active;
               return (
@@ -85,7 +98,7 @@ export default function CollectionTop({
                       {c.pic && <ProductImage src={c.pic} alt={c.name} sizes="(max-width: 640px) 40vw, 20vw" />}
                     </span>
                     <span className={`mt-2 block text-[13.5px] font-semibold sm:text-[14.5px] ${on ? "text-brand-600" : "text-ink"}`}>
-                      {categoryInfo(c.name).h1.length <= 22 ? categoryInfo(c.name).h1 : c.name}
+                      {SHORT[c.name] || c.name}
                     </span>
                   </Link>
                 </li>

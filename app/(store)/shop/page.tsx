@@ -51,6 +51,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Params 
         heroImage={hero?.images[0]}
         heroAlt={hero?.name || "Homiqo products"}
         all={all}
+        sold={sold}
       />
 
       <div className="container-x pt-10">

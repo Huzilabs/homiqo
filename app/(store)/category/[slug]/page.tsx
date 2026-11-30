@@ -92,6 +92,7 @@ export default async function CategoryPage({ params }: { params: Params }) {
         heroAlt={hero?.name || info.h1}
         all={all}
         active={info.name}
+        sold={sold}
       />
 
       <div className="container-x pt-10">
