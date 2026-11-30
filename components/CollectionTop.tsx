@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Banknote, Home, PackageOpen, RefreshCw, Tags, Truck } from "lucide-react";
 import ProductImage from "./ProductImage";
@@ -26,6 +27,7 @@ export default function CollectionTop({
   intro,
   heroImage,
   heroAlt,
+  banner,
 }: {
   crumb: string;
   title: string;
@@ -33,19 +35,34 @@ export default function CollectionTop({
   intro: string;
   heroImage?: string;
   heroAlt: string;
+  banner?: string; // a designed full-width banner (has its own headline) instead of the text hero
 }) {
+  const crumbs = (
+    <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[12.5px] text-ink/55">
+      <Link href="/" aria-label="Home" className="hover:text-ink"><Home className="h-3.5 w-3.5" /></Link>
+      <span>/</span>
+      <Link href="/shop" className="hover:text-ink">Shop</Link>
+      <span>/</span>
+      <span className="text-ink/80">{crumb}</span>
+    </nav>
+  );
   return (
     <>
+      {banner ? (
+        <section className="bg-cream">
+          <div className="container-x pb-6 pt-4 sm:pb-8">
+            {crumbs}
+            <h1 className="sr-only">{title}</h1>
+            <div className="relative mt-3 aspect-[1920/819] overflow-hidden rounded-2xl">
+              <Image src={banner} alt={`${title} — ${intro}`} fill priority sizes="(max-width: 1280px) 100vw, 1240px" className="object-cover" />
+            </div>
+          </div>
+        </section>
+      ) : (
       <section className="bg-cream">
         <div className="container-x grid items-center gap-6 py-6 sm:py-8 lg:pb-10 lg:grid-cols-[1fr_1fr] lg:gap-12">
           <div>
-            <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[12.5px] text-ink/55">
-              <Link href="/" aria-label="Home" className="hover:text-ink"><Home className="h-3.5 w-3.5" /></Link>
-              <span>/</span>
-              <Link href="/shop" className="hover:text-ink">Shop</Link>
-              <span>/</span>
-              <span className="text-ink/80">{crumb}</span>
-            </nav>
+            {crumbs}
             <div className="mt-4"><Title text={title} highlight={highlight} /></div>
             <p className="mt-4 max-w-xl text-[14.5px] leading-relaxed text-ink/65 sm:text-[15px]">{intro}</p>
           </div>
@@ -59,8 +76,8 @@ export default function CollectionTop({
             </div>
           )}
         </div>
-
       </section>
+      )}
 
       {/* slanted trust strip */}
       <div className="relative z-10 -my-3 overflow-hidden py-3">

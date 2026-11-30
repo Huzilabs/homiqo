@@ -10,6 +10,7 @@ export interface CategoryInfo {
   description: string; // meta description, ≤ ~155 chars
   h1: string;
   highlight?: string; // word(s) of h1 shown on a green highlight
+  banner?: string; // designed hero banner image (1920×819), replaces the text hero
   intro: string;
   sections: { heading: string; body: string }[];
 }
@@ -94,6 +95,7 @@ export const CATEGORIES: CategoryInfo[] = [
   {
     name: "Skincare",
     slug: "skincare",
+    banner: "/products/skincare-hero.jpg",
     highlight: "Skincare",
     title: "Skincare in Pakistan — Sunblock, Melasma Cream, Face Wash & Hair Fall Shampoo",
     description:

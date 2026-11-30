@@ -90,6 +90,7 @@ export default async function CategoryPage({ params }: { params: Params }) {
         intro={info.intro}
         heroImage={hero?.images[0]}
         heroAlt={hero?.name || info.h1}
+        banner={info.banner}
       />
 
       <div className="container-x pt-10">
