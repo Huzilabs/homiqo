@@ -16,6 +16,7 @@ const nav = [
   { href: "/category/kitchen-tools", label: "Kitchen tools", match: (p: string) => p === "/category/kitchen-tools" },
   { href: "/category/kitchen-storage", label: "Sink organizers", match: (p: string) => p === "/category/kitchen-storage" },
   { href: "/category/home-cleaning", label: "Cleaning", match: (p: string) => p === "/category/home-cleaning" },
+  { href: "/category/skincare", label: "Skincare", match: (p: string) => p === "/category/skincare" },
   { href: "/contact", label: "Contact", match: (p: string) => p === "/contact" },
 ];
 
