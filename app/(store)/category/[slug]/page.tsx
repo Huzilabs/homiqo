@@ -1,13 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Banknote, RotateCcw, Truck } from "lucide-react";
 import ProductCard from "@/components/ProductCard";
-import ProductImage from "@/components/ProductImage";
 import TrackItemList from "@/components/TrackItemList";
 import { getProducts } from "@/lib/products";
 import { categoryInfo, categoryPath } from "@/lib/categories";
-import { formatPrice } from "@/lib/format";
 import { abs, breadcrumbJsonLd, ld } from "@/lib/seo";
 
 // Static, edge-cached; refreshed when products change (see /api/revalidate) or every 5 minutes
@@ -53,8 +50,6 @@ export default async function CategoryPage({ params }: { params: Params }) {
   if (!data) notFound();
   const { info, products, others } = data;
   const path = `/category/${info.slug}`;
-  // single products first (combo banners are busy), 3 photos
-  const heroImgs = [...products].filter((p) => p.images[0]).sort((a, b) => Number(!!(a.components || []).length) - Number(!!(b.components || []).length)).slice(0, 3);
 
   const jsonLd = [
     {
@@ -81,50 +76,29 @@ export default async function CategoryPage({ params }: { params: Params }) {
       <script type="application/ld+json" dangerouslySetInnerHTML={ld(jsonLd)} />
       <TrackItemList listId={info.slug} listName={info.name} products={products} />
 
-      <section className="bg-sand">
-        <div className="container-x grid items-center gap-6 py-7 sm:py-9 lg:grid-cols-[1.1fr_1fr] lg:gap-10">
-          <div>
-            <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-[11px] uppercase tracking-[.2em] text-ink/45">
-              <Link href="/" className="hover:text-ink">Home</Link>
-              <span>/</span>
-              <Link href="/shop" className="hover:text-ink">Shop</Link>
-              <span>/</span>
-              <span className="text-ink/80">{info.name}</span>
-            </nav>
-            <h1 className="mt-3 text-[30px] font-bold leading-tight tracking-tight text-ink sm:text-[38px]">{info.h1}</h1>
-            <p className="mt-2.5 max-w-xl text-[14px] leading-relaxed text-ink/65 sm:text-[15px]">{info.intro}</p>
-            <p className="mt-4 flex flex-wrap gap-2 text-[12px] font-semibold text-ink/75">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5"><Truck className="h-4 w-4 text-brand-600" strokeWidth={1.8} /> Free delivery</span>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5"><Banknote className="h-4 w-4 text-brand-600" strokeWidth={1.8} /> Cash on delivery</span>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5"><RotateCcw className="h-4 w-4 text-brand-600" strokeWidth={1.8} /> 7-day returns</span>
-            </p>
-          </div>
-          {/* a peek at what's inside: the first products' photos */}
-          {heroImgs.length > 0 && (
-            <div className="hidden grid-cols-3 gap-3 lg:grid">
-              {heroImgs.map((p) => (
-                <Link key={p.id} href={`/product/${p.slug}`} className="group relative aspect-square overflow-hidden rounded-xl bg-white shadow-sm">
-                  <ProductImage src={p.images[0]} alt={p.name} sizes="200px" />
-                  <span className="absolute inset-x-0 bottom-0 bg-white/90 px-2 py-1 text-center text-[12px] font-bold text-ink">{formatPrice(p.price)}</span>
-                </Link>
-              ))}
-            </div>
-          )}
+      <div className="container-x pt-6 sm:pt-8">
+        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-[11px] uppercase tracking-[.2em] text-ink/45">
+          <Link href="/" className="hover:text-ink">Home</Link>
+          <span>/</span>
+          <Link href="/shop" className="hover:text-ink">Shop</Link>
+          <span>/</span>
+          <span className="text-ink/80">{info.name}</span>
+        </nav>
+        <div className="mb-6 mt-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-ink/10 pb-4">
+          <h1 className="text-[26px] font-bold leading-tight tracking-tight text-ink sm:text-[32px]">{info.h1}</h1>
+          <p className="text-sm text-ink/55">{products.length} {products.length === 1 ? "product" : "products"}</p>
         </div>
-      </section>
-
-      <div className="container-x pt-8">
-        <p className="mb-6 text-sm text-ink/55">{products.length} {products.length === 1 ? "product" : "products"}</p>
         <div className="grid grid-cols-2 gap-x-4 gap-y-12 sm:gap-x-7 lg:grid-cols-4">
           {products.map((p, i) => <ProductCard key={p.id} product={p} priority={i < 4} />)}
         </div>
       </div>
 
-      {info.sections.length > 0 && (
+      {(
         <section className="container-x pt-24">
           <div className="grid gap-10 border-t border-ink/10 pt-14 lg:grid-cols-[1fr_2fr]">
-            <h2 className="h-section">Buying guide</h2>
+            <h2 className="h-section">{info.sections.length ? "Buying guide" : `About ${info.name.toLowerCase()}`}</h2>
             <div className="space-y-8">
+              <p className="text-[15px] leading-relaxed text-ink/70">{info.intro}</p>
               {info.sections.map((s) => (
                 <div key={s.heading}>
                   <h3 className="font-serif text-2xl font-medium text-ink">{s.heading}</h3>
