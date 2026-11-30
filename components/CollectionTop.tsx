@@ -35,7 +35,7 @@ export default function CollectionTop({
   intro: string;
   heroImage?: string;
   heroAlt: string;
-  banner?: string; // a designed full-width banner (has its own headline) instead of the text hero
+  banner?: { src: string; w: number; h: number }; // a designed full-width banner (has its own headline) instead of the text hero
 }) {
   const crumbs = (
     <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[12.5px] text-ink/55">
@@ -53,9 +53,15 @@ export default function CollectionTop({
           <div className="container-x pb-6 pt-4 sm:pb-8">
             {crumbs}
             <h1 className="sr-only">{title}</h1>
-            <div className="relative mt-3 aspect-[1920/819] overflow-hidden rounded-2xl">
-              <Image src={banner} alt={`${title} — ${intro}`} fill priority sizes="(max-width: 1280px) 100vw, 1240px" className="object-cover" />
-            </div>
+            <Image
+              src={banner.src}
+              alt={`${title} — ${intro}`}
+              width={banner.w}
+              height={banner.h}
+              priority
+              sizes="(max-width: 1280px) 100vw, 1240px"
+              className="mt-3 h-auto w-full rounded-2xl"
+            />
           </div>
         </section>
       ) : (

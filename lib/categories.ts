@@ -10,7 +10,7 @@ export interface CategoryInfo {
   description: string; // meta description, ≤ ~155 chars
   h1: string;
   highlight?: string; // word(s) of h1 shown on a green highlight
-  banner?: string; // designed hero banner image (1920×819), replaces the text hero
+  banner?: { src: string; w: number; h: number }; // designed hero banner image, replaces the text hero
   intro: string;
   sections: { heading: string; body: string }[];
 }
@@ -61,6 +61,7 @@ export const CATEGORIES: CategoryInfo[] = [
   {
     name: "Kitchen Storage",
     slug: "kitchen-storage",
+    banner: { src: "/products/kitchen-storage-hero.jpg", w: 1774, h: 887 },
     highlight: "organizers",
     title: "Kitchen Sink Organizers & Sink Racks in Pakistan",
     description:
@@ -95,7 +96,7 @@ export const CATEGORIES: CategoryInfo[] = [
   {
     name: "Skincare",
     slug: "skincare",
-    banner: "/products/skincare-hero.jpg",
+    banner: { src: "/products/skincare-hero.jpg", w: 1920, h: 819 },
     highlight: "Skincare",
     title: "Skincare in Pakistan — Sunblock, Melasma Cream, Face Wash & Hair Fall Shampoo",
     description:
