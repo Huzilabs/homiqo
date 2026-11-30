@@ -88,7 +88,7 @@ export default function CollectionTop({
               <div className="px-5 pt-3 sm:px-8 lg:hidden">{crumbs}</div>
               <div className="relative mt-3 aspect-[1155/819] lg:absolute lg:inset-0 lg:mt-0 lg:aspect-auto">
                 <Image src={banner.photo.src} alt={`${banner.title.replace("\n", " ")} — Homiqo`} fill priority sizes="(max-width: 1024px) 100vw, 60vw" className="object-cover object-left" />
-                <div className="pointer-events-none absolute inset-y-0 left-0 hidden w-40 bg-gradient-to-r from-[#FDF3E6] to-transparent lg:block" />
+                <div className="pointer-events-none absolute inset-y-0 left-0 hidden w-16 bg-gradient-to-r from-[#FDF3E6] to-transparent lg:block" />
                 <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#FDF3E6] to-transparent lg:hidden" />
               </div>
             </div>
