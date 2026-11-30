@@ -55,6 +55,14 @@ export async function getReviewSummaries() {
   return out;
 }
 
+/** All approved reviews: how many and the average star rating. */
+export async function getReviewStats() {
+  const all = await getAllApproved().catch(() => [] as Review[]);
+  const count = all.length;
+  const average = count ? Math.round((all.reduce((s, r) => s + r.rating, 0) / count) * 10) / 10 : 0;
+  return { count, average };
+}
+
 /** Review link sent to customers after delivery */
 export const reviewLink = (orderNumber: string, phone: string) =>
   `${STORE.siteUrl.replace(/\/$/, "")}/review/${encodeURIComponent(orderNumber)}?phone=${encodeURIComponent(phone)}`;

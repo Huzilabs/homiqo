@@ -10,8 +10,8 @@ import SetupNotice from "@/components/SetupNotice";
 import VideoShowcase from "@/components/VideoShowcase";
 import { getProducts } from "@/lib/products";
 import { recentOrderCounts } from "@/lib/recent";
-import { getLatestReviews } from "@/lib/reviews";
-import Stars from "@/components/Stars";
+import { getLatestReviews, getReviewStats } from "@/lib/reviews";
+import ReviewsShowcase from "@/components/ReviewsShowcase";
 import { supabaseConfigured } from "@/lib/supabase/server";
 import { discountPercent, formatPrice, previewVideo } from "@/lib/format";
 import { BANK, STORE } from "@/lib/config";
@@ -40,7 +40,7 @@ export default async function HomePage() {
   const products = await getProducts();
   if (products.length === 0) return <div className="container-x py-32 text-center font-serif text-3xl text-ink/50">The collection is being prepared.</div>;
 
-  const [counts, latestReviews] = await Promise.all([recentOrderCounts(), getLatestReviews(8)]);
+  const [counts, latestReviews, reviewStats] = await Promise.all([recentOrderCounts(), getLatestReviews(15), getReviewStats()]);
   const bestSellers = [...products].filter((p) => p.stock > 0).sort((a, b) => (counts[b.id] || 0) - (counts[a.id] || 0)).slice(0, 4);
   const productName = new Map(products.map((p) => [p.id, p]));
   const featured = products.filter((p) => p.is_featured);
@@ -160,28 +160,18 @@ export default async function HomePage() {
 
       {/* ═════════ REAL CUSTOMER REVIEWS ═════════ */}
       {latestReviews.length > 0 && (
-        <section className="pt-14 sm:pt-20">
-          <div className="container-x mb-5">
-            <p className="text-[12px] font-semibold uppercase tracking-[.16em] text-accent-600">What customers say</p>
-            <h2 className="mt-1 text-2xl font-bold text-ink sm:text-3xl">Real reviews from our customers</h2>
-          </div>
-          <div className="container-x flex snap-x gap-3 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-            {latestReviews.map((r) => {
+        <div className="mt-14 sm:mt-20">
+          <ReviewsShowcase
+            stats={reviewStats}
+            reviews={latestReviews.map((r) => {
               const prod = productName.get(r.product_id);
-              return (
-                <figure key={r.id} className="w-[260px] shrink-0 snap-start border border-ink/10 bg-white p-4 sm:w-[300px]">
-                  <Stars rating={r.rating} />
-                  <blockquote className="mt-2 line-clamp-4 text-[14px] leading-relaxed text-ink/80">“{r.comment}”</blockquote>
-                  <figcaption className="mt-3 text-[12.5px]">
-                    <span className="font-semibold text-ink">{r.name}</span>
-                    {r.city && <span className="text-ink/50"> · {r.city}</span>}
-                    {prod && <Link href={`/product/${prod.slug}`} className="mt-0.5 block truncate text-brand-700 hover:underline">{prod.name}</Link>}
-                  </figcaption>
-                </figure>
-              );
+              return {
+                id: r.id, name: r.name, city: r.city, rating: r.rating, comment: r.comment, verified: r.verified,
+                product: prod ? { name: prod.name, slug: prod.slug, image: prod.images[0] } : undefined,
+              };
             })}
-          </div>
-        </section>
+          />
+        </div>
       )}
 
       {/* ═════════ CATEGORIES ═════════ */}
