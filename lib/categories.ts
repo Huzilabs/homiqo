@@ -9,6 +9,7 @@ export interface CategoryInfo {
   title: string; // <title> (brand suffix is added by the layout template)
   description: string; // meta description, ≤ ~155 chars
   h1: string;
+  highlight?: string; // word(s) of h1 shown on a green highlight
   intro: string;
   sections: { heading: string; body: string }[];
 }
@@ -17,6 +18,7 @@ export const CATEGORIES: CategoryInfo[] = [
   {
     name: "Kitchen Appliances",
     slug: "kitchen-appliances",
+    highlight: "appliances",
     title: "Kitchen Appliances in Pakistan — Electric Choppers & Coffee Beaters",
     description:
       "Shop compact kitchen appliances in Pakistan: rechargeable electric choppers and coffee beaters / milk frothers. Cash on delivery nationwide.",
@@ -37,6 +39,7 @@ export const CATEGORIES: CategoryInfo[] = [
   {
     name: "Kitchen Tools",
     slug: "kitchen-tools",
+    highlight: "faster prep",
     title: "Kitchen Tools in Pakistan — Vegetable Choppers, Slicers & Knife Sharpeners",
     description:
       "Buy vegetable choppers, mandoline slicers and knife sharpeners online in Pakistan. Faster, safer food prep. Cash on delivery & 7-day returns.",
@@ -57,6 +60,7 @@ export const CATEGORIES: CategoryInfo[] = [
   {
     name: "Kitchen Storage",
     slug: "kitchen-storage",
+    highlight: "organizers",
     title: "Kitchen Sink Organizers & Sink Racks in Pakistan",
     description:
       "Kitchen sink organizers, sink racks and sponge holders that keep your counter dry and tidy. Order online in Pakistan with cash on delivery.",
@@ -73,6 +77,7 @@ export const CATEGORIES: CategoryInfo[] = [
   {
     name: "Home Cleaning",
     slug: "home-cleaning",
+    highlight: "cleaning",
     title: "Cordless Handheld Vacuum Cleaners in Pakistan — Car & Home",
     description:
       "Cordless handheld vacuum cleaners for car seats, sofas and quick clean-ups. USB rechargeable. Buy online in Pakistan with cash on delivery.",
@@ -89,6 +94,7 @@ export const CATEGORIES: CategoryInfo[] = [
   {
     name: "Skincare",
     slug: "skincare",
+    highlight: "Skincare",
     title: "Skincare in Pakistan — Sunblock, Melasma Cream, Face Wash & Hair Fall Shampoo",
     description:
       "Neutec sunblock SPF 100, Miracle anti melasma cream, acne & brightening face wash and Folli-Grow hair fall shampoo. Cash on delivery in Pakistan.",

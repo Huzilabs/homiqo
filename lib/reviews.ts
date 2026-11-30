@@ -42,6 +42,19 @@ export async function getProductReviews(productId: string) {
   return { reviews, count, average: Math.round(average * 10) / 10 };
 }
 
+/** Star rating per product (product id → average & count) for product grids. */
+export async function getReviewSummaries() {
+  const all = await getAllApproved().catch(() => [] as Review[]);
+  const out: Record<string, { average: number; count: number }> = {};
+  for (const r of all) {
+    const s = (out[r.product_id] ||= { average: 0, count: 0 });
+    s.average = (s.average * s.count + r.rating) / (s.count + 1);
+    s.count++;
+  }
+  for (const k in out) out[k].average = Math.round(out[k].average * 10) / 10;
+  return out;
+}
+
 /** Review link sent to customers after delivery */
 export const reviewLink = (orderNumber: string, phone: string) =>
   `${STORE.siteUrl.replace(/\/$/, "")}/review/${encodeURIComponent(orderNumber)}?phone=${encodeURIComponent(phone)}`;

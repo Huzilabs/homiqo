@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import ProductCard from "@/components/ProductCard";
+import CollectionGrid from "@/components/CollectionGrid";
+import CollectionTop from "@/components/CollectionTop";
+import { recentOrderCounts } from "@/lib/recent";
+import { getReviewSummaries } from "@/lib/reviews";
 import TrackItemList from "@/components/TrackItemList";
 import { getProducts } from "@/lib/products";
 import { categoryInfo, categoryPath } from "@/lib/categories";
@@ -17,7 +20,7 @@ async function load(slug: string) {
   const names = Array.from(new Set(products.map((p) => p.category)));
   const name = names.find((n) => categoryInfo(n).slug === slug);
   if (!name) return null;
-  return { info: categoryInfo(name), products: products.filter((p) => p.category === name), others: names.filter((n) => n !== name) };
+  return { info: categoryInfo(name), all: products, products: products.filter((p) => p.category === name), others: names.filter((n) => n !== name) };
 }
 
 export async function generateStaticParams() {
@@ -48,7 +51,11 @@ export default async function CategoryPage({ params }: { params: Params }) {
   const { slug } = await params;
   const data = await load(slug);
   if (!data) notFound();
-  const { info, products, others } = data;
+  const { info, products, others, all } = data;
+  const [sold, ratings] = await Promise.all([recentOrderCounts(), getReviewSummaries()]);
+  // hero photo: a featured single product, else the first single product
+  const singles = products.filter((p) => !(p.components || []).length && p.images[0]);
+  const hero = singles.find((p) => p.is_featured) || singles[0] || products[0];
   const path = `/category/${info.slug}`;
 
   const jsonLd = [
@@ -76,29 +83,26 @@ export default async function CategoryPage({ params }: { params: Params }) {
       <script type="application/ld+json" dangerouslySetInnerHTML={ld(jsonLd)} />
       <TrackItemList listId={info.slug} listName={info.name} products={products} />
 
-      <div className="container-x pt-6 sm:pt-8">
-        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-[11px] uppercase tracking-[.2em] text-ink/45">
-          <Link href="/" className="hover:text-ink">Home</Link>
-          <span>/</span>
-          <Link href="/shop" className="hover:text-ink">Shop</Link>
-          <span>/</span>
-          <span className="text-ink/80">{info.name}</span>
-        </nav>
-        <div className="mb-6 mt-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-ink/10 pb-4">
-          <h1 className="text-[26px] font-bold leading-tight tracking-tight text-ink sm:text-[32px]">{info.h1}</h1>
-          <p className="text-sm text-ink/55">{products.length} {products.length === 1 ? "product" : "products"}</p>
-        </div>
-        <div className="grid grid-cols-2 gap-x-4 gap-y-12 sm:gap-x-7 lg:grid-cols-4">
-          {products.map((p, i) => <ProductCard key={p.id} product={p} priority={i < 4} />)}
-        </div>
+      <CollectionTop
+        crumb={info.name}
+        title={info.h1}
+        highlight={info.highlight}
+        intro={info.intro}
+        heroImage={hero?.images[0]}
+        heroAlt={hero?.name || info.h1}
+        all={all}
+        active={info.name}
+      />
+
+      <div className="container-x pt-10">
+        <CollectionGrid products={products} sold={sold} ratings={ratings} />
       </div>
 
-      {(
+      {info.sections.length > 0 && (
         <section className="container-x pt-24">
           <div className="grid gap-10 border-t border-ink/10 pt-14 lg:grid-cols-[1fr_2fr]">
-            <h2 className="h-section">{info.sections.length ? "Buying guide" : `About ${info.name.toLowerCase()}`}</h2>
+            <h2 className="h-section">Buying guide</h2>
             <div className="space-y-8">
-              <p className="text-[15px] leading-relaxed text-ink/70">{info.intro}</p>
               {info.sections.map((s) => (
                 <div key={s.heading}>
                   <h3 className="font-serif text-2xl font-medium text-ink">{s.heading}</h3>
