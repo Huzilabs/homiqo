@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Banknote, PackageCheck, RotateCcw, Truck } from "lucide-react";
+import { ArrowRight, Banknote, CalendarDays, Leaf, PackageCheck, RefreshCw, RotateCcw, Truck } from "lucide-react";
 import { BigCountdown } from "@/components/UrgencyBox";
 import Faq from "@/components/Faq";
 import InViewVideo from "@/components/InViewVideo";
@@ -61,29 +61,46 @@ export default async function HomePage() {
       {/* ═════════ HERO — full-screen editorial split ═════════ */}
       {/* Square photo (the product images are square, so no white bars) + a text panel of the same height */}
       <section className="grid lg:grid-cols-[1fr_min(640px,calc(100svh-150px))]">
-        <div className="relative order-2 flex items-center bg-sand px-6 py-12 sm:px-12 lg:order-1 lg:px-[max(3rem,calc((100vw-1320px)/2+3rem))] lg:py-8">
-          <div className="max-w-[560px]">
-            <p className="eyebrow">Kitchen &amp; home gadgets · Pakistan</p>
-            <h1 className="mt-4 font-serif text-[2.6rem] font-medium leading-[1.05] tracking-[-.01em] text-ink sm:text-5xl lg:text-[3.5rem] xl:text-[3.9rem]">
-              Clever kitchen gadgets for the <em className="font-serif italic text-brand-600">heart</em> of your home
-            </h1>
-            <p className="mt-5 max-w-md text-base leading-relaxed text-ink/65">
-              Electric choppers, vegetable cutters, coffee beaters, sink organizers and cordless vacuums — delivered anywhere in Pakistan. Pay cash when it arrives.
+        <div className="relative order-2 flex items-center overflow-hidden bg-[#FBF5EC] px-6 py-12 sm:px-12 lg:order-1 lg:px-[max(3rem,calc((100vw-1320px)/2+3rem))] lg:py-8">
+          {/* soft leaves in the corners */}
+          <Leaf aria-hidden className="pointer-events-none absolute -left-6 bottom-10 h-28 w-28 -rotate-[30deg] fill-leaf-500/15 text-leaf-500/25" strokeWidth={1} />
+          <Leaf aria-hidden className="pointer-events-none absolute -right-4 -top-6 h-20 w-20 rotate-[140deg] fill-leaf-500/15 text-leaf-500/25" strokeWidth={1} />
+          <div className="relative max-w-[580px]">
+            <p className="flex items-center gap-4 text-[11px] font-bold uppercase tracking-[.26em] text-accent-600 sm:text-[12px]">
+              Premium home essentials in Pakistan
+              <span aria-hidden className="hidden h-px w-20 bg-accent-500/70 sm:block" />
             </p>
-            <div className="mt-7 flex flex-wrap items-center gap-x-8 gap-y-4">
+            <h1 className="mt-5 font-serif text-[2.7rem] font-medium leading-[1.04] tracking-[-.015em] text-[#123A2C] sm:text-5xl lg:text-[3.7rem] xl:text-[4.1rem]">
+              Clever kitchen gadgets for the{" "}
+              <span className="relative inline-block">
+                <svg aria-hidden viewBox="0 0 200 24" preserveAspectRatio="none" className="absolute -bottom-1 -left-2 h-[0.42em] w-[calc(100%+0.6rem)] text-[#B9D48A]/80">
+                  <path d="M3 15 C 40 6, 90 9, 130 8 S 185 10, 197 12 L 196 20 C 150 17, 90 19, 4 22 Z" fill="currentColor" />
+                </svg>
+                <em className="relative font-serif italic">heart</em>
+              </span>{" "}
+              of your home
+            </h1>
+            <p className="mt-6 max-w-[34rem] text-[15.5px] leading-relaxed text-ink/65 sm:text-[17px]">
+              Electric choppers, vegetable cutters, coffee beaters, sink organizers and more — delivered anywhere in Pakistan. Pay cash when it arrives.
+            </p>
+            <div className="mt-8 flex flex-wrap items-center gap-x-8 gap-y-4">
               <Link href="/shop" className="btn-primary">Shop now</Link>
               <a href="#watch" className="link-arrow">Watch it in action <ArrowRight className="h-3.5 w-3.5" /></a>
             </div>
-            <div className="mt-9 hidden grid-cols-3 border-t border-ink/10 pt-6 sm:grid">
+            <div className="mt-9 grid grid-cols-3 border-t border-ink/10 pt-6">
               {[
-                ["Cash on", "delivery"],
-                ["2–5 day", "delivery"],
-                ["7-day", "returns"],
-              ].map(([a, b]) => (
-                <p key={a} className="text-[11px] uppercase leading-relaxed tracking-[.2em] text-ink/55">
-                  <span className="block font-serif text-2xl normal-case tracking-normal text-ink">{a}</span>
-                  {b}
-                </p>
+                { Icon: Truck, a: "Cash on", b: "Delivery" },
+                { Icon: CalendarDays, a: "2–5 Day", b: "Delivery" },
+                { Icon: RefreshCw, a: "7-Day", b: "Returns" },
+              ].map(({ Icon, a, b }, i) => (
+                <div key={a} className={`flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:gap-3 ${i > 0 ? "border-l border-ink/10 pl-3 sm:pl-5" : ""}`}>
+                  <Icon className="h-7 w-7 shrink-0 text-[#1E5B3A] sm:h-9 sm:w-9" strokeWidth={1.6} />
+                  <p className="text-[13px] font-semibold leading-snug text-ink sm:text-[15px]">
+                    {a}
+                    <br />
+                    <span className="font-medium text-ink/80">{b}</span>
+                  </p>
+                </div>
               ))}
             </div>
           </div>
