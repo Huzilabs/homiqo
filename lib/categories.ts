@@ -10,7 +10,14 @@ export interface CategoryInfo {
   description: string; // meta description, ≤ ~155 chars
   h1: string;
   highlight?: string; // word(s) of h1 shown on a green highlight
-  banner?: { src: string; w: number; h: number }; // designed hero banner image, replaces the text hero
+  /** Designed hero: text built in HTML on the left, a product photo (no text in it) on the right. */
+  banner?: {
+    photo: { src: string; w: number; h: number };
+    badge: string;
+    title: string; // "\n" = line break
+    subtitle: string;
+    features?: { icon: "droplet" | "sparkles" | "shield" | "sprout" | "sun" | "drain" | "tool" | "tidy"; label: string }[];
+  };
   intro: string;
   sections: { heading: string; body: string }[];
 }
@@ -61,7 +68,17 @@ export const CATEGORIES: CategoryInfo[] = [
   {
     name: "Kitchen Storage",
     slug: "kitchen-storage",
-    banner: { src: "/products/kitchen-storage-hero.jpg", w: 1774, h: 887 },
+    banner: {
+      photo: { src: "/products/kitchen-storage-hero-photo.jpg", w: 1164, h: 887 },
+      badge: "Kitchen storage",
+      title: "Kitchen\nStorage",
+      subtitle: "A place for everything. A calmer kitchen.",
+      features: [
+        { icon: "drain", label: "Drains into the sink" },
+        { icon: "tool", label: "No drilling needed" },
+        { icon: "tidy", label: "Dry, tidy counter" },
+      ],
+    },
     highlight: "organizers",
     title: "Kitchen Sink Organizers & Sink Racks in Pakistan",
     description:
@@ -96,7 +113,19 @@ export const CATEGORIES: CategoryInfo[] = [
   {
     name: "Skincare",
     slug: "skincare",
-    banner: { src: "/products/skincare-hero.jpg", w: 1920, h: 819 },
+    banner: {
+      photo: { src: "/products/skincare-hero-photo.jpg", w: 1155, h: 819 },
+      badge: "Skincare collection",
+      title: "Complete\nSkincare Range",
+      subtitle: "Dermatologist-inspired care for clear, healthy and confident skin.",
+      features: [
+        { icon: "droplet", label: "Deep cleansing" },
+        { icon: "sparkles", label: "Brightening & even tone" },
+        { icon: "shield", label: "Acne & spot care" },
+        { icon: "sprout", label: "Hair fall control" },
+        { icon: "sun", label: "High sun protection" },
+      ],
+    },
     highlight: "Skincare",
     title: "Skincare in Pakistan — Sunblock, Melasma Cream, Face Wash & Hair Fall Shampoo",
     description:
