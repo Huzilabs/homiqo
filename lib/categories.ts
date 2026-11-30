@@ -13,6 +13,7 @@ export interface CategoryInfo {
   intro: string;
   /** Designed hero: badge, headline, subtitle and icons are real HTML; only the photo is an image. */
   banner?: HeroBanner;
+  tile?: string; // square picture for "Shop by category" (made from the hero photo)
   sections: { heading: string; body: string }[];
 }
 
@@ -32,6 +33,7 @@ export const CATEGORIES: CategoryInfo[] = [
   {
     name: "Kitchen Appliances",
     slug: "kitchen-appliances",
+    tile: "/products/tile-appliances.jpg",
     banner: {
       layout: "bg",
       photo: { src: "/products/hero-appliances.jpg", w: 1774, h: 887 },
@@ -65,6 +67,7 @@ export const CATEGORIES: CategoryInfo[] = [
   {
     name: "Kitchen Tools",
     slug: "kitchen-tools",
+    tile: "/products/tile-tools.jpg",
     banner: {
       layout: "bg",
       photo: { src: "/products/hero-tools.jpg", w: 1774, h: 887 },
@@ -97,6 +100,7 @@ export const CATEGORIES: CategoryInfo[] = [
   {
     name: "Kitchen Storage",
     slug: "kitchen-storage",
+    tile: "/products/tile-storage.jpg",
     banner: {
       layout: "bg",
       photo: { src: "/products/hero-storage-v2.jpg", w: 1774, h: 887 },
@@ -126,6 +130,7 @@ export const CATEGORIES: CategoryInfo[] = [
   {
     name: "Home Cleaning",
     slug: "home-cleaning",
+    tile: "/products/tile-cleaning.jpg",
     banner: {
       layout: "bg",
       photo: { src: "/products/hero-cleaning.jpg", w: 1774, h: 887 },
@@ -155,6 +160,7 @@ export const CATEGORIES: CategoryInfo[] = [
   {
     name: "Skincare",
     slug: "skincare",
+    tile: "/products/tile-skincare.jpg",
     banner: {
       photo: { src: "/products/skincare-hero-photo.jpg", w: 1155, h: 819 },
       badge: "Skincare collection",

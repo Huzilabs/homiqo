@@ -19,7 +19,7 @@ import { LIFESTYLE_IMAGE } from "@/lib/media";
 import type { Product } from "@/lib/types";
 import type { Metadata } from "next";
 import { faqJsonLd, itemListJsonLd, ld } from "@/lib/seo";
-import { categoryPath } from "@/lib/categories";
+import { categoryInfo, categoryPath } from "@/lib/categories";
 
 export const metadata: Metadata = { alternates: { canonical: "/" }, openGraph: { url: "/" } };
 
@@ -51,7 +51,7 @@ export default async function HomePage() {
   const reels = products.filter((p) => previewVideo(p.videos)).slice(0, 4);
   const categories = Array.from(new Set(products.map((p) => p.category))).map((c) => ({
     name: c,
-    image: products.find((p) => p.category === c)?.images[0],
+    image: categoryInfo(c).tile || products.find((p) => p.category === c)?.images[0],
     count: products.filter((p) => p.category === c).length,
   }));
 
