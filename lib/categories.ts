@@ -10,22 +10,39 @@ export interface CategoryInfo {
   description: string; // meta description, ≤ ~155 chars
   h1: string;
   highlight?: string; // word(s) of h1 shown on a green highlight
-  /** Designed hero: text built in HTML on the left, a product photo (no text in it) on the right. */
-  banner?: {
-    photo: { src: string; w: number; h: number };
-    badge: string;
-    title: string; // "\n" = line break
-    subtitle: string;
-    features?: { icon: "droplet" | "sparkles" | "shield" | "sprout" | "sun" | "drain" | "tool" | "tidy"; label: string }[];
-  };
   intro: string;
+  /** Designed hero: badge, headline, subtitle and icons are real HTML; only the photo is an image. */
+  banner?: HeroBanner;
   sections: { heading: string; body: string }[];
+}
+
+export type HeroIcon = "droplet" | "sparkles" | "shield" | "sprout" | "sun" | "drain" | "tool" | "tidy" | "battery" | "plug" | "slice" | "car" | "feather" | "leaf";
+export interface HeroBanner {
+  /** "split": text left, photo right · "bg": the photo fills the hero (its left side is clear wall) and the text sits on it */
+  layout?: "split" | "bg";
+  photo: { src: string; w: number; h: number };
+  badge: string;
+  title: string; // "\n" = line break
+  subtitle: string;
+  features?: { icon: HeroIcon; label: string }[];
 }
 
 export const CATEGORIES: CategoryInfo[] = [
   {
     name: "Kitchen Appliances",
     slug: "kitchen-appliances",
+    banner: {
+      layout: "bg",
+      photo: { src: "/products/hero-appliances.jpg", w: 1774, h: 887 },
+      badge: "Kitchen appliances",
+      title: "Kitchen\nAppliances",
+      subtitle: "Small helpers. Easier everyday cooking.",
+      features: [
+        { icon: "battery", label: "USB rechargeable" },
+        { icon: "plug", label: "No socket needed" },
+        { icon: "sparkles", label: "Small & compact" },
+      ],
+    },
     highlight: "appliances",
     title: "Kitchen Appliances in Pakistan — Electric Choppers & Coffee Beaters",
     description:
@@ -47,6 +64,18 @@ export const CATEGORIES: CategoryInfo[] = [
   {
     name: "Kitchen Tools",
     slug: "kitchen-tools",
+    banner: {
+      layout: "bg",
+      photo: { src: "/products/hero-tools.jpg", w: 1774, h: 887 },
+      badge: "Kitchen tools",
+      title: "Kitchen\nTools",
+      subtitle: "Make every prep feel effortless.",
+      features: [
+        { icon: "slice", label: "Even dicing & slicing" },
+        { icon: "leaf", label: "No electricity needed" },
+        { icon: "tool", label: "Sharp knives at home" },
+      ],
+    },
     highlight: "faster prep",
     title: "Kitchen Tools in Pakistan — Vegetable Choppers, Slicers & Knife Sharpeners",
     description:
@@ -69,7 +98,8 @@ export const CATEGORIES: CategoryInfo[] = [
     name: "Kitchen Storage",
     slug: "kitchen-storage",
     banner: {
-      photo: { src: "/products/kitchen-storage-hero-photo.jpg", w: 1164, h: 887 },
+      layout: "bg",
+      photo: { src: "/products/hero-storage.jpg", w: 1774, h: 887 },
       badge: "Kitchen storage",
       title: "Kitchen\nStorage",
       subtitle: "A place for everything. A calmer kitchen.",
@@ -96,6 +126,18 @@ export const CATEGORIES: CategoryInfo[] = [
   {
     name: "Home Cleaning",
     slug: "home-cleaning",
+    banner: {
+      layout: "bg",
+      photo: { src: "/products/hero-cleaning.jpg", w: 1774, h: 887 },
+      badge: "Home cleaning",
+      title: "Home\nCleaning",
+      subtitle: "A cleaner space, made effortless.",
+      features: [
+        { icon: "battery", label: "Cordless & rechargeable" },
+        { icon: "car", label: "Car & home" },
+        { icon: "feather", label: "Light & handy" },
+      ],
+    },
     highlight: "cleaning",
     title: "Cordless Handheld Vacuum Cleaners in Pakistan — Car & Home",
     description:

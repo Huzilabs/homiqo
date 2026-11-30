@@ -50,6 +50,13 @@ export default async function ShopPage({ searchParams }: { searchParams: Params 
         intro="Kitchen gadgets, home helpers and skincare — every order ships free across Pakistan, and you pay cash when it arrives."
         heroImage={hero?.images[0]}
         heroAlt={hero?.name || "Homiqo products"}
+        banner={q ? undefined : {
+          layout: "bg",
+          photo: { src: "/products/hero-shop.jpg", w: 2000, h: 484 },
+          badge: "The Homiqo collection",
+          title: "Shop Our\nCollection",
+          subtitle: "Explore smart, practical and modern essentials for your home.",
+        }}
       />
 
       <div className="container-x pt-10">
