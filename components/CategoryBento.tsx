@@ -29,13 +29,13 @@ export default function CategoryBento({ present, healthImage }: { present: strin
       )}
       {/* soft cream wash on the left so the text reads cleanly */}
       <span aria-hidden className="absolute inset-0 bg-gradient-to-r from-[#FBF5EC] via-[#FBF5EC]/85 to-transparent" />
-      <span className="relative flex w-[62%] flex-col justify-center p-5 sm:w-[58%]">
+      <span className="relative flex w-[66%] flex-col justify-center p-5 sm:w-[64%]">
         <span className="flex h-11 w-11 items-center justify-center rounded-full bg-[#DCE8C2] text-[#1E5B3A]">
           <c.Icon className="h-5 w-5" strokeWidth={1.7} />
         </span>
-        <span className="mt-3 text-[18px] font-bold leading-tight text-[#123A2C] sm:text-[20px]">{c.name}</span>
+        <span className="mt-3 text-[18px] font-bold leading-tight text-[#123A2C] lg:text-[19px]">{c.name}</span>
         <span className="mt-1 text-[13px] leading-snug text-ink/65">{c.desc}</span>
-        <span className="mt-4 inline-flex w-fit items-center gap-1.5 rounded-full border border-[#123A2C]/70 bg-white/70 px-4 py-1.5 text-[13px] font-semibold text-[#123A2C] transition group-hover:bg-[#123A2C] group-hover:text-white">
+        <span className="mt-4 inline-flex w-fit items-center gap-1.5 whitespace-nowrap rounded-full border border-[#123A2C]/70 bg-white/70 px-4 py-1.5 text-[13px] font-semibold text-[#123A2C] transition group-hover:bg-[#123A2C] group-hover:text-white">
           Shop now <ArrowRight className="h-3.5 w-3.5" />
         </span>
       </span>
