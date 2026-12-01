@@ -28,6 +28,7 @@ const TILE: Record<string, { label: string; dot: string }> = {
   delivered: { label: "Delivered", dot: "bg-emerald-500" },
   cancelled: { label: "Cancelled", dot: "bg-rose-500" },
   issues: { label: "Issues", dot: "bg-red-600" },
+  runzo: { label: "Runzo", dot: "bg-lime-500" },
 };
 
 const isIssue = (o: Order) =>
@@ -66,7 +67,7 @@ export default async function AdminOrders({
 
   const productsForForm = adminProducts(supabase);
   const allProducts = await productsForForm;
-  const src = ["website", "whatsapp", "abandoned", "meta", "problems", "unconfirmed"].includes(srcParam || "") ? srcParam : undefined;
+  const src = ["website", "whatsapp", "abandoned", "meta", "problems", "unconfirmed", "runzo", "postex"].includes(srcParam || "") ? srcParam : undefined;
   const productId = allProducts.some((p) => p.id === productParam) ? productParam : undefined;
   // date ranges in Pakistan time (UTC+5)
   const PK = 5 * 3600e3;
@@ -82,6 +83,8 @@ export default async function AdminOrders({
   const filtered = (qb: any) => {
     if (src === "meta") qb = qb.gt("offer_discount", 0);
     else if (src === "problems") qb = deliveryIssues(qb);
+    else if (src === "runzo") qb = qb.eq("courier", "Runzo");
+    else if (src === "postex") qb = qb.eq("courier", "PostEx");
     else if (src === "unconfirmed") qb = qb.eq("status", "pending").is("customer_response", null);
     else if (src) qb = qb.eq("source", src);
     if (productId) qb = qb.eq("order_items.product_id", productId);
@@ -101,9 +104,10 @@ export default async function AdminOrders({
     if (term) query = query.or(`order_number.ilike.%${term}%,customer_name.ilike.%${term}%,phone.ilike.%${term}%,city.ilike.%${term}%`);
   }
 
-  const [{ count: todayCount }, { count: issueCount }, { data: callRows }, { data, count }, ...statusCounts] = await Promise.all([
+  const [{ count: todayCount }, { count: issueCount }, { count: runzoCount }, { data: callRows }, { data, count }, ...statusCounts] = await Promise.all([
     supabase.from("orders").select("id", { count: "exact", head: true }).gte("created_at", pkMidnight(0)),
     deliveryIssues(supabase.from("orders").select("id", { count: "exact", head: true })),
+    supabase.from("orders").select("id", { count: "exact", head: true }).eq("courier", "Runzo").not("status", "in", "(delivered,cancelled)"),
     supabase.from("orders").select("call_status").not("call_status", "is", null).in("status", ["pending", "confirmed"]),
     board ? query.limit(300) : query.range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1),
     filtered(supabase.from("orders").select(sel("id"), { count: "exact", head: true })),
@@ -112,6 +116,7 @@ export default async function AdminOrders({
   const counts: Record<string, number> = { all: statusCounts[0].count || 0 };
   ORDER_STATUSES.forEach((s, i) => (counts[s] = statusCounts[i + 1].count || 0));
   counts.issues = issueCount || 0;
+  counts.runzo = runzoCount || 0; // Runzo parcels still on the way
 
   const callCounts: Record<string, number> = {};
   for (const r of (callRows || []) as { call_status: string }[]) callCounts[r.call_status] = (callCounts[r.call_status] || 0) + 1;
@@ -147,13 +152,13 @@ export default async function AdminOrders({
     return `/admin/orders${str ? `?${str}` : ""}`;
   };
 
-  const activeKey = src === "problems" && !status ? "issues" : status && TILE[status] ? status : "all";
+  const activeKey = src === "problems" && !status ? "issues" : src === "runzo" && !status ? "runzo" : status && TILE[status] ? status : "all";
 
-  const tabs = ["all", ...ORDER_STATUSES, "issues"] as string[];
+  const tabs = ["all", ...ORDER_STATUSES, "issues", "runzo"] as string[];
   // the Issues tab is a filter (src=problems), the other tabs are order statuses
   const tabHref = (k: string) => {
-    if (k !== "issues") return href({ status: k === "all" ? undefined : k, page: 1 }).replace(/([?&])src=problems&?/, "$1").replace(/[?&]$/, "");
-    const sp = new URLSearchParams({ src: "problems" });
+    if (k !== "issues" && k !== "runzo") return href({ status: k === "all" ? undefined : k, page: 1 }).replace(/([?&])src=(problems|runzo)&?/, "$1").replace(/[?&]$/, "");
+    const sp = new URLSearchParams({ src: k === "issues" ? "problems" : "runzo" });
     if (q) sp.set("q", q);
     return `/admin/orders?${sp.toString()}`;
   };

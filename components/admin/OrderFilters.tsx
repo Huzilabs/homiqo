@@ -10,6 +10,8 @@ export const ORDER_SOURCES = [
   { key: "abandoned", label: "🛒 Abandoned checkout" },
   { key: "unconfirmed", label: "⏳ Customer not confirmed" },
   { key: "problems", label: "⚠ Delivery problems" },
+  { key: "runzo", label: "🏍 Runzo (Lahore)" },
+  { key: "postex", label: "🚚 PostEx" },
 ] as const;
 
 export const ORDER_DATES = [
