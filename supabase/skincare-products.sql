@@ -17,3 +17,7 @@
 -- 2026-11-30: Ragazza Brightening Face Wash price 1090 (cost 417). Face wash combo re-priced to Rs 1,749
 --   (parts 890 + 1090 = 1980, keeps the "Save Rs 231" on its banner), cost 757.
 --   Main photos now owner banners: combo-face-wash-model-a/b.jpg, combo-sunblock-melasma-v5.jpg, folli-grow-shampoo-blue.jpg.
+-- 2026-12-01: product copy rewritten from Neutec's head-office product sheets (ingredients, directions, FAQs).
+--   Owner's rule: Miracle Anti Melasma Cream at NIGHT on the spots, Forsvar SPF 100 in the DAYTIME
+--   (written into both products and the sunblock + melasma combo).
+--   New photos: ragazza-face-wash-photo.jpg, miracle-anti-melasma-cream-v2.jpg, forsvar-beach.jpg (distributor logo removed).
