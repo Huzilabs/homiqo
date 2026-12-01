@@ -8,6 +8,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronLeft, CircleCheck, MessageCircle, Phone, ShieldCheck, Star } from "lucide-react";
 import DeleteOrderButton from "@/components/admin/DeleteOrderButton";
+import IssueFollowUp from "@/components/admin/IssueFollowUp";
 import EditOrderButton from "@/components/admin/EditOrderButton";
 import { adminProducts } from "@/lib/admin-products";
 import OrderStatusForm from "@/components/admin/OrderStatusForm";
@@ -116,9 +117,10 @@ export default async function AdminOrderDetail({ params }: { params: Promise<{ i
         <p className="border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800"><b>The customer asked to cancel this order</b> from their order page. It&apos;s already booked — cancel it on PostEx (set the status to Cancelled) before pickup, or call them first.</p>
       )}
       {o.postex_attempt_reason && deliveringNow && (
-        <p className="border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
+        <div className="border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
           <b>⚠ Delivery problem:</b> {o.postex_attempt_reason}{o.postex_attempt_at ? ` (${formatDate(o.postex_attempt_at)})` : ""}. Call the customer now, then ask PostEx to re-attempt so the parcel doesn&apos;t come back.
-        </p>
+          <IssueFollowUp key={`${o.issue_followup}-${o.issue_note}`} id={o.id} status={o.status} value={o.issue_followup} note={o.issue_note} />
+        </div>
       )}
       <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
         <div className="space-y-6 lg:sticky lg:top-6 lg:self-start">

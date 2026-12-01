@@ -1,5 +1,6 @@
 import Link from "next/link";
 import OrderFilters from "@/components/admin/OrderFilters";
+import IssueFollowUp from "@/components/admin/IssueFollowUp";
 import OrderBadges from "@/components/admin/OrderBadges";
 import CallStatusSelect from "@/components/admin/CallStatusSelect";
 import { CALL_STATUSES, showsCallStatus } from "@/lib/call-status";
@@ -27,6 +28,9 @@ const TILE: Record<string, { label: string; dot: string }> = {
   cancelled: { label: "Cancelled", dot: "bg-rose-500" },
   issues: { label: "Issues", dot: "bg-red-600" },
 };
+
+const isIssue = (o: Order) =>
+  !!o.postex_attempt_reason && ["confirmed", "shipped"].includes(o.status) && !/^(delivered|return)/i.test(o.postex_status || "");
 
 // PostEx reported a failed delivery attempt and the parcel isn't delivered or returned yet
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -256,6 +260,7 @@ export default async function AdminOrders({
                       </div>
                       <p className="text-xs text-gray-500"><a href={`tel:${o.phone}`} className="tabular-nums text-gray-700 hover:underline">{o.phone}</a> · {o.city}</p>
                       <OrderBadges o={o} flags={risk.get(o.id)} />
+                      {isIssue(o) && <IssueFollowUp key={`${o.id}-${o.issue_followup}-${o.issue_note}`} id={o.id} status={o.status} value={o.issue_followup} note={o.issue_note} />}
                     </td>
                     <td className="whitespace-nowrap px-3 py-2.5 text-right font-medium tabular-nums text-gray-900">
                       {formatPrice(o.total)}
@@ -311,6 +316,7 @@ export default async function AdminOrders({
                     </div>
                     <p className="mt-0.5 truncate text-xs text-gray-500">{it.names}</p>
                     <OrderBadges o={o} flags={risk.get(o.id)} />
+                      {isIssue(o) && <IssueFollowUp key={`${o.id}-${o.issue_followup}-${o.issue_note}`} id={o.id} status={o.status} value={o.issue_followup} note={o.issue_note} />}
                     <div className="mt-2 flex items-center justify-between gap-2">
                       <span className="flex min-w-0 flex-wrap items-center gap-1.5">
                         <OrderStatusSelect id={o.id} orderNumber={o.order_number} status={o.status} courier={o.courier} trackingNumber={o.tracking_number} />
