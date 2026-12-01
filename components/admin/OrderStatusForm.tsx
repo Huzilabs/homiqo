@@ -1,5 +1,6 @@
 "use client";
 import { useRouter } from "next/navigation";
+import { isApiCourier } from "@/lib/courier";
 import { announceConfirmed } from "@/lib/confirm-event";
 import { useState } from "react";
 import { LoaderCircle } from "lucide-react";
@@ -57,17 +58,17 @@ export default function OrderStatusForm({ order }: { order: Order }) {
       </div>
       <div>
         <label className="label" htmlFor="courier">Courier</label>
-        <input id="courier" name="courier" list="couriers" defaultValue={order.courier || ""} readOnly={order.courier === "PostEx"} className="input read-only:bg-gray-50 read-only:text-gray-500" placeholder="e.g. TCS, Leopards, PostEx" />
+        <input id="courier" name="courier" list="couriers" defaultValue={order.courier || ""} readOnly={isApiCourier(order.courier)} className="input read-only:bg-gray-50 read-only:text-gray-500" placeholder="e.g. TCS, Leopards, PostEx" />
         <datalist id="couriers">
           {["TCS", "Leopards", "PostEx", "M&P", "Trax", "Call Courier", "BlueEx", "Pakistan Post"].map((c) => <option key={c} value={c} />)}
         </datalist>
-        {order.courier !== "PostEx" && (
+        {!isApiCourier(order.courier) && (
           <p className="mt-1 text-xs text-gray-500">Setting the status to <b>Confirmed</b> books the order on PostEx automatically. Type another courier here only if you are not using PostEx.</p>
         )}
       </div>
       <div>
         <label className="label" htmlFor="tracking_number">Tracking number</label>
-        <input id="tracking_number" name="tracking_number" defaultValue={order.tracking_number || ""} readOnly={order.courier === "PostEx"} className="input read-only:bg-gray-50 read-only:text-gray-500" />
+        <input id="tracking_number" name="tracking_number" defaultValue={order.tracking_number || ""} readOnly={isApiCourier(order.courier)} className="input read-only:bg-gray-50 read-only:text-gray-500" />
       </div>
       <label className="flex items-start gap-3 rounded-xl bg-brand-50 p-3 text-sm">
         <input type="checkbox" name="notify" defaultChecked className="mt-0.5 h-4 w-4 accent-brand-600" />

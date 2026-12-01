@@ -10,6 +10,11 @@ export async function POST() {
   const { data, error } = await supabase.rpc("postex_sync");
   if (error) return NextResponse.json({ error: error.message }, { status: 400 });
   const result = data as { checked: number; updated: number; changes: { order_id: string; to: string }[]; errors: unknown[] };
+  // Lahore parcels on Runzo
+  const { data: rz } = await supabase.rpc("runzo_sync");
+  const runzo = (rz || { checked: 0, updated: 0 }) as { checked: number; updated: number };
+  result.checked += runzo.checked || 0;
+  result.updated += runzo.updated || 0;
 
   // Let customers know when their parcel ships or arrives
   let emailed = 0;

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { isApiCourier } from "@/lib/courier";
 import { revalidateTag } from "next/cache";
 import { PRODUCTS_TAG } from "@/lib/products";
 import { createClient } from "@/lib/supabase/server";
@@ -24,7 +25,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
 
   const { data: before } = await supabase.from("orders").select("status, courier, tracking_number, postex_status").eq("id", id).maybeSingle();
   if (!before) return NextResponse.json({ error: "Order not found" }, { status: 404 });
-  const onPostEx = before.courier === "PostEx" && Boolean(before.tracking_number);
+  const onPostEx = isApiCourier(before.courier) && Boolean(before.tracking_number); // PostEx or Runzo
 
   // Website → PostEx: confirming an order (after the confirmation call) books it on PostEx automatically.
   // Skipped only when the admin explicitly enters a different courier.
@@ -99,7 +100,7 @@ export async function DELETE(_req: Request, { params }: { params: Promise<{ id: 
   const { data: o } = await supabase.from("orders").select("status, courier, tracking_number, postex_status").eq("id", id).maybeSingle();
   if (!o) return NextResponse.json({ error: "Order not found" }, { status: 404 });
 
-  const livePostEx = o.courier === "PostEx" && Boolean(o.tracking_number) && !["delivered", "cancelled"].includes(o.status)
+  const livePostEx = isApiCourier(o.courier) && Boolean(o.tracking_number) && !["delivered", "cancelled"].includes(o.status)
     && !/^(returned|returning|cancel)/i.test(o.postex_status || "");
   if (livePostEx) {
     const { data: res, error } = await supabase.rpc("postex_cancel_order", { p_order_id: id });

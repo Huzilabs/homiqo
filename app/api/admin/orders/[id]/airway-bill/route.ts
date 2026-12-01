@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { adminClient } from "@/lib/admin-auth";
+import { runzoLabels } from "@/lib/courier";
 
 /** Streams the PostEx airway bill (shipping label) PDF for printing. */
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -7,6 +8,16 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   const supabase = await adminClient();
   if (!supabase) return new NextResponse("Not allowed", { status: 403 });
   const replacement = new URL(req.url).searchParams.get("replacement") === "1";
+  const { data: o } = await supabase.from("orders").select("courier, tracking_number").eq("id", id).maybeSingle();
+  if (o?.courier === "Runzo" && o.tracking_number && !replacement) {
+    const { data: key } = await supabase.rpc("runzo_api_key");
+    try {
+      const pdf = await runzoLabels(String(key), [o.tracking_number]);
+      return new NextResponse(Buffer.from(pdf), { headers: { "Content-Type": "application/pdf", "Content-Disposition": `inline; filename="runzo-${o.tracking_number}.pdf"` } });
+    } catch (e) {
+      return new NextResponse(String((e as Error).message), { status: 400 });
+    }
+  }
   const { data, error } = replacement
     ? await supabase.rpc("postex_airway_bill", { p_order_id: id, p_replacement: true })
     : await supabase.rpc("postex_airway_bill", { p_order_id: id });

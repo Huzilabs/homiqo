@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { isApiCourier } from "@/lib/courier";
 import OrderFilters from "@/components/admin/OrderFilters";
 import IssueFollowUp from "@/components/admin/IssueFollowUp";
 import OrderBadges from "@/components/admin/OrderBadges";
@@ -336,7 +337,7 @@ export default async function AdminOrders({
           {orders.length === 0 && <p className="p-10 text-center text-gray-500">No orders found.</p>}
         </div>
 
-        <BulkBar orders={orders.map((o) => ({ id: o.id, order_number: o.order_number, status: o.status, booked: o.courier === "PostEx" && !!o.tracking_number }))} />
+        <BulkBar orders={orders.map((o) => ({ id: o.id, order_number: o.order_number, status: o.status, booked: isApiCourier(o.courier) && !!o.tracking_number }))} />
         </OrdersSelection>
         )}
       </div>
@@ -378,10 +379,10 @@ export default async function AdminOrders({
 }
 
 function CourierCell({ o }: { o: Order }) {
-  if (o.courier === "PostEx" && o.tracking_number) {
+  if (isApiCourier(o.courier) && o.tracking_number) {
     return (
       <span className="inline-flex flex-col">
-        <span className="inline-flex items-center gap-1 font-mono text-[11px] text-gray-700"><Truck className="h-3 w-3" /> {o.tracking_number}</span>
+        <span className="inline-flex items-center gap-1 font-mono text-[11px] text-gray-700"><Truck className="h-3 w-3" /> {o.courier === "Runzo" && <b className="font-sans text-[10px] text-lime-700">RUNZO</b>} {o.tracking_number}</span>
         <span className="text-gray-500">{o.postex_status || "Booked"}</span>
       </span>
     );

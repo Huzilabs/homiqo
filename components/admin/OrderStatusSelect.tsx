@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { isApiCourier } from "@/lib/courier";
 import { announceConfirmed } from "@/lib/confirm-event";
 import { useRouter } from "next/navigation";
 import { ChevronDown, LoaderCircle } from "lucide-react";
@@ -28,11 +29,11 @@ export default function OrderStatusSelect({ id, orderNumber, status, courier, tr
   const [value, setValue] = useState(status);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const onPostEx = courier === "PostEx" && Boolean(trackingNumber);
+  const onPostEx = isApiCourier(courier) && Boolean(trackingNumber);
 
   async function change(next: string) {
     if (next === value) return;
-    if (next === "cancelled" && !confirm(`Cancel order ${orderNumber}?${onPostEx ? " The PostEx shipment will be cancelled too." : ""} Stock will be returned.`)) return;
+    if (next === "cancelled" && !confirm(`Cancel order ${orderNumber}?${onPostEx ? " The courier shipment will be cancelled too." : ""} Stock will be returned.`)) return;
     setBusy(true);
     setError(null);
     const prev = value;

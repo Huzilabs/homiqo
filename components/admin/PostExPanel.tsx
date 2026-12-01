@@ -6,12 +6,13 @@ import { LoaderCircle, PackageCheck, Printer, RefreshCw, Truck } from "lucide-re
 import { createClient } from "@/lib/supabase/client";
 import type { Order } from "@/lib/types";
 import CityPicker from "./CityPicker";
+import { isApiCourier, isLahore } from "@/lib/courier";
 
 const fmt = (d?: string | null) => (d ? new Date(d).toLocaleString("en-PK", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Karachi" }) : "—");
 
 export default function PostExPanel({ order, suggestedCity }: { order: Order; suggestedCity: string | null }) {
   const router = useRouter();
-  const booked = order.courier === "PostEx" && Boolean(order.tracking_number);
+  const booked = isApiCourier(order.courier) && Boolean(order.tracking_number);
   const [city, setCity] = useState(order.postex_city || suggestedCity || "");
   const [cities, setCities] = useState<string[]>([]);
   const [busy, setBusy] = useState<string | null>(null);
@@ -29,6 +30,9 @@ export default function PostExPanel({ order, suggestedCity }: { order: Order; su
       .then(({ data }) => setCities((data || []).map((c) => c.name)));
   }, [booked]);
 
+  // Lahore → Runzo (same day), everywhere else → PostEx
+  const courier = booked ? order.courier! : isLahore(city || order.city) ? "Runzo" : "PostEx";
+  const runzo = courier === "Runzo";
   const cityValid = cities.length === 0 || cities.some((c) => c.toUpperCase() === city.trim().toUpperCase());
 
   async function call(action: "book" | "preview") {
@@ -47,7 +51,7 @@ export default function PostExPanel({ order, suggestedCity }: { order: Order; su
       return;
     }
     if (!res.ok || !data.ok) return setMsg({ ok: false, text: data.error || "Booking failed" });
-    setMsg({ ok: true, text: `Booked on PostEx · ${data.tracking_number}${data.emailed ? " · customer emailed ✉️" : ""}` });
+    setMsg({ ok: true, text: `Booked on ${data.courier || "PostEx"} · ${data.tracking_number}${data.emailed ? " · customer emailed ✉️" : ""}` });
     if (order.status !== "confirmed") announceConfirmed(order.id);
     router.refresh();
   }
@@ -68,7 +72,7 @@ export default function PostExPanel({ order, suggestedCity }: { order: Order; su
   return (
     <div className="card space-y-4 p-6">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="flex items-center gap-2 font-bold"><Truck className="h-5 w-5 text-brand-600" /> PostEx</h2>
+        <h2 className="flex items-center gap-2 font-bold"><Truck className="h-5 w-5 text-brand-600" /> {runzo ? "Runzo · Lahore" : "PostEx"}</h2>
         {booked && (
           <span className="badge bg-sky-50 text-sky-800 ring-sky-600/20">{order.postex_status || "Booked"}</span>
         )}
@@ -78,7 +82,7 @@ export default function PostExPanel({ order, suggestedCity }: { order: Order; su
         <>
           <dl className="space-y-2 text-sm">
             <div className="flex justify-between gap-3"><dt className="text-gray-500">Tracking #</dt><dd className="font-mono font-semibold">{order.tracking_number}</dd></div>
-            <div className="flex justify-between gap-3"><dt className="text-gray-500">PostEx city</dt><dd>{order.postex_city || "—"}</dd></div>
+            <div className="flex justify-between gap-3"><dt className="text-gray-500">{runzo ? "City" : "PostEx city"}</dt><dd>{order.postex_city || "—"}</dd></div>
             <div className="flex justify-between gap-3"><dt className="text-gray-500">Last synced</dt><dd>{fmt(order.postex_synced_at)}</dd></div>
           </dl>
           {history.length > 0 && (
@@ -110,13 +114,17 @@ export default function PostExPanel({ order, suggestedCity }: { order: Order; su
               </a>
             </div>
           )}
-          <p className="text-xs text-gray-500">Status updates from PostEx are pulled automatically every 15 minutes. Cancelling this order here also cancels it on PostEx.</p>
+          {runzo && (
+            <a href={`https://runzo.pk/t/${order.tracking_number}`} target="_blank" rel="noopener noreferrer" className="block text-xs font-medium text-brand-700 hover:underline">Open Runzo tracking page →</a>
+          )}
+          <p className="text-xs text-gray-500">Status updates from {courier} are pulled automatically every 15 minutes. Cancelling this order here also cancels it on {courier}{runzo ? " (only before the rider picks it up)" : ""}.</p>
         </>
       ) : order.status === "cancelled" ? (
         <p className="text-sm text-gray-500">This order is cancelled.</p>
       ) : (
         <>
-          <p className="text-sm text-gray-600">After confirming with the customer by phone, approve the order to create the PostEx shipment automatically.</p>
+          <p className="text-sm text-gray-600">After confirming with the customer by phone, approve the order to create the {courier} shipment automatically.</p>
+          {runzo && <p className="rounded-md bg-lime-50 p-2.5 text-xs text-lime-900 ring-1 ring-lime-200">Lahore order → booked on <b>Runzo</b> (overnight, ~Rs 144). Printing the airway bill marks it ready for the rider.</p>}
           <div>
             <label className="label" htmlFor="postex-city">PostEx delivery city</label>
             <CityPicker value={city} onChange={setCity} cities={cities} hint={order.city} />
@@ -129,11 +137,11 @@ export default function PostExPanel({ order, suggestedCity }: { order: Order; su
             Email the customer an order confirmation
           </label>
           <button onClick={() => call("book")} disabled={!!busy || !city || !cityValid} className="btn-primary w-full">
-            {busy === "book" ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <PackageCheck className="h-4 w-4" />} Confirm &amp; book on PostEx
+            {busy === "book" ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <PackageCheck className="h-4 w-4" />} Confirm &amp; book on {courier}
           </button>
-          <button onClick={() => call("preview")} disabled={!!busy} className="w-full text-xs font-medium text-gray-500 underline-offset-4 hover:text-gray-900 hover:underline">
+          {!runzo && <button onClick={() => call("preview")} disabled={!!busy} className="w-full text-xs font-medium text-gray-500 underline-offset-4 hover:text-gray-900 hover:underline">
             {busy === "preview" ? "Loading…" : "Preview what will be sent to PostEx"}
-          </button>
+          </button>}
           {preview && (
             <dl className="space-y-1 border border-gray-100 bg-gray-50 p-3 text-xs">
               {Object.entries(preview).map(([k, v]) => (

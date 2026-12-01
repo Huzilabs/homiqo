@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { isApiCourier } from "@/lib/courier";
 import { revalidateTag } from "next/cache";
 import { PRODUCTS_TAG } from "@/lib/products";
 import { createClient } from "@/lib/supabase/server";
@@ -31,7 +32,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (!["pending", "confirmed"].includes(before.status)) {
     return NextResponse.json({ error: "Only pending or confirmed orders can be edited" }, { status: 400 });
   }
-  const wasBooked = before.courier === "PostEx" && Boolean(before.tracking_number) && !/^cancel/i.test(before.postex_status || "");
+  const wasBooked = isApiCourier(before.courier) && Boolean(before.tracking_number) && !/^cancel/i.test(before.postex_status || "");
 
   if (wasBooked) {
     const { data: c, error: ce } = await supabase.rpc("postex_cancel_order", { p_order_id: id });

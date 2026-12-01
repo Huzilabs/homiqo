@@ -1,5 +1,6 @@
 "use client";
 import Link from "next/link";
+import { isApiCourier } from "@/lib/courier";
 import { announceConfirmed } from "@/lib/confirm-event";
 import CallStatusSelect from "./CallStatusSelect";
 import { showsCallStatus } from "@/lib/call-status";
@@ -54,8 +55,8 @@ export default function OrdersBoard({ orders }: { orders: BoardOrder[] }) {
   async function move(o: BoardOrder, next: string) {
     const prev = statusOf(o);
     if (next === prev || moving) return;
-    const onPostEx = o.courier === "PostEx" && Boolean(o.tracking_number);
-    if (next === "cancelled" && !confirm(`Cancel order ${o.order_number}?${onPostEx ? " The PostEx shipment will be cancelled too." : ""} Stock will be returned.`)) return;
+    const onPostEx = isApiCourier(o.courier) && Boolean(o.tracking_number);
+    if (next === "cancelled" && !confirm(`Cancel order ${o.order_number}?${onPostEx ? " The courier shipment will be cancelled too." : ""} Stock will be returned.`)) return;
     setError(null);
     setMoving(o.id);
     setLocal((l) => ({ ...l, [o.id]: next }));
@@ -135,8 +136,8 @@ export default function OrdersBoard({ orders }: { orders: BoardOrder[] }) {
                     <p className="mt-1 truncate font-medium">{o.customer_name} <span className="font-normal text-gray-500">· {o.city}</span></p>
                     <p className="truncate text-xs text-gray-500">{o.items.map((i) => `${i.qty}× ${i.name}`).join(", ")}</p>
                     <p className="mt-1 text-[11px] text-gray-400">{when(o.created_at)}</p>
-                    {o.courier === "PostEx" && o.tracking_number && (
-                      <p className="mt-1 inline-flex items-center gap-1 font-mono text-[11px] text-gray-600"><Truck className="h-3 w-3" /> {o.tracking_number} · {o.postex_status || "Booked"}</p>
+                    {isApiCourier(o.courier) && o.tracking_number && (
+                      <p className="mt-1 inline-flex items-center gap-1 font-mono text-[11px] text-gray-600"><Truck className="h-3 w-3" /> {o.courier === "Runzo" ? "Runzo " : ""}{o.tracking_number} · {o.postex_status || "Booked"}</p>
                     )}
                     {showsCallStatus(statusOf(o)) && <div className="mt-2"><CallStatusSelect key={`${o.id}-${o.call_status}`} id={o.id} value={o.call_status} attempts={o.call_attempts} /></div>}
                     <div className="mt-2 flex items-center justify-between gap-2 border-t border-ink/5 pt-2">

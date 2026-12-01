@@ -1,4 +1,5 @@
 import { BANK, STORE } from "@/lib/config";
+import { isApiCourier } from "@/lib/courier";
 import OrderBadges from "@/components/admin/OrderBadges";
 import CallStatusSelect from "@/components/admin/CallStatusSelect";
 import { showsCallStatus } from "@/lib/call-status";
@@ -69,7 +70,7 @@ export default async function AdminOrderDetail({ params }: { params: Promise<{ i
             <EditOrderButton
               id={o.id}
               products={editProducts}
-              booked={o.courier === "PostEx" && Boolean(o.tracking_number) && !/^cancel/i.test(o.postex_status || "")}
+              booked={isApiCourier(o.courier) && Boolean(o.tracking_number) && !/^cancel/i.test(o.postex_status || "")}
               initial={{ customer_name: o.customer_name, phone: o.phone, city: o.city, address: o.address, notes: o.notes || "", items: orderItems.map((i) => ({ product_id: i.product_id || "", quantity: i.quantity, unit_price: Number(i.unit_price) || null })) }}
             />
           )}
@@ -206,7 +207,7 @@ export default async function AdminOrderDetail({ params }: { params: Promise<{ i
           <DeleteOrderButton
             id={o.id}
             orderNumber={o.order_number}
-            booked={o.courier === "PostEx" && Boolean(o.tracking_number) && !["delivered", "cancelled"].includes(o.status)}
+            booked={isApiCourier(o.courier) && Boolean(o.tracking_number) && !["delivered", "cancelled"].includes(o.status)}
           />
         </div>
       </div>

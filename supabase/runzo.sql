@@ -1,0 +1,11 @@
+-- 2026-12-01: Runzo courier for Lahore parcels (https://api.runzo.pk/v1, key in vault 'runzo_api_key').
+-- private.runzo_call(method, path, body)         HTTP helper (Bearer key)
+-- public.is_lahore(city)                         city starts with "Lahore"/"LHR"
+-- public.runzo_book_order(order_id)              POST /bookings (order_ref = order number, COD = total, service next_day,
+--                                                ready=false: printing the label marks it ready). Same Day is switched off on the account.
+-- public.runzo_cancel_order(order_id)            POST /bookings/{tn}/cancel (only before pickup)
+-- public.runzo_sync()                            GET /bookings/by-reference, maps statuses; failed attempts set
+--                                                postex_attempt_reason → Issues tab + push alert. Cron 'runzo-sync' */15.
+-- public.runzo_api_key()                         admin-only; the Next.js airway-bill routes fetch Runzo label PDFs.
+-- Routing: postex_book_order() hands Lahore orders to runzo_book_order(); postex_cancel_order() hands Runzo orders
+-- to runzo_cancel_order(). Runzo orders use courier='Runzo' and reuse tracking_number / postex_* columns.
