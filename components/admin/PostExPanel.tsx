@@ -114,8 +114,8 @@ export default function PostExPanel({ order, suggestedCity }: { order: Order; su
               </a>
             </div>
           )}
-          {runzo && (
-            <a href={`https://runzo.pk/t/${order.tracking_number}`} target="_blank" rel="noopener noreferrer" className="block text-xs font-medium text-brand-700 hover:underline">Open Runzo tracking page →</a>
+          {runzo && (order.postex_history as { tracking_url?: string } | null)?.tracking_url && (
+            <a href={(order.postex_history as { tracking_url: string }).tracking_url} target="_blank" rel="noopener noreferrer" className="block text-xs font-medium text-brand-700 hover:underline">Open Runzo tracking page →</a>
           )}
           <p className="text-xs text-gray-500">Status updates from {courier} are pulled automatically every 15 minutes. Cancelling this order here also cancels it on {courier}{runzo ? " (only before the rider picks it up)" : ""}.</p>
         </>

@@ -9,3 +9,6 @@
 -- public.runzo_api_key()                         admin-only; the Next.js airway-bill routes fetch Runzo label PDFs.
 -- Routing: postex_book_order() hands Lahore orders to runzo_book_order(); postex_cancel_order() hands Runzo orders
 -- to runzo_cancel_order(). Runzo orders use courier='Runzo' and reuse tracking_number / postex_* columns.
+-- 2026-12-01 fix: is_lahore used '\b' (backspace in Postgres regex) so it never matched; now '^(lahore|lhr)([^a-z]|$)'.
+-- private.move_to_runzo(order_number): cancels an UNBOOKED PostEx booking and books the order on Runzo.
+--   Used once to move HC-EXGJ7H, HC-37EC2M, HC-4ZXPVE, HC-YEDTMM, HC-S9PPAW (RZ-2612-00064…69).
