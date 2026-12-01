@@ -13,6 +13,7 @@ Pakistani cash-on-delivery store **homiqoofficial.site** (Electric Coffee Beater
 - **Supabase** project `pzekxtnuucfufhntstrp` (use the Supabase MCP `execute_sql`). Business logic lives in SQL functions: `place_order`, `admin_update_order`, `admin_delete_order`, `postex_*` (book/cancel/sync), `submit_review`, `submit_open_review`, `start_flash_offer`, `save_checkout_lead`. SQL change notes are kept in `supabase/*.sql` (record every DB change there).
 - Secrets are in Supabase Vault (e.g. `meta_ads_token`, PostEx) and Vercel env — never commit them.
 - **PostEx** courier: confirming an order books it automatically; sync every 15 min.
+- **Runzo** courier for **Lahore** orders (city starts with Lahore): `postex_book_order` hands them to `runzo_book_order` (overnight service; Same Day is off on the account). Key in vault `runzo_api_key`; `runzo_sync` every 15 min; notes in `supabase/runzo.sql`. Runzo orders have `courier = 'Runzo'` and reuse the `postex_*` columns.
 - Push notifications: `orders_push_notify` trigger → edge function `order-push` → Web Push; service worker `public/admin-sw.js`.
 
 ## Orders
