@@ -56,9 +56,10 @@ const when = (iso: string) => {
 export default async function AdminOrders({
   searchParams,
 }: {
-  searchParams: Promise<{ status?: string; q?: string; page?: string; view?: string; per?: string; call?: string; src?: string; product?: string; when?: string }>;
+  searchParams: Promise<{ status?: string; q?: string; page?: string; view?: string; per?: string; call?: string; src?: string; product?: string; when?: string; courier?: string }>;
 }) {
-  const { status, q, page: pageParam, view, per: perParam, call, src: srcParam, product: productParam, when: whenParam } = await searchParams;
+  const { status, q, page: pageParam, view, per: perParam, call, src: srcParam, product: productParam, when: whenParam, courier: courierParam } = await searchParams;
+  const courierKey = ["runzo", "postex", "none"].includes(courierParam || "") ? courierParam : undefined;
   const callKey = CALL_STATUSES.some((c) => c.key === call) ? call : undefined;
   const PAGE_SIZE = (PAGE_SIZES as readonly number[]).includes(Number(perParam)) ? Number(perParam) : 25;
   const board = view === "board";
@@ -67,7 +68,7 @@ export default async function AdminOrders({
 
   const productsForForm = adminProducts(supabase);
   const allProducts = await productsForForm;
-  const src = ["website", "whatsapp", "abandoned", "meta", "problems", "unconfirmed", "runzo", "postex"].includes(srcParam || "") ? srcParam : undefined;
+  const src = ["website", "whatsapp", "abandoned", "meta", "problems", "unconfirmed", "runzo"].includes(srcParam || "") ? srcParam : undefined;
   const productId = allProducts.some((p) => p.id === productParam) ? productParam : undefined;
   // date ranges in Pakistan time (UTC+5)
   const PK = 5 * 3600e3;
@@ -84,9 +85,11 @@ export default async function AdminOrders({
     if (src === "meta") qb = qb.gt("offer_discount", 0);
     else if (src === "problems") qb = deliveryIssues(qb);
     else if (src === "runzo") qb = qb.eq("courier", "Runzo");
-    else if (src === "postex") qb = qb.eq("courier", "PostEx");
     else if (src === "unconfirmed") qb = qb.eq("status", "pending").is("customer_response", null);
     else if (src) qb = qb.eq("source", src);
+    if (courierKey === "runzo") qb = qb.eq("courier", "Runzo");
+    else if (courierKey === "postex") qb = qb.eq("courier", "PostEx");
+    else if (courierKey === "none") qb = qb.is("tracking_number", null);
     if (productId) qb = qb.eq("order_items.product_id", productId);
     if (range) {
       qb = qb.gte("created_at", range[0]);
@@ -144,6 +147,7 @@ export default async function AdminOrders({
     if (c) sp.set("call", c);
     if (src) sp.set("src", src);
     if (dateKey) sp.set("when", dateKey);
+    if (courierKey) sp.set("courier", courierKey);
     if (productId) sp.set("product", productId);
     const per = o.per ?? PAGE_SIZE;
     if (per !== 25) sp.set("per", String(per));

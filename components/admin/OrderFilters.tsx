@@ -1,6 +1,6 @@
 "use client";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { CalendarDays, ChevronDown, Package, Radio, X } from "lucide-react";
+import { CalendarDays, ChevronDown, Package, Radio, Truck, X } from "lucide-react";
 import OrdersSearch from "./OrdersSearch";
 
 export const ORDER_SOURCES = [
@@ -10,8 +10,12 @@ export const ORDER_SOURCES = [
   { key: "abandoned", label: "🛒 Abandoned checkout" },
   { key: "unconfirmed", label: "⏳ Customer not confirmed" },
   { key: "problems", label: "⚠ Delivery problems" },
+] as const;
+
+export const ORDER_COURIERS = [
   { key: "runzo", label: "🏍 Runzo (Lahore)" },
   { key: "postex", label: "🚚 PostEx" },
+  { key: "none", label: "Not booked yet" },
 ] as const;
 
 export const ORDER_DATES = [
@@ -30,6 +34,7 @@ export default function OrderFilters({ products, todayCount }: { products: { id:
   const src = params.get("src") || "";
   const product = params.get("product") || "";
   const when = params.get("when") || "";
+  const courier = params.get("courier") || "";
 
   const go = (patch: Record<string, string>) => {
     const sp = new URLSearchParams(params.toString());
@@ -38,7 +43,7 @@ export default function OrderFilters({ products, todayCount }: { products: { id:
     const q = sp.toString();
     router.push(`${pathname}${q ? `?${q}` : ""}`, { scroll: false });
   };
-  const active = Boolean(src || product || when);
+  const active = Boolean(src || product || when || courier);
 
   const pill = (on: boolean) =>
     `relative inline-flex h-8 items-center gap-1.5 rounded-lg border border-dashed pl-2.5 pr-7 text-[13px] font-medium transition ${
@@ -79,6 +84,17 @@ export default function OrderFilters({ products, todayCount }: { products: { id:
           <ChevronDown className="pointer-events-none absolute right-2.5 h-4 w-4 opacity-60" />
         </label>
 
+        {/* courier */}
+        <label className={pill(Boolean(courier))}>
+          <Truck className="h-4 w-4 shrink-0 opacity-70" />
+          <select value={courier} onChange={(e) => go({ courier: e.target.value })} aria-label="Courier" className="absolute inset-0 cursor-pointer appearance-none opacity-0">
+            <option value="">All couriers</option>
+            {ORDER_COURIERS.map((c) => <option key={c.key} value={c.key}>{c.label}</option>)}
+          </select>
+          <span className="pointer-events-none whitespace-nowrap">{ORDER_COURIERS.find((c) => c.key === courier)?.label || "All couriers"}</span>
+          <ChevronDown className="pointer-events-none absolute right-2.5 h-4 w-4 opacity-60" />
+        </label>
+
         {/* product */}
         <label className={`${pill(Boolean(product))} max-w-full`}>
           <Package className="h-4 w-4 shrink-0 opacity-70" />
@@ -91,7 +107,7 @@ export default function OrderFilters({ products, todayCount }: { products: { id:
         </label>
 
         {active && (
-          <button onClick={() => go({ src: "", product: "", when: "" })} className="inline-flex h-8 items-center gap-1 rounded-lg px-2.5 text-[13px] font-medium text-gray-500 hover:bg-gray-100 hover:text-gray-900">
+          <button onClick={() => go({ src: "", product: "", when: "", courier: "" })} className="inline-flex h-8 items-center gap-1 rounded-lg px-2.5 text-[13px] font-medium text-gray-500 hover:bg-gray-100 hover:text-gray-900">
             <X className="h-4 w-4" /> Clear all
           </button>
         )}
