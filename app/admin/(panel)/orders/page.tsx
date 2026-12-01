@@ -25,7 +25,13 @@ const TILE: Record<string, { label: string; dot: string }> = {
   shipped: { label: "Shipped", dot: "bg-purple-500" },
   delivered: { label: "Delivered", dot: "bg-emerald-500" },
   cancelled: { label: "Cancelled", dot: "bg-rose-500" },
+  issues: { label: "Issues", dot: "bg-red-600" },
 };
+
+// PostEx reported a failed delivery attempt and the parcel isn't delivered or returned yet
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const deliveryIssues = (qb: any) =>
+  qb.not("postex_attempt_reason", "is", null).in("status", ["confirmed", "shipped"]).not("postex_status", "ilike", "return*").not("postex_status", "ilike", "delivered*");
 
 const waNumber = (phone: string) => {
   const d = phone.replace(/\D/g, "");
@@ -70,7 +76,7 @@ export default async function AdminOrders({
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const filtered = (qb: any) => {
     if (src === "meta") qb = qb.gt("offer_discount", 0);
-    else if (src === "problems") qb = qb.not("postex_attempt_reason", "is", null).in("status", ["confirmed", "shipped"]).not("postex_status", "ilike", "return*").not("postex_status", "ilike", "delivered*");
+    else if (src === "problems") qb = deliveryIssues(qb);
     else if (src === "unconfirmed") qb = qb.eq("status", "pending").is("customer_response", null);
     else if (src) qb = qb.eq("source", src);
     if (productId) qb = qb.eq("order_items.product_id", productId);
@@ -90,8 +96,9 @@ export default async function AdminOrders({
     if (term) query = query.or(`order_number.ilike.%${term}%,customer_name.ilike.%${term}%,phone.ilike.%${term}%,city.ilike.%${term}%`);
   }
 
-  const [{ count: todayCount }, { data: callRows }, { data, count }, ...statusCounts] = await Promise.all([
+  const [{ count: todayCount }, { count: issueCount }, { data: callRows }, { data, count }, ...statusCounts] = await Promise.all([
     supabase.from("orders").select("id", { count: "exact", head: true }).gte("created_at", pkMidnight(0)),
+    deliveryIssues(supabase.from("orders").select("id", { count: "exact", head: true })),
     supabase.from("orders").select("call_status").not("call_status", "is", null).in("status", ["pending", "confirmed"]),
     board ? query.limit(300) : query.range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1),
     filtered(supabase.from("orders").select(sel("id"), { count: "exact", head: true })),
@@ -99,6 +106,7 @@ export default async function AdminOrders({
   ]);
   const counts: Record<string, number> = { all: statusCounts[0].count || 0 };
   ORDER_STATUSES.forEach((s, i) => (counts[s] = statusCounts[i + 1].count || 0));
+  counts.issues = issueCount || 0;
 
   const callCounts: Record<string, number> = {};
   for (const r of (callRows || []) as { call_status: string }[]) callCounts[r.call_status] = (callCounts[r.call_status] || 0) + 1;
@@ -134,9 +142,16 @@ export default async function AdminOrders({
     return `/admin/orders${str ? `?${str}` : ""}`;
   };
 
-  const activeKey = status && TILE[status] ? status : "all";
+  const activeKey = src === "problems" && !status ? "issues" : status && TILE[status] ? status : "all";
 
-  const tabs = ["all", ...ORDER_STATUSES] as string[];
+  const tabs = ["all", ...ORDER_STATUSES, "issues"] as string[];
+  // the Issues tab is a filter (src=problems), the other tabs are order statuses
+  const tabHref = (k: string) => {
+    if (k !== "issues") return href({ status: k === "all" ? undefined : k, page: 1 }).replace(/([?&])src=problems&?/, "$1").replace(/[?&]$/, "");
+    const sp = new URLSearchParams({ src: "problems" });
+    if (q) sp.set("q", q);
+    return `/admin/orders?${sp.toString()}`;
+  };
   const itemsLabel = (its: { name: string; qty: number }[]) => {
     const n = its.reduce((a, i) => a + i.qty, 0);
     return { count: `${n} item${n === 1 ? "" : "s"}`, names: its.map((i) => `${i.qty}× ${i.name}`).join(", ") };
@@ -168,14 +183,16 @@ export default async function AdminOrders({
             {tabs.map((k) => (
               <Link
                 key={k}
-                href={href({ status: k === "all" ? undefined : k, page: 1 })}
+                href={tabHref(k)}
                 className={`-mb-px flex shrink-0 items-center gap-1.5 border-b-2 px-3 py-3 text-[13px] font-medium transition ${
-                  activeKey === k ? "border-gray-900 text-gray-900" : "border-transparent text-gray-500 hover:text-gray-900"
+                  activeKey === k ? (k === "issues" ? "border-red-600 text-red-700" : "border-gray-900 text-gray-900") : k === "issues" && counts.issues > 0 ? "border-transparent text-red-600 hover:text-red-700" : "border-transparent text-gray-500 hover:text-gray-900"
                 }`}
               >
                 {k !== "all" && <span className={`h-1.5 w-1.5 rounded-full ${TILE[k].dot}`} />}
                 {TILE[k].label}
-                <span className={`rounded-md px-1.5 py-0.5 text-[11px] tabular-nums ${activeKey === k ? "bg-gray-900 text-white" : "bg-gray-100 text-gray-600"}`}>{counts[k]}</span>
+                <span className={`rounded-md px-1.5 py-0.5 text-[11px] tabular-nums ${
+                  k === "issues" && counts.issues > 0 ? "bg-red-600 text-white" : activeKey === k ? "bg-gray-900 text-white" : "bg-gray-100 text-gray-600"
+                }`}>{counts[k]}</span>
               </Link>
             ))}
           </nav>
