@@ -29,6 +29,7 @@ const TILE: Record<string, { label: string; dot: string }> = {
   cancelled: { label: "Cancelled", dot: "bg-rose-500" },
   issues: { label: "Issues", dot: "bg-red-600" },
   runzo: { label: "Runzo", dot: "bg-lime-500" },
+  replacements: { label: "Replacements", dot: "bg-indigo-500" },
 };
 
 const isIssue = (o: Order) =>
@@ -68,7 +69,7 @@ export default async function AdminOrders({
 
   const productsForForm = adminProducts(supabase);
   const allProducts = await productsForForm;
-  const src = ["website", "whatsapp", "abandoned", "meta", "problems", "unconfirmed", "runzo"].includes(srcParam || "") ? srcParam : undefined;
+  const src = ["website", "whatsapp", "abandoned", "meta", "problems", "unconfirmed", "runzo", "replacements"].includes(srcParam || "") ? srcParam : undefined;
   const productId = allProducts.some((p) => p.id === productParam) ? productParam : undefined;
   // date ranges in Pakistan time (UTC+5)
   const PK = 5 * 3600e3;
@@ -85,6 +86,7 @@ export default async function AdminOrders({
     if (src === "meta") qb = qb.gt("offer_discount", 0);
     else if (src === "problems") qb = deliveryIssues(qb);
     else if (src === "runzo") qb = qb.eq("courier", "Runzo");
+    else if (src === "replacements") qb = qb.not("replacement_tracking", "is", null);
     else if (src === "unconfirmed") qb = qb.eq("status", "pending").is("customer_response", null);
     else if (src) qb = qb.eq("source", src);
     if (courierKey === "runzo") qb = qb.eq("courier", "Runzo");
@@ -107,10 +109,11 @@ export default async function AdminOrders({
     if (term) query = query.or(`order_number.ilike.%${term}%,customer_name.ilike.%${term}%,phone.ilike.%${term}%,city.ilike.%${term}%`);
   }
 
-  const [{ count: todayCount }, { count: issueCount }, { count: runzoCount }, { data: callRows }, { data, count }, ...statusCounts] = await Promise.all([
+  const [{ count: todayCount }, { count: issueCount }, { count: runzoCount }, { count: replCount }, { data: callRows }, { data, count }, ...statusCounts] = await Promise.all([
     supabase.from("orders").select("id", { count: "exact", head: true }).gte("created_at", pkMidnight(0)),
     deliveryIssues(supabase.from("orders").select("id", { count: "exact", head: true })),
     supabase.from("orders").select("id", { count: "exact", head: true }).eq("courier", "Runzo").not("status", "in", "(delivered,cancelled)"),
+    supabase.from("orders").select("id", { count: "exact", head: true }).not("replacement_tracking", "is", null),
     supabase.from("orders").select("call_status").not("call_status", "is", null).in("status", ["pending", "confirmed"]),
     board ? query.limit(300) : query.range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1),
     filtered(supabase.from("orders").select(sel("id"), { count: "exact", head: true })),
@@ -120,6 +123,7 @@ export default async function AdminOrders({
   ORDER_STATUSES.forEach((s, i) => (counts[s] = statusCounts[i + 1].count || 0));
   counts.issues = issueCount || 0;
   counts.runzo = runzoCount || 0; // Runzo parcels still on the way
+  counts.replacements = replCount || 0;
 
   const callCounts: Record<string, number> = {};
   for (const r of (callRows || []) as { call_status: string }[]) callCounts[r.call_status] = (callCounts[r.call_status] || 0) + 1;
@@ -156,13 +160,13 @@ export default async function AdminOrders({
     return `/admin/orders${str ? `?${str}` : ""}`;
   };
 
-  const activeKey = src === "problems" && !status ? "issues" : src === "runzo" && !status ? "runzo" : status && TILE[status] ? status : "all";
+  const activeKey = src === "problems" && !status ? "issues" : src === "runzo" && !status ? "runzo" : src === "replacements" && !status ? "replacements" : status && TILE[status] ? status : "all";
 
-  const tabs = ["all", ...ORDER_STATUSES, "issues", "runzo"] as string[];
+  const tabs = ["all", ...ORDER_STATUSES, "issues", "runzo", "replacements"] as string[];
   // the Issues tab is a filter (src=problems), the other tabs are order statuses
   const tabHref = (k: string) => {
-    if (k !== "issues" && k !== "runzo") return href({ status: k === "all" ? undefined : k, page: 1 }).replace(/([?&])src=(problems|runzo)&?/, "$1").replace(/[?&]$/, "");
-    const sp = new URLSearchParams({ src: k === "issues" ? "problems" : "runzo" });
+    if (!["issues", "runzo", "replacements"].includes(k)) return href({ status: k === "all" ? undefined : k, page: 1 }).replace(/([?&])src=(problems|runzo|replacements)&?/, "$1").replace(/[?&]$/, "");
+    const sp = new URLSearchParams({ src: k === "issues" ? "problems" : k });
     if (q) sp.set("q", q);
     return `/admin/orders?${sp.toString()}`;
   };
@@ -346,7 +350,7 @@ export default async function AdminOrders({
           {orders.length === 0 && <p className="p-10 text-center text-gray-500">No orders found.</p>}
         </div>
 
-        <BulkBar orders={orders.map((o) => ({ id: o.id, order_number: o.order_number, status: o.status, booked: isApiCourier(o.courier) && !!o.tracking_number }))} />
+        <BulkBar orders={orders.map((o) => ({ id: o.id, order_number: o.order_number, status: o.status, booked: src === "replacements" ? !!o.replacement_tracking : isApiCourier(o.courier) && !!o.tracking_number }))} replacement={src === "replacements"} />
         </OrdersSelection>
         )}
       </div>
@@ -393,6 +397,7 @@ function CourierCell({ o }: { o: Order }) {
       <span className="inline-flex flex-col">
         <span className="inline-flex items-center gap-1 font-mono text-[11px] text-gray-700"><Truck className="h-3 w-3" /> {o.courier === "Runzo" && <b className="font-sans text-[10px] text-lime-700">RUNZO</b>} {o.tracking_number}</span>
         <span className="text-gray-500">{o.postex_status || "Booked"}</span>
+        {o.replacement_tracking && <span className="mt-0.5 inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-indigo-700">🔁 {o.replacement_tracking}</span>}
       </span>
     );
   }

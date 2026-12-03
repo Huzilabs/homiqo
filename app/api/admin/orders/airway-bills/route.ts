@@ -10,19 +10,20 @@ export const maxDuration = 60;
 export async function GET(req: Request) {
   const supabase = await adminClient();
   if (!supabase) return new NextResponse("Not allowed", { status: 403 });
+  const replacement = new URL(req.url).searchParams.get("replacement") === "1";
   const ids = (new URL(req.url).searchParams.get("ids") || "").split(",").filter(Boolean).slice(0, 60);
   if (!ids.length) return new NextResponse("No orders selected", { status: 400 });
 
   // Runzo (Lahore) parcels: Runzo's own label PDF, already 3 per A4 — appended after the PostEx pages
   const { data: rows } = await supabase.from("orders").select("id, courier, tracking_number").in("id", ids);
   const byId = new Map((rows || []).map((r) => [r.id as string, r as { courier: string | null; tracking_number: string | null }]));
-  const runzoNos = ids.map((id) => byId.get(id)).filter((r) => r?.courier === "Runzo" && r.tracking_number).map((r) => r!.tracking_number!);
+  const runzoNos = replacement ? [] : ids.map((id) => byId.get(id)).filter((r) => r?.courier === "Runzo" && r.tracking_number).map((r) => r!.tracking_number!);
   let runzoPdf: Uint8Array | null = null;
   if (runzoNos.length) {
     const { data: key } = await supabase.rpc("runzo_api_key");
     try { runzoPdf = await runzoLabels(String(key), runzoNos); } catch { /* reported below as missing */ }
   }
-  const postexIds = ids.filter((id) => byId.get(id)?.courier !== "Runzo");
+  const postexIds = replacement ? ids : ids.filter((id) => byId.get(id)?.courier !== "Runzo");
 
   // fetch 4 at a time from PostEx, keep the order the admin picked them in
   const pdfs: (Uint8Array | null)[] = new Array(postexIds.length).fill(null);
@@ -30,7 +31,9 @@ export async function GET(req: Request) {
   for (let i = 0; i < postexIds.length; i += 4) {
     await Promise.all(
       postexIds.slice(i, i + 4).map(async (id, j) => {
-        const { data, error } = await supabase.rpc("postex_airway_bill", { p_order_id: id });
+        const { data, error } = replacement
+          ? await supabase.rpc("postex_airway_bill", { p_order_id: id, p_replacement: true })
+          : await supabase.rpc("postex_airway_bill", { p_order_id: id });
         if (error || !data) failed.push(id);
         else pdfs[i + j] = Buffer.from(String(data), "base64");
       }),

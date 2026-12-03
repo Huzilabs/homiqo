@@ -50,7 +50,7 @@ export function SelectAll({ ids }: { ids: string[] }) {
 }
 
 /** Floating bar shown while orders are ticked: change status (books / cancels PostEx like a single change) or delete. */
-export function BulkBar({ orders }: { orders: { id: string; order_number: string; status: string; booked?: boolean }[] }) {
+export function BulkBar({ orders, replacement }: { orders: { id: string; order_number: string; status: string; booked?: boolean }[]; replacement?: boolean }) {
   const router = useRouter();
   const { selected, clear } = useSel();
   const [status, setStatus] = useState("");
@@ -114,13 +114,13 @@ export function BulkBar({ orders }: { orders: { id: string; order_number: string
           </a>
           {booked.length > 0 && (
             <a
-              href={`/api/admin/orders/airway-bills?ids=${booked.map((o) => o.id).join(",")}`}
+              href={`/api/admin/orders/airway-bills?ids=${booked.map((o) => o.id).join(",")}${replacement ? "&replacement=1" : ""}`}
               target="_blank"
               rel="noopener"
               title={booked.length < picked.length ? `${picked.length - booked.length} selected order(s) aren't booked on PostEx yet` : undefined}
               className="inline-flex h-10 items-center gap-1.5 border border-gray-300 bg-white px-3 text-xs font-semibold text-gray-800 hover:bg-gray-50"
             >
-              <Printer className="h-4 w-4" /> Print airway bills ({booked.length})
+              <Printer className="h-4 w-4" /> Print {replacement ? "replacement " : ""}airway bills ({booked.length})
             </a>
           )}
           <button onClick={() => run("delete")} disabled={!!busy} className="inline-flex h-10 items-center gap-1.5 border border-rose-300 px-3 text-xs font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-40">
