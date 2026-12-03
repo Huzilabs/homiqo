@@ -15,3 +15,5 @@
 -- 2026-12-03: public.rider_note(text) strips internal admin tags (WhatsApp order…, Meta ad…, created by admin, resend of…)
 --   from orders.notes. Used by postex_order_payload (transactionNotes) and runzo_book_order (notes), so only real
 --   delivery instructions reach the rider's airway bill. Internal info belongs in order_events, not orders.notes.
+-- 2026-12-03: label remark for every new booking (PostEx transactionNotes + Runzo notes), owner's wording:
+--   "Parcel allowed to open. Call Homiqo 0305 4471454 before cancelling." + any real customer instruction (rider_note).
