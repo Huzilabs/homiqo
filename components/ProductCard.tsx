@@ -1,4 +1,5 @@
 "use client";
+import { orderable } from "@/lib/config";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { Play, Star } from "lucide-react";
@@ -29,7 +30,7 @@ export default function ProductCard({
   const [added, setAdded] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const off = discountPercent(product.price, product.compare_at_price);
-  const soldOut = product.stock <= 0;
+  const soldOut = !orderable(product);
   const combo = (product.components || []).length > 0;
   const video = previewVideo(product.videos);
   const href = `/product/${product.slug}`;

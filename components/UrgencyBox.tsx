@@ -52,7 +52,7 @@ export default function UrgencyBox({
   const now = useNow();
   const saleMs = saleEndsAt ? new Date(saleEndsAt).getTime() - (now ?? Date.now()) : 0;
   const saleLive = Boolean(saleEndsAt) && hasDiscount && saleMs > 0;
-  const soldOut = stock <= 0;
+  const soldOut = stock <= 0; // stock 0 still orderable (backorder) — just no "only X left" line
 
   return (
     <div className="mt-4 space-y-2.5">

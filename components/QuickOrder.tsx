@@ -31,7 +31,7 @@ const remember = (form: HTMLFormElement) => {
  */
 export default function QuickOrder({ product, initialQty, onClose }: { product: Product; initialQty: number; onClose: () => void }) {
   const router = useRouter();
-  const max = Math.max(1, Math.min(product.stock, 20));
+  const max = product.stock > 0 ? Math.max(1, Math.min(product.stock, 20)) : 20;
   const [qty, setQty] = useState(Math.min(initialQty, max));
   const [cities, setCities] = useState<string[]>(POPULAR);
   const [submitting, setSubmitting] = useState(false);
@@ -71,7 +71,6 @@ export default function QuickOrder({ product, initialQty, onClose }: { product: 
       .from("products")
       .select("id, name, slug, price, compare_at_price, addon_price, images, stock, bundle_save, components, category")
       .eq("is_active", true)
-      .gt("stock", 0)
       .neq("id", product.id)
       .lte("price", 1300)
       .order("price")

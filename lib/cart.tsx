@@ -60,7 +60,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const add = useCallback((p: Product, qty = 1, openDrawer = true) => {
     setItems((prev) => {
       const existing = prev.find((i) => i.product_id === p.id);
-      const max = Math.max(1, Math.min(p.stock, 20));
+      const max = p.stock > 0 ? Math.max(1, Math.min(p.stock, 20)) : 20; // stock 0 = backorder, still orderable
       if (existing) {
         return prev.map((i) =>
           i.product_id === p.id ? { ...i, quantity: Math.min(i.quantity + qty, max), stock: p.stock, price: Number(p.price), bundle_save: Number(p.bundle_save || 0) } : i,
@@ -87,7 +87,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const setQty = useCallback((productId: string, qty: number) => {
     setItems((prev) =>
       prev.map((i) =>
-        i.product_id === productId ? { ...i, quantity: Math.max(1, Math.min(qty, Math.min(i.stock || 20, 20))) } : i,
+        i.product_id === productId ? { ...i, quantity: Math.max(1, Math.min(qty, Math.min((i.stock || 0) > 0 ? i.stock! : 20, 20))) } : i,
       ),
     );
   }, []);

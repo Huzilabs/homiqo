@@ -297,7 +297,7 @@ export default function ProductForm({ product, categories, cost }: { product?: P
           </div>
           <div>
             <label className="label" htmlFor="stock">Stock quantity *</label>
-            <input id="stock" name="stock" type="number" min="0" step="1" required defaultValue={product?.stock ?? 0} className="input" />
+            <input id="stock" name="stock" type="number" step="1" required defaultValue={product?.stock ?? 0} className="input" />
           </div>
         </section>
         <section className="card space-y-4 p-6">

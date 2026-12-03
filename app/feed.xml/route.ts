@@ -1,3 +1,4 @@
+import { orderable } from "@/lib/config";
 import { getProducts } from "@/lib/products";
 import { STORE } from "@/lib/config";
 import { abs } from "@/lib/seo";
@@ -20,7 +21,7 @@ export async function GET() {
       <link>${x(abs(`/product/${p.slug}`))}</link>
       ${imgs[0] ? `<g:image_link>${x(imgs[0])}</g:image_link>` : ""}
       ${imgs.slice(1, 10).map((u) => `<g:additional_image_link>${x(u)}</g:additional_image_link>`).join("\n      ")}
-      <g:availability>${p.stock > 0 ? "in_stock" : "out_of_stock"}</g:availability>
+      <g:availability>${orderable(p) ? "in_stock" : "out_of_stock"}</g:availability>
       <g:price>${Number(p.price).toFixed(2)} ${STORE.currency}</g:price>
       <g:condition>new</g:condition>
       <g:brand>${x(STORE.name)}</g:brand>

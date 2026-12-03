@@ -63,10 +63,12 @@ export default function ProductQuickControls({
         onBlur={saveStock}
         onKeyDown={(e) => e.key === "Enter" && (e.currentTarget as HTMLInputElement).blur()}
         aria-label="Stock"
+        title={Number(qty) < 0 ? `${-Number(qty)} sold on backorder — restock and enter the new total` : undefined}
         className={`w-20 border px-2 py-2 text-center text-base font-semibold tabular-nums outline-none focus:border-ink ${
-          Number(qty) === 0 ? "border-rose-300 bg-rose-50 text-rose-700" : low ? "border-amber-300 bg-amber-50 text-amber-800" : "border-gray-200 text-ink"
+          Number(qty) <= 0 ? "border-rose-300 bg-rose-50 text-rose-700" : low ? "border-amber-300 bg-amber-50 text-amber-800" : "border-gray-200 text-ink"
         }`}
       />
+      {stock < 0 && <span className="whitespace-nowrap text-[11px] font-semibold text-rose-700">{-stock} owed</span>}
     </label>
   );
   const switches = (

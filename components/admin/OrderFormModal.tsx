@@ -125,8 +125,8 @@ export default function OrderFormModal({
                 >
                   <option value="">Choose a product…</option>
                   {products.map((p) => (
-                    <option key={p.id} value={p.id} disabled={p.stock <= 0}>
-                      {p.name} — {formatPrice(p.price)}{p.stock <= 0 ? " (sold out)" : ` · ${p.stock} in stock`}
+                    <option key={p.id} value={p.id}>
+                      {p.name} — {formatPrice(p.price)}{p.stock > 0 ? ` · ${p.stock} in stock` : p.stock < 0 ? ` · ${-p.stock} owed (backorder)` : " · 0 in stock (backorder)"}
                     </option>
                   ))}
                 </select>

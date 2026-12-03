@@ -11,3 +11,7 @@
 --   if v_price <= 0 or v_price > 200000 then raise exception 'Invalid price'; end if;
 -- The admin form sends unit_price only when it differs from the shop price. Create-order applies it by calling
 -- admin_update_order right after place_order. (HC-EJ38QM set to Rs 1,450 by hand the same day.)
+
+-- 2026-12-03: BACKORDERS — customers can order at stock 0. products_stock_check (stock >= 0) dropped; place_order and
+-- admin_update_order no longer raise "Only % left in stock" (combo parts still require the part to exist).
+-- Negative stock = units sold but not in hand ("owed"). Storefront: lib/config ALLOW_BACKORDER / orderable().

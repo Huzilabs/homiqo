@@ -1,3 +1,4 @@
+import { orderable } from "@/lib/config";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Banknote, CalendarDays, Leaf, PackageCheck, RefreshCw, RotateCcw, Truck } from "lucide-react";
@@ -43,13 +44,13 @@ export default async function HomePage() {
   if (products.length === 0) return <div className="container-x py-32 text-center font-serif text-3xl text-ink/50">The collection is being prepared.</div>;
 
   const [counts, latestReviews, reviewStats] = await Promise.all([recentOrderCounts(), getLatestReviews(15), getReviewStats()]);
-  const bestSellers = [...products].filter((p) => p.stock > 0).sort((a, b) => (counts[b.id] || 0) - (counts[a.id] || 0)).slice(0, 4);
+  const bestSellers = [...products].filter((p) => orderable(p)).sort((a, b) => (counts[b.id] || 0) - (counts[a.id] || 0)).slice(0, 4);
   const productName = new Map(products.map((p) => [p.id, p]));
   const featured = products.filter((p) => p.is_featured);
   const edit = [...featured, ...products.filter((p) => !p.is_featured)].slice(0, 4);
   const hero = (counts[bestSellers[0]?.id] || 0) >= 3 ? bestSellers[0] : products.find((p) => p.slug.includes("qeema")) || featured[0] || products[0];
   const spotlight = products.find((p) => p.slug.includes("vacuum") && p.id !== hero.id) || featured.find((p) => p.id !== hero.id) || products[0];
-  const deal = [...products].filter((p) => p.stock > 0 && p.id !== hero.id && p.id !== spotlight.id).sort((a, b) => discountPercent(b.price, b.compare_at_price) - discountPercent(a.price, a.compare_at_price))[0];
+  const deal = [...products].filter((p) => orderable(p) && p.id !== hero.id && p.id !== spotlight.id).sort((a, b) => discountPercent(b.price, b.compare_at_price) - discountPercent(a.price, a.compare_at_price))[0];
   const reels = products.filter((p) => previewVideo(p.videos)).slice(0, 4);
   const categories = Array.from(new Set(products.map((p) => p.category))).map((c) => ({
     name: c,

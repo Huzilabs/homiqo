@@ -1,3 +1,4 @@
+import { orderable } from "@/lib/config";
 import { NextResponse } from "next/server";
 import { getProducts } from "@/lib/products";
 import { BANK, FLASH_OFFER, STORE } from "@/lib/config";
@@ -73,7 +74,7 @@ async function systemPrompt(products: Product[]) {
       return [
         `- ${p.name} — ${rs(p.price)}${p.compare_at_price && p.compare_at_price > p.price ? ` (was ${rs(p.compare_at_price)})` : ""}`,
         `  Link: ${SITE}/product/${p.slug}`,
-        `  ${p.stock > 0 ? "In stock" : "OUT OF STOCK"} · Category: ${p.category}`,
+        `  ${orderable(p) ? "In stock" : "OUT OF STOCK"} · Category: ${p.category}`,
         parts.length ? `  COMBO containing: ${parts.join(" + ")}` : "",
         Number(p.bundle_save) > 0 && !parts.length ? `  Buy 2 of this, save ${rs(Number(p.bundle_save))}` : "",
         `  About: ${p.short_description}`,

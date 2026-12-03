@@ -72,3 +72,10 @@ export const ORDER_STATUSES = ["pending", "confirmed", "shipped", "delivered", "
 
 /** Optional link to a short video / voice note about delivery (rider rules). Set NEXT_PUBLIC_DELIVERY_GUIDE_URL or edit here. */
 export const DELIVERY_GUIDE_URL = process.env.NEXT_PUBLIC_DELIVERY_GUIDE_URL || "";
+
+/** Customers can order even when stock is 0 (backorders). Stock then goes below zero = units owed. */
+export const ALLOW_BACKORDER = true;
+/** Can this product be ordered right now? */
+export const orderable = (p: { stock: number }) => ALLOW_BACKORDER || p.stock > 0;
+/** Units to show as "left" (never shown when 0 or below). */
+export const visibleStock = (stock: number) => (stock > 0 ? stock : null);

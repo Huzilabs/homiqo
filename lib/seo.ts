@@ -1,3 +1,4 @@
+import { orderable } from "@/lib/config";
 import { STORE } from "./config";
 import type { Product } from "./types";
 
@@ -78,7 +79,7 @@ export function productJsonLd(p: Product, rv?: ReviewSummary) {
       price: p.price,
       priceValidUntil: priceValidUntil(),
       itemCondition: "https://schema.org/NewCondition",
-      availability: p.stock > 0 ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+      availability: orderable(p) ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
       seller: { "@id": `${SITE}/#organization` },
       acceptedPaymentMethod: "https://schema.org/COD",
       shippingDetails: {

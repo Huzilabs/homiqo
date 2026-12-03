@@ -1,4 +1,5 @@
 "use client";
+import { orderable } from "@/lib/config";
 import { useRouter } from "next/navigation";
 import { adRefNote } from "@/lib/ad-ref";
 import { useEffect, useState } from "react";
@@ -18,8 +19,8 @@ export default function ProductActions({ product }: { product: Product }) {
   const router = useRouter();
   const [qty, setQty] = useState(1);
   const [quick, setQuick] = useState(false);
-  const soldOut = product.stock <= 0;
-  const max = Math.min(product.stock, 20);
+  const soldOut = !orderable(product);
+  const max = product.stock > 0 ? Math.min(product.stock, 20) : 20;
   const bundleSave = Number(product.bundle_save || 0);
   const lineTotal = Number(product.price) * qty - Math.floor(qty / 2) * bundleSave;
 

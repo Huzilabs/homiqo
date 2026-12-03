@@ -1,3 +1,4 @@
+import { orderable } from "@/lib/config";
 import type { Metadata } from "next";
 import WriteReview from "@/components/WriteReview";
 import Link from "next/link";
@@ -51,7 +52,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
     other: {
       "product:price:amount": String(p.price),
       "product:price:currency": STORE.currency,
-      "product:availability": p.stock > 0 ? "in stock" : "out of stock",
+      "product:availability": orderable(p) ? "in stock" : "out of stock",
     },
   };
 }
@@ -77,7 +78,7 @@ export default async function ProductPage({ params }: { params: Params }) {
   const recent = counts[product.id] || 0;
   // "Customers also bought": best sellers of the last 7 days (other in-stock products)
   const alsoBought = all
-    .filter((p) => p.id !== product.id && p.stock > 0 && !(p.components || []).includes(product.id))
+    .filter((p) => p.id !== product.id && orderable(p) && !(p.components || []).includes(product.id))
     .sort((a, b) => (counts[b.id] || 0) - (counts[a.id] || 0))
     .slice(0, 2);
   const topFeatures = product.features.slice(0, 4);
@@ -113,7 +114,7 @@ export default async function ProductPage({ params }: { params: Params }) {
               {off > 0 && <span className="text-[15px] text-ink/40 line-through lg:text-[17px]">{formatPrice(product.compare_at_price!)}</span>}
               {off > 0 && <span className="text-[13px] font-semibold text-accent-700">Save {formatPrice(product.compare_at_price! - product.price)}</span>}
             </div>
-            {product.stock > 0 && <div className="mt-3"><DealTimer saleEndsAt={product.sale_ends_at} hasDiscount={off > 0} /></div>}
+            {orderable(product) && <div className="mt-3"><DealTimer saleEndsAt={product.sale_ends_at} hasDiscount={off > 0} /></div>}
             <h1 className="mt-3 text-[19px] font-semibold leading-snug text-ink lg:text-[28px] lg:leading-tight">{product.name}</h1>
             <div className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px]">
               {rv.count > 0 && (
@@ -122,8 +123,8 @@ export default async function ProductPage({ params }: { params: Params }) {
                 </a>
               )}
               {recent >= 3 && <span className="text-ink/60">{rv.count > 0 ? "· " : ""}{recent} sold this week</span>}
-              <span className={`ml-auto font-semibold ${product.stock > 0 ? (product.stock <= 5 ? "text-rose-700" : "text-leaf-600") : "text-rose-700"}`}>
-                {product.stock <= 0 ? "Out of stock" : product.stock <= 5 ? `Only ${product.stock} left` : "In stock"}
+              <span className={`ml-auto font-semibold ${!orderable(product) ? "text-rose-700" : product.stock > 0 && product.stock <= 5 ? "text-rose-700" : "text-leaf-600"}`}>
+                {!orderable(product) ? "Out of stock" : product.stock > 0 && product.stock <= 5 ? `Only ${product.stock} left` : "In stock"}
               </span>
             </div>
 
