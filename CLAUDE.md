@@ -20,6 +20,7 @@ Pakistani cash-on-delivery store **homiqoofficial.site** (Electric Coffee Beater
 - `orders.status`: pending → confirmed (booked on PostEx) → shipped → delivered / cancelled.
 - `orders.source`: website | whatsapp | abandoned. `offer_discount > 0` = Meta-offer customer.
 - `orders.call_status` (website-only): no_answer, whatsapp_sent, address_pending.
+- **Never put internal info (WhatsApp/Meta ad source, "resend of") in `orders.notes`** — notes print on the courier airway bill. Put it in `order_events`. (`rider_note()` strips known tags as a safety net.)
 - Creating an order by SQL: `select place_order(customer jsonb, items jsonb)`, then in a **separate** statement set `status='confirmed'`, `source='whatsapp'` and insert an `order_events` note. Check the phone for an existing order first (duplicates happened). Match the city to `postex_cities`.
 - Delivery-guide WhatsApp message: `lib/delivery-guide.ts` (popup after a single confirm, not bulk).
 

@@ -12,3 +12,6 @@
 -- 2026-12-01 fix: is_lahore used '\b' (backspace in Postgres regex) so it never matched; now '^(lahore|lhr)([^a-z]|$)'.
 -- private.move_to_runzo(order_number): cancels an UNBOOKED PostEx booking and books the order on Runzo.
 --   Used once to move HC-EXGJ7H, HC-37EC2M, HC-4ZXPVE, HC-YEDTMM, HC-S9PPAW (RZ-2612-00064…69).
+-- 2026-12-03: public.rider_note(text) strips internal admin tags (WhatsApp order…, Meta ad…, created by admin, resend of…)
+--   from orders.notes. Used by postex_order_payload (transactionNotes) and runzo_book_order (notes), so only real
+--   delivery instructions reach the rider's airway bill. Internal info belongs in order_events, not orders.notes.
