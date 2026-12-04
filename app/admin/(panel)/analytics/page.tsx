@@ -1,6 +1,7 @@
 import Link from "next/link";
 import RangeFilter from "@/components/admin/RangeFilter";
 import TrendChart from "@/components/admin/TrendChart";
+import PeriodCompare, { type CompareUnit, type PeriodRow } from "@/components/admin/PeriodCompare";
 import { CHART_COLORS } from "@/lib/chart-colors";
 import { createClient } from "@/lib/supabase/server";
 import { eachDay, pkBounds, resolveRange } from "@/lib/date-range";
@@ -49,17 +50,24 @@ const regionName = (() => {
 const PAGE_NAME = (p: string) =>
   p === "/" ? "Home" : p === "/shop" ? "Shop" : p.startsWith("/product/") ? `Product · ${p.slice(9).replace(/-/g, " ")}` : p.startsWith("/order/") ? "Order confirmation" : p.replace(/^\//, "").replace(/-/g, " ") || p;
 
-export default async function AnalyticsPage({ searchParams }: { searchParams: Promise<{ range?: string }> }) {
-  const { range = "7d" } = await searchParams;
+export default async function AnalyticsPage({ searchParams }: { searchParams: Promise<{ range?: string; cmp?: string }> }) {
+  const { range = "7d", cmp } = await searchParams;
+  const unit: CompareUnit = cmp === "week" || cmp === "month" ? cmp : "day";
   const { since, until } = resolveRange(range);
   const { from, to } = pkBounds(since, until);
   const supabase = await createClient();
 
-  const [{ data, error }, { data: orderRows }, { data: coRows }] = await Promise.all([
+  const [{ data, error }, { data: orderRows }, { data: coRows }, { data: cmpRows }] = await Promise.all([
     supabase.rpc("analytics_summary", { p_from: from, p_to: to }),
     supabase.from("orders").select("total").gte("created_at", from).lt("created_at", to).neq("status", "cancelled"),
     supabase.rpc("analytics_checkout_sessions", { p_from: from, p_to: to }),
+    supabase.rpc("analytics_compare", { p_unit: unit, p_count: unit === "day" ? 14 : unit === "week" ? 8 : 6 }),
   ]);
+  const periods: PeriodRow[] = ((cmpRows || []) as Record<string, unknown>[]).map((r) => ({
+    period: String(r.period),
+    visitors: Number(r.visitors), sessions: Number(r.sessions), pageviews: Number(r.pageviews), product_views: Number(r.product_views),
+    checkouts: Number(r.checkouts), purchases: Number(r.purchases), orders: Number(r.orders), revenue: Number(r.revenue), ad_spend: Number(r.ad_spend),
+  }));
   const s = (data || {}) as Summary;
   const checkouts = (coRows || []) as CheckoutVisit[];
   const coOrdered = checkouts.filter((c) => c.ordered).length;
@@ -105,7 +113,7 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
         </span>
       </div>
 
-      <RangeFilter base="/admin/analytics" active={range} />
+      <RangeFilter base="/admin/analytics" active={range} extra={cmp ? `&cmp=${unit}` : ""} />
 
       {error && <div className="border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">Could not load analytics: {error.message}</div>}
 
@@ -118,6 +126,8 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
           </div>
         ))}
       </div>
+
+      <PeriodCompare key={unit} rows={periods} unit={unit} range={range} />
 
       <div className="card p-5">
         <p className="mb-1 font-bold">Visitors &amp; page views</p>
