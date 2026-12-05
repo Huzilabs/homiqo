@@ -1,19 +1,19 @@
 /**
- * Decorative kitchen-scene background for the top of the coffee beater page:
+ * Decorative kitchen-scene background for every product page:
  * warm cream wash, sunlight streaks, leaf shadows, a wooden board, a potted plant,
  * a line-drawn latte cup and a green wave in the corner. Pure CSS/SVG (no image files),
- * sits behind the page content and ignores clicks. The scene is sticky, so it stays
- * on screen while the visitor scrolls through the product details.
+ * sits behind the page content and ignores clicks. It is fixed to the screen, so the
+ * page content scrolls over it while the scene stays still (the footer covers it).
  */
 export default function CoffeeBackdrop() {
   return (
-    <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
+    <div aria-hidden className="pointer-events-none fixed inset-0 -z-10 overflow-hidden">
       {/* cream wash that fades into the normal page background */}
-      <div className="absolute inset-0 bg-[linear-gradient(180deg,#F5ECE0_0%,#F8F1E8_88%,rgba(248,241,232,0)_100%)]" />
+      <div className="absolute inset-0 bg-[linear-gradient(180deg,#F5ECE0_0%,#F8F1E8_100%)]" />
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_45%_at_55%_30%,rgba(255,255,255,.75),transparent_70%)]" />
 
-      {/* the scene stays in view while you scroll through the product section (header is ~76px) */}
-      <div className="sticky top-[76px] h-[calc(100vh-76px)] max-h-full">
+      {/* below the sticky header (~76px) */}
+      <div className="absolute inset-x-0 bottom-0 top-[76px]">
       {/* sunlight streaks from the top-left */}
       <div className="absolute -left-40 -top-20 h-[700px] w-[900px] rotate-[24deg] opacity-60 [background:repeating-linear-gradient(90deg,rgba(255,255,255,.55)_0_38px,transparent_38px_96px)] [mask-image:radial-gradient(ellipse_at_top_left,#000_20%,transparent_70%)]" />
 
