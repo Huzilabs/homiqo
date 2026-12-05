@@ -29,6 +29,12 @@ const remember = (form: HTMLFormElement) => {
  * One-step order form that slides up on the product page (cash on delivery).
  * Same order path as /checkout: POST /api/checkout → place_order(), with lead saving, the Meta offer and tracking.
  */
+// order-form add-on that pairs our two best-sellers (shown next to the cheap add-on)
+const CROSS_SELL: Record<string, string> = {
+  "electric-milk-frother-egg-beater": "portable-mesh-nebulizer",
+  "portable-mesh-nebulizer": "electric-milk-frother-egg-beater",
+};
+
 export default function QuickOrder({ product, initialQty, onClose }: { product: Product; initialQty: number; onClose: () => void }) {
   const router = useRouter();
   const max = product.stock > 0 ? Math.max(1, Math.min(product.stock, 20)) : 20;
@@ -37,8 +43,8 @@ export default function QuickOrder({ product, initialQty, onClose }: { product: 
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [fieldErr, setFieldErr] = useState<Record<string, string>>({});
-  const [addon, setAddon] = useState<Product | null>(null);
-  const [addOn, setAddOn] = useState(false);
+  const [addons, setAddons] = useState<Product[]>([]);
+  const [picked, setPicked] = useState<string[]>([]);
   const { offer, msLeft } = useFlashOffer();
   const leadTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const dialog = useRef<HTMLDivElement>(null);
@@ -46,8 +52,9 @@ export default function QuickOrder({ product, initialQty, onClose }: { product: 
   const price = Number(product.price);
   const bundleSave = Number(product.bundle_save || 0);
   // add-on price: the special order-form price (e.g. knife sharpener Rs 550) when one is set
-  const addonUnit = addon ? Number(addon.addon_price || addon.price) : 0;
-  const addonPrice = addOn && addon ? addonUnit : 0;
+  const unitOf = (p: Product) => Number(p.addon_price || p.price);
+  const chosen = addons.filter((p) => picked.includes(p.id));
+  const addonPrice = chosen.reduce((s, p) => s + unitOf(p), 0);
   const subtotal = price * qty + addonPrice;
   const bundle = Math.floor(qty / 2) * bundleSave;
   const offerDiscount = offer?.claimed ? flashDiscount(subtotal) : 0;
@@ -75,10 +82,23 @@ export default function QuickOrder({ product, initialQty, onClose }: { product: 
       .lte("price", 1300)
       .order("price")
       .limit(8)
-      .then(({ data }) => {
+      .then(async ({ data }) => {
         const list = ((data || []) as Product[]).filter((p) => !(p.components || []).length);
         // a product with a special add-on price wins; otherwise the cheapest one, same category first
-        setAddon(list.find((p) => Number(p.addon_price) > 0) || list.find((p) => p.category === product.category) || list[0] || null);
+        const cheap = list.find((p) => Number(p.addon_price) > 0) || list.find((p) => p.category === product.category) || list[0];
+        // plus the partner best-seller (coffee beater <-> nebulizer) at its normal price
+        let partner: Product | undefined;
+        const slug = CROSS_SELL[product.slug];
+        if (slug) {
+          const { data: x } = await createClient()
+            .from("products")
+            .select("id, name, slug, price, compare_at_price, addon_price, images, stock, bundle_save, components, category")
+            .eq("is_active", true)
+            .eq("slug", slug)
+            .maybeSingle();
+          partner = (x as Product | null) || undefined;
+        }
+        setAddons([cheap, partner].filter((p): p is Product => !!p && p.id !== product.id));
       });
     // lock page scroll behind the sheet; Esc closes
     const prev = document.body.style.overflow;
@@ -142,7 +162,7 @@ export default function QuickOrder({ product, initialQty, onClose }: { product: 
       const res = await fetch("/api/checkout", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ customer, items: [{ product_id: product.id, quantity: qty }, ...(addOn && addon ? [{ product_id: addon.id, quantity: 1, addon: true }] : [])] }),
+        body: JSON.stringify({ customer, items: [{ product_id: product.id, quantity: qty }, ...chosen.map((p) => ({ product_id: p.id, quantity: 1, addon: true }))] }),
       });
       data = await res.json();
       if (!res.ok) throw new Error(data?.error || "Could not place your order. Please try again.");
@@ -156,7 +176,7 @@ export default function QuickOrder({ product, initialQty, onClose }: { product: 
     const { order_number, total: serverTotal } = data!;
     if (leadTimer.current) clearTimeout(leadTimer.current);
     clearLead();
-    track.purchase(order_number, addOn && addon ? [item, { product_id: addon.id, slug: addon.slug, name: addon.name, price: addonUnit, image: addon.images[0] || null, quantity: 1, stock: addon.stock, bundle_save: Number(addon.bundle_save || 0) }] : [item], Number(serverTotal), 0, "cod");
+    track.purchase(order_number, [item, ...chosen.map((p) => ({ product_id: p.id, slug: p.slug, name: p.name, price: unitOf(p), image: p.images[0] || null, quantity: 1, stock: p.stock, bundle_save: Number(p.bundle_save || 0) }))], Number(serverTotal), 0, "cod");
     try {
       sessionStorage.setItem("homecart.lastOrder", JSON.stringify({ order_number, phone: customer.phone }));
     } catch {}
@@ -245,9 +265,12 @@ export default function QuickOrder({ product, initialQty, onClose }: { product: 
               <input id="qo-address" name="address" autoComplete="street-address" placeholder="House #, street, area / block, landmark" aria-invalid={!!fieldErr.address} className={`input ${fieldErr.address ? "border-rose-500" : ""}`} />
               {fieldErr.address && <p className="mt-1 text-xs font-medium text-rose-600">{fieldErr.address}</p>}
             </div>
-            {addon && (
-              <label className={`flex cursor-pointer items-center gap-3 rounded border px-3 py-2.5 transition ${addOn ? "border-accent-600 bg-accent-50" : "border-dashed border-ink/25 bg-white"}`}>
-                <input type="checkbox" checked={addOn} onChange={(e) => setAddOn(e.target.checked)} className="h-5 w-5 shrink-0 accent-accent-600" />
+            {addons.map((addon) => {
+              const addOn = picked.includes(addon.id);
+              const addonUnit = unitOf(addon);
+              return (
+              <label key={addon.id} className={`flex cursor-pointer items-center gap-3 rounded border px-3 py-2.5 transition ${addOn ? "border-accent-600 bg-accent-50" : "border-dashed border-ink/25 bg-white"}`}>
+                <input type="checkbox" checked={addOn} onChange={(e) => setPicked((ids) => (e.target.checked ? [...ids, addon.id] : ids.filter((i) => i !== addon.id)))} className="h-5 w-5 shrink-0 accent-accent-600" />
                 <span className="relative h-11 w-11 shrink-0 overflow-hidden bg-sand"><ProductImage src={addon.images[0]} alt={addon.name} sizes="44px" /></span>
                 <span className="min-w-0 flex-1 text-[13px] leading-snug">
                   <span className="block font-semibold text-ink">Add {addon.name}</span>
@@ -263,7 +286,8 @@ export default function QuickOrder({ product, initialQty, onClose }: { product: 
                   )}
                 </span>
               </label>
-            )}
+              );
+            })}
             <ul className="space-y-1 pt-1 text-xs text-ink/65">
               <li>🚚 Free delivery all over Pakistan · 2–5 working days</li>
               <li>💵 Cash on delivery — open the parcel and check it, then pay</li>
