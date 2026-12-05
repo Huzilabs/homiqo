@@ -68,7 +68,7 @@ export default function CoffeeBackdrop() {
       <div className="absolute -left-6 bottom-4 hidden h-16 w-44 -rotate-6 rounded-md shadow-sm lg:block [background:repeating-linear-gradient(90deg,#F1EADF_0_14px,#7FA08A_14px_18px,#F1EADF_18px_30px)]" />
 
       {/* line-drawn latte cup on the right */}
-      <svg className="absolute right-[2%] top-[34%] hidden w-[170px] opacity-60 min-[1600px]:block" viewBox="0 0 180 150" fill="none" stroke="#7A6A58" strokeWidth="2.2" strokeLinecap="round">
+      <svg className="absolute right-[2%] top-[34%] hidden w-[170px] opacity-60 min-[1800px]:block" viewBox="0 0 180 150" fill="none" stroke="#7A6A58" strokeWidth="2.2" strokeLinecap="round">
         <path d="M40 8c-6 10 6 16 0 26M56 4c-6 12 6 18 0 30M72 8c-6 10 6 16 0 26" opacity=".7" />
         <ellipse cx="80" cy="64" rx="66" ry="18" />
         <path d="M14 64c2 44 30 70 66 70s64-26 66-70" />
@@ -76,7 +76,7 @@ export default function CoffeeBackdrop() {
         <path d="M80 72c-8-8-20-4-18 4 2 6 18 12 18 12s16-6 18-12c2-8-10-12-18-4Z" />
         <ellipse cx="80" cy="142" rx="74" ry="6" opacity=".6" />
       </svg>
-      <svg className="absolute right-[11%] top-[31%] hidden w-10 opacity-50 min-[1600px]:block" viewBox="0 0 40 40" fill="none" stroke="#7A6A58" strokeWidth="2" strokeLinecap="round">
+      <svg className="absolute right-[11%] top-[31%] hidden w-10 opacity-50 min-[1800px]:block" viewBox="0 0 40 40" fill="none" stroke="#7A6A58" strokeWidth="2" strokeLinecap="round">
         <path d="M6 34 14 20M20 30l2-16M30 34l6-12" />
       </svg>
 
