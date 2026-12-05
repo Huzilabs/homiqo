@@ -1,3 +1,4 @@
+import CoffeeBackdrop from "@/components/CoffeeBackdrop";
 import { orderable } from "@/lib/config";
 import type { Metadata } from "next";
 import WriteReview from "@/components/WriteReview";
@@ -103,6 +104,8 @@ export default async function ProductPage({ params }: { params: Params }) {
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={ld(jsonLd)} />
+      <div className="relative isolate">
+      {product.slug === "electric-milk-frother-egg-beater" && <CoffeeBackdrop />}
       <div className="container-x pb-4 pt-3 lg:pb-10 lg:pt-8">
         <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-16">
           <MediaGallery name={product.name} images={product.images} videos={preview ? [preview] : []} productId={product.id} badge={off > 0 ? `-${off}%` : undefined} />
@@ -268,6 +271,7 @@ export default async function ProductPage({ params }: { params: Params }) {
             </div>
           </div>
         </div>
+      </div>
       </div>
 
 
