@@ -2,15 +2,18 @@
  * Decorative kitchen-scene background for the top of the coffee beater page:
  * warm cream wash, sunlight streaks, leaf shadows, a wooden board, a potted plant,
  * a line-drawn latte cup and a green wave in the corner. Pure CSS/SVG (no image files),
- * sits behind the page content and ignores clicks.
+ * sits behind the page content and ignores clicks. The scene is sticky, so it stays
+ * on screen while the visitor scrolls through the product details.
  */
 export default function CoffeeBackdrop() {
   return (
-    <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[980px] overflow-hidden lg:h-[920px]">
+    <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
       {/* cream wash that fades into the normal page background */}
-      <div className="absolute inset-0 bg-[linear-gradient(180deg,#F5ECE0_0%,#F8F1E8_55%,rgba(248,241,232,0)_100%)]" />
+      <div className="absolute inset-0 bg-[linear-gradient(180deg,#F5ECE0_0%,#F8F1E8_88%,rgba(248,241,232,0)_100%)]" />
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_60%_45%_at_55%_30%,rgba(255,255,255,.75),transparent_70%)]" />
 
+      {/* the scene stays in view while you scroll through the product section (header is ~76px) */}
+      <div className="sticky top-[76px] h-[calc(100vh-76px)] max-h-full">
       {/* sunlight streaks from the top-left */}
       <div className="absolute -left-40 -top-20 h-[700px] w-[900px] rotate-[24deg] opacity-60 [background:repeating-linear-gradient(90deg,rgba(255,255,255,.55)_0_38px,transparent_38px_96px)] [mask-image:radial-gradient(ellipse_at_top_left,#000_20%,transparent_70%)]" />
 
@@ -30,7 +33,7 @@ export default function CoffeeBackdrop() {
       <div className="absolute left-0 top-0 h-[420px] w-[420px] bg-[radial-gradient(circle_at_20%_20%,rgba(94,143,82,.18),transparent_60%)] blur-2xl" />
 
       {/* wooden board leaning on the left */}
-      <svg className="absolute -left-16 top-[300px] hidden w-[150px] lg:block xl:-left-6" viewBox="0 0 150 420" fill="none">
+      <svg className="absolute -left-16 top-[26%] hidden w-[150px] lg:block xl:-left-6" viewBox="0 0 150 420" fill="none">
         <defs>
           <linearGradient id="cb-wood" x1="0" x2="1">
             <stop offset="0" stopColor="#9A6A3F" />
@@ -46,7 +49,7 @@ export default function CoffeeBackdrop() {
       </svg>
 
       {/* potted plant, bottom-left */}
-      <svg className="absolute -left-4 top-[560px] hidden w-[150px] lg:block xl:left-6" viewBox="0 0 160 220" fill="none">
+      <svg className="absolute -left-4 bottom-20 hidden w-[150px] lg:block xl:left-6" viewBox="0 0 160 220" fill="none">
         <g fill="#4F8A47">
           <path d="M80 110C70 70 40 50 10 52c8 34 34 56 70 58Z" />
           <path d="M80 110c8-42 36-64 68-64-6 36-32 60-68 64Z" />
@@ -62,10 +65,10 @@ export default function CoffeeBackdrop() {
       </svg>
 
       {/* folded striped tea towel */}
-      <div className="absolute -left-6 top-[780px] hidden h-16 w-44 -rotate-6 rounded-md shadow-sm lg:block [background:repeating-linear-gradient(90deg,#F1EADF_0_14px,#7FA08A_14px_18px,#F1EADF_18px_30px)]" />
+      <div className="absolute -left-6 bottom-4 hidden h-16 w-44 -rotate-6 rounded-md shadow-sm lg:block [background:repeating-linear-gradient(90deg,#F1EADF_0_14px,#7FA08A_14px_18px,#F1EADF_18px_30px)]" />
 
       {/* line-drawn latte cup on the right */}
-      <svg className="absolute right-[2%] top-[360px] hidden w-[170px] opacity-60 min-[1600px]:block" viewBox="0 0 180 150" fill="none" stroke="#7A6A58" strokeWidth="2.2" strokeLinecap="round">
+      <svg className="absolute right-[2%] top-[34%] hidden w-[170px] opacity-60 min-[1600px]:block" viewBox="0 0 180 150" fill="none" stroke="#7A6A58" strokeWidth="2.2" strokeLinecap="round">
         <path d="M40 8c-6 10 6 16 0 26M56 4c-6 12 6 18 0 30M72 8c-6 10 6 16 0 26" opacity=".7" />
         <ellipse cx="80" cy="64" rx="66" ry="18" />
         <path d="M14 64c2 44 30 70 66 70s64-26 66-70" />
@@ -73,16 +76,17 @@ export default function CoffeeBackdrop() {
         <path d="M80 72c-8-8-20-4-18 4 2 6 18 12 18 12s16-6 18-12c2-8-10-12-18-4Z" />
         <ellipse cx="80" cy="142" rx="74" ry="6" opacity=".6" />
       </svg>
-      <svg className="absolute right-[11%] top-[330px] hidden w-10 opacity-50 min-[1600px]:block" viewBox="0 0 40 40" fill="none" stroke="#7A6A58" strokeWidth="2" strokeLinecap="round">
+      <svg className="absolute right-[11%] top-[31%] hidden w-10 opacity-50 min-[1600px]:block" viewBox="0 0 40 40" fill="none" stroke="#7A6A58" strokeWidth="2" strokeLinecap="round">
         <path d="M6 34 14 20M20 30l2-16M30 34l6-12" />
       </svg>
 
-      {/* green wave in the bottom-right corner */}
-      <svg className="absolute -right-10 top-[460px] hidden w-[520px] lg:block" viewBox="0 0 520 460" fill="none">
-        <path d="M520 40C430 60 380 140 360 230s-90 170-220 230h380V40Z" fill="#2E6B4F" opacity=".25" />
-        <path d="M520 110c-70 30-110 100-120 180s-70 130-170 170h290V110Z" fill="#1F5A40" />
-        <path d="M520 230c-50 20-76 70-84 120s-44 84-110 110h194V230Z" fill="#17442F" />
+      {/* green wave on the right edge: bulges in and curves back out, so it never ends in a hard line */}
+      <svg className="absolute -right-6 bottom-[6%] hidden w-[430px] lg:block" viewBox="0 0 430 520" fill="none">
+        <path d="M430 0C330 70 270 160 262 260s60 200 168 260V0Z" fill="#2E6B4F" opacity=".22" />
+        <path d="M430 60C350 120 306 196 300 280s48 168 130 210V60Z" fill="#1F5A40" />
+        <path d="M430 170c-52 40-80 92-82 146s28 102 82 128V170Z" fill="#17442F" />
       </svg>
+      </div>
     </div>
   );
 }
