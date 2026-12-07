@@ -44,7 +44,7 @@ export default async function AdminOrderDetail({ params }: { params: Promise<{ i
   const confirmLinkMessage =
     `Assalam o Alaikum ${o.customer_name.split(" ")[0]}! Homiqo se aap ka order *${o.order_number}* (${formatPrice(Number(o.total))}, cash on delivery) mila hai.\n` +
     `Barah-e-karam is link par tap kar ke order confirm karein taake hum foran dispatch kar sakein:\n${trackLink}\n\nShukriya! — Team Homiqo`;
-  const deliveringNow = ["confirmed", "shipped"].includes(o.status) && !/^(delivered|return)/i.test(o.postex_status || "");
+  const deliveringNow = ["confirmed", "packed", "shipped"].includes(o.status) && !/^(delivered|return)/i.test(o.postex_status || "");
   const digits = o.phone.replace(/\D/g, "");
   const waNumber = digits.startsWith("0") ? "92" + digits.slice(1) : digits;
 
@@ -89,7 +89,7 @@ export default async function AdminOrderDetail({ params }: { params: Promise<{ i
               <CircleCheck className="h-4 w-4" /> Send confirm link
             </a>
           )}
-          {["pending", "confirmed", "shipped"].includes(o.status) && (
+          {["pending", "confirmed", "packed", "shipped"].includes(o.status) && (
             <a
               href={`https://wa.me/${waNumber}?text=${encodeURIComponent(deliveryGuideMessage({ customer_name: o.customer_name, order_number: o.order_number, phone: o.phone, total: Number(o.total), items: ((items || []) as OrderItem[]).map((i) => `${i.quantity}× ${i.product_name}`).join(", ") }))}`}
               target="_blank"

@@ -14,7 +14,7 @@ export default function OrderBadges({ o, flags = [] }: { o: Order; flags?: strin
   if (o.customer_response === "cancel_requested" && open) chips.push({ text: "❗ Wants to cancel", cls: "bg-rose-100 text-rose-800" });
   else if (o.customer_response === "confirmed" && open) chips.push({ text: "✓ Customer confirmed", cls: "bg-emerald-100 text-emerald-800" });
   else if (o.status === "pending") chips.push({ text: "Not confirmed yet", cls: "bg-gray-100 text-gray-600" });
-  const delivering = ["confirmed", "shipped"].includes(o.status) && !/^(delivered|return)/i.test(o.postex_status || "");
+  const delivering = ["confirmed", "packed", "shipped"].includes(o.status) && !/^(delivered|return)/i.test(o.postex_status || "");
   if (o.postex_attempt_reason && delivering) chips.push({ text: `⚠ ${o.postex_attempt_reason}`, cls: "bg-amber-100 text-amber-900", title: "Rider's last delivery attempt" });
   if (o.replacement_tracking) chips.push({ text: "🔁 Replacement sent", cls: "bg-indigo-100 text-indigo-800", title: `Replacement on PostEx: ${o.replacement_tracking}` });
   if (open) for (const f of flags) chips.push({ text: `⚑ ${RISK_LABEL[f] || f}`, cls: "bg-rose-50 text-rose-700 ring-1 ring-inset ring-rose-200" });

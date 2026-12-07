@@ -34,7 +34,8 @@ export default function PostExPanel({ order, suggestedCity }: { order: Order; su
   const courier = booked ? order.courier! : isLahore(city || order.city) ? "Runzo" : "Run Courier";
   const runzo = courier === "Runzo";
   const rc = courier === "Run Courier";
-  const rcInfo = (order.postex_history || {}) as { label_pdf?: string; invoice_link?: string; order?: { delivery_charges?: string } };
+  const rcInfo = (order.postex_history || {}) as { vendor?: string; thirdparty_name?: string; order?: { delivery_charges?: string } };
+  const rcVendor = rcInfo.vendor || rcInfo.thirdparty_name || "";
   const cityKey = (c: string) => c.toUpperCase().replace(/[^A-Z]/g, "");
   const cityValid = cities.length === 0 || runzo || cities.some((c) => cityKey(c) === cityKey(city));
 
@@ -75,7 +76,7 @@ export default function PostExPanel({ order, suggestedCity }: { order: Order; su
   return (
     <div className="card space-y-4 p-6">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="flex items-center gap-2 font-bold"><Truck className="h-5 w-5 text-brand-600" /> {runzo ? "Runzo · Lahore" : rc ? "Run Courier · Trax" : courier}</h2>
+        <h2 className="flex items-center gap-2 font-bold"><Truck className="h-5 w-5 text-brand-600" /> {runzo ? "Runzo · Lahore" : rc ? `Run Courier${booked && rcVendor ? ` · ${rcVendor}` : ""}` : courier}</h2>
         {booked && (
           <span className="badge bg-sky-50 text-sky-800 ring-sky-600/20">{order.postex_status || "Booked"}</span>
         )}
@@ -121,7 +122,6 @@ export default function PostExPanel({ order, suggestedCity }: { order: Order; su
           {runzo && (order.postex_history as { tracking_url?: string } | null)?.tracking_url && (
             <a href={(order.postex_history as { tracking_url: string }).tracking_url} target="_blank" rel="noopener noreferrer" className="block text-xs font-medium text-brand-700 hover:underline">Open Runzo tracking page →</a>
           )}
-          {rc && !rcInfo.label_pdf && <p className="text-xs text-gray-500">Booked by hand on the Run Courier portal — print its label from the portal.</p>}
           <p className="text-xs text-gray-500">Status updates from {courier} are pulled automatically every 15 minutes. Cancelling this order here also cancels it on {courier}{runzo ? " (only before the rider picks it up)" : ""}.</p>
         </>
       ) : order.status === "cancelled" ? (
@@ -129,13 +129,13 @@ export default function PostExPanel({ order, suggestedCity }: { order: Order; su
       ) : (
         <>
           <p className="text-sm text-gray-600">After confirming with the customer by phone, approve the order to create the {courier} shipment automatically.</p>
-          {rc && <p className="rounded-md bg-sky-50 p-2.5 text-xs text-sky-900 ring-1 ring-sky-200">Booked on <b>Run Courier</b> with the <b>Trax</b> overnight service (~Rs 159).</p>}
+          {rc && <p className="rounded-md bg-sky-50 p-2.5 text-xs text-sky-900 ring-1 ring-sky-200">Booked on <b>Run Courier</b>, overnight: <b>Trax</b> if it delivers to this city, else <b>Leopard</b>, else <b>TCS</b> (~Rs 159).</p>}
           {runzo && <p className="rounded-md bg-lime-50 p-2.5 text-xs text-lime-900 ring-1 ring-lime-200">Lahore order → booked on <b>Runzo</b> (overnight, ~Rs 144). Printing the airway bill marks it ready for the rider.</p>}
           <div>
-            <label className="label" htmlFor="postex-city">{runzo ? "Delivery city" : "Trax delivery city"}</label>
+            <label className="label" htmlFor="postex-city">{runzo ? "Delivery city" : "Courier delivery city"}</label>
             <CityPicker value={city} onChange={setCity} cities={cities} hint={order.city} />
             <p className={`mt-1 text-xs ${cityValid && city ? "text-emerald-700" : "text-amber-700"}`}>
-              {!city ? `Customer typed “${order.city}” — choose the matching Trax city.` : cityValid ? `✓ ${runzo ? "Runzo" : "Trax"} delivers here` : "Not on Trax's list — tap one of the suggestions"}
+              {!city ? `Customer typed “${order.city}” — choose the matching city.` : cityValid ? "✓ Delivered here" : "Not on Trax / Leopard / TCS lists — tap one of the suggestions"}
             </p>
           </div>
           <label className="flex items-center gap-2 text-sm">

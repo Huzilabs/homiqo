@@ -10,6 +10,7 @@ import { STATUS_STYLE } from "@/lib/format";
 const LABEL: Record<string, string> = {
   pending: "Pending",
   confirmed: "Confirmed",
+  packed: "Packed",
   shipped: "Shipped",
   delivered: "Delivered",
   cancelled: "Cancelled",
@@ -48,7 +49,7 @@ export default function OrderStatusSelect({ id, orderNumber, status, courier, tr
     setBusy(false);
     if (!res.ok) {
       setValue(prev);
-      setError(data.needs_city ? "City not on Trax's list — open the order to pick it" : data.error || "Update failed");
+      setError(data.needs_city ? "City not on the courier lists — open the order to pick it" : data.error || "Update failed");
       return;
     }
     if (next === "confirmed" && prev !== "confirmed") announceConfirmed(id);

@@ -51,7 +51,7 @@ export default async function OrderPage({
       )}
 
       {/* Before delivery: tell the customer what the rider may NOT ask for, and to call us instead of refusing */}
-      {order && ["pending", "confirmed", "shipped"].includes(order.status) && (
+      {order && ["pending", "confirmed", "packed", "shipped"].includes(order.status) && (
         <div className="mx-auto mt-8 max-w-xl border-2 border-brand-600/30 bg-brand-50 p-5">
           <p className="font-semibold text-ink">🚚 Delivery guarantee — please read</p>
           <ul className="mt-3 space-y-1.5 text-sm text-ink/80">

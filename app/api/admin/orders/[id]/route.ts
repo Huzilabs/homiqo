@@ -23,25 +23,31 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     return NextResponse.json({ error: "Invalid status" }, { status: 400 });
   }
 
-  const { data: before } = await supabase.from("orders").select("status, courier, tracking_number, postex_status").eq("id", id).maybeSingle();
+  let { data: before } = await supabase.from("orders").select("status, courier, tracking_number, postex_status").eq("id", id).maybeSingle();
   if (!before) return NextResponse.json({ error: "Order not found" }, { status: 404 });
-  const onPostEx = isApiCourier(before.courier) && Boolean(before.tracking_number); // PostEx or Runzo
+  let onPostEx = isApiCourier(before.courier) && Boolean(before.tracking_number); // Run Courier, Runzo or (old) PostEx
 
-  // Website → PostEx: confirming an order (after the confirmation call) books it on PostEx automatically.
-  // Skipped only when the admin explicitly enters a different courier.
-  const otherCourier = Boolean(body.courier?.trim()) && !/postex/i.test(body.courier || "");
-  if (body.status === "confirmed" && !onPostEx && !otherCourier) {
+  // Confirming (or marking packed) an unbooked order books it with the courier automatically
+  // (Run Courier: Trax → Leopard → TCS; Lahore → Runzo). Skipped only when the admin enters a manual courier.
+  const otherCourier = Boolean(body.courier?.trim()) && !/postex|run ?courier|runzo/i.test(body.courier || "");
+  if ((body.status === "confirmed" || body.status === "packed") && !onPostEx && !otherCourier) {
     const { data: res, error: bookError } = await supabase.rpc("postex_book_order", { p_order_id: id, p_city: null, p_pickup_code: null });
     const r = res as { ok: boolean; error?: string; needs_city?: boolean; tracking_number?: string } | null;
     if (bookError || !r?.ok) {
       return NextResponse.json(
-        { error: bookError?.message || r?.error || "PostEx booking failed", needs_city: r?.needs_city },
+        { error: bookError?.message || r?.error || "Courier booking failed", needs_city: r?.needs_city },
         { status: 400 },
       );
     }
     // postex_book_order already set the status to confirmed and saved the tracking number
-    const emailed = body.notify !== false && before.status !== "confirmed" ? await emailOrderStatus(supabase, id, "confirmed") : false;
-    return NextResponse.json({ ok: true, emailed, tracking_number: r.tracking_number });
+    if (body.status === "confirmed") {
+      const emailed = body.notify !== false && before.status !== "confirmed" ? await emailOrderStatus(supabase, id, "confirmed") : false;
+      return NextResponse.json({ ok: true, emailed, tracking_number: r.tracking_number });
+    }
+    // packed: booked now — carry on and set the status with the new courier & tracking number
+    ({ data: before } = await supabase.from("orders").select("status, courier, tracking_number, postex_status").eq("id", id).maybeSingle());
+    if (!before) return NextResponse.json({ error: "Order not found" }, { status: 404 });
+    onPostEx = true;
   }
 
   // Website → PostEx: cancelling a booked order cancels the shipment first
@@ -50,7 +56,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     const r = res as { ok: boolean; error?: string } | null;
     if (cancelError || !r?.ok) {
       return NextResponse.json(
-        { error: `${cancelError?.message || r?.error || "PostEx cancellation failed"} — the parcel may already be picked up. Use PostEx's portal to request a return.` },
+        { error: `${cancelError?.message || r?.error || "Courier cancellation failed"} — the parcel may already be picked up. Use the courier's portal to request a return.` },
         { status: 400 },
       );
     }

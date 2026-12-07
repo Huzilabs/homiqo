@@ -17,15 +17,65 @@ export async function runzoLabels(key: string, trackingNos: string[]): Promise<U
   return new Uint8Array(await res.arrayBuffer());
 }
 
-/** Run Courier label PDF saved at booking time (postex_history.label_pdf, a signed public URL). Null for parcels booked by hand on the portal. Server only. */
-export async function runCourierLabel(history: unknown): Promise<Uint8Array | null> {
-  const url = (history as { label_pdf?: string } | null)?.label_pdf;
-  if (!url || !/^https:\/\/([a-z0-9-]+\.)*runcourier\.com\//i.test(url)) return null;
+/** Run Courier's internal booking id (needed for its airway bill): CreateOrder answer `id`, or the synced order list row. */
+export const runCourierId = (history: unknown): string | null => {
+  const h = (history || {}) as { id?: string | number; order?: { id?: string | number } };
+  const id = String(h.id ?? h.order?.id ?? "");
+  return /^\d+$/.test(id) ? id : null;
+};
+
+const RC_PORTAL = "https://portal.runcourier.com/";
+
+/** One Run Courier airway bill (their invoicehtml page) reduced to the label markup: no scripts, no event handlers. Server only. */
+async function runCourierLabelHtml(rcId: string): Promise<{ style: string; label: string } | null> {
   try {
-    const res = await fetch(url, { cache: "no-store" });
-    const bytes = new Uint8Array(await res.arrayBuffer());
-    return res.ok && String.fromCharCode(...bytes.slice(0, 4)) === "%PDF" ? bytes : null;
+    const res = await fetch(`${RC_PORTAL}invoicehtml.php?order_id=${rcId}&booking=1`, { cache: "no-store" });
+    if (!res.ok) return null;
+    const html = await res.text();
+    const style = (html.match(/<style[^>]*>([\s\S]*?)<\/style>/i) || [])[1] || "";
+    const start = html.indexOf('<div class="table_invoice"');
+    if (start < 0) return null;
+    const end = html.indexOf("<script", start);
+    const label = html
+      .slice(start, end > start ? end : undefined)
+      .replace(/<script[\s\S]*?<\/script>/gi, "")
+      .replace(/\son\w+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, "")
+      .replace(/javascript:/gi, "");
+    return { style: style.replace(/<\/?[a-z][^>]*>/gi, ""), label };
   } catch {
     return null;
   }
+}
+
+/** Printable page with Run Courier airway bills, in the given order. `missing` = order numbers whose label could not be loaded. */
+export async function runCourierAirwayPage(orders: { order_number: string; rcId: string | null }[], extraLink?: { href: string; text: string }) {
+  const results: ({ style: string; label: string } | null)[] = new Array(orders.length).fill(null);
+  for (let i = 0; i < orders.length; i += 6) {
+    await Promise.all(orders.slice(i, i + 6).map(async (o, j) => { if (o.rcId) results[i + j] = await runCourierLabelHtml(o.rcId); }));
+  }
+  const style = results.find((r) => r)?.style || "";
+  const missing = orders.filter((_, i) => !results[i]).map((o) => o.order_number);
+  const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
+  const labels = results.filter(Boolean).map((r) => `<div class="hq-label">${r!.label}</div>`).join("\n");
+  return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<base href="${RC_PORTAL}"><title>Airway bills (${orders.length - missing.length})</title>
+<style>${style}</style>
+<style>
+  body{background:#fff;margin:0}
+  .hq-bar{font:14px/1.4 system-ui,sans-serif;padding:12px 16px;background:#f3f4f6;border-bottom:1px solid #ddd;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+  .hq-bar button{font:600 14px system-ui,sans-serif;padding:8px 16px;background:#111;color:#fff;border:0;border-radius:6px;cursor:pointer}
+  .hq-bar a{color:#1d4ed8}
+  .hq-miss{color:#b91c1c}
+  .hq-label{overflow:hidden;break-inside:avoid;page-break-inside:avoid;padding-top:6px}
+  .hq-label .table_invoice{float:none;padding-left:0;margin:0 auto}
+  @page{size:A4;margin:6mm}
+  @media print{.hq-bar{display:none}.hq-label{zoom:.86}}
+</style></head><body>
+<div class="hq-bar"><button onclick="window.print()">Print</button>
+<span>${orders.length - missing.length} Run Courier airway bill${orders.length - missing.length === 1 ? "" : "s"}</span>
+${missing.length ? `<span class="hq-miss">Could not load: ${esc(missing.join(", "))}</span>` : ""}
+${extraLink ? `<a href="${esc(extraLink.href)}" target="_blank" rel="noopener">${esc(extraLink.text)}</a>` : ""}</div>
+${labels}
+<script>window.addEventListener("load",function(){setTimeout(function(){window.print()},400)})</script>
+</body></html>`;
 }

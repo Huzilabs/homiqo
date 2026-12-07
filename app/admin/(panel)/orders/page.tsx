@@ -24,6 +24,7 @@ const TILE: Record<string, { label: string; dot: string }> = {
   all: { label: "All orders", dot: "bg-ink" },
   pending: { label: "Pending", dot: "bg-amber-500" },
   confirmed: { label: "Confirmed", dot: "bg-blue-500" },
+  packed: { label: "Packed", dot: "bg-cyan-500" },
   shipped: { label: "Shipped", dot: "bg-purple-500" },
   delivered: { label: "Delivered", dot: "bg-emerald-500" },
   cancelled: { label: "Cancelled", dot: "bg-rose-500" },
@@ -33,12 +34,12 @@ const TILE: Record<string, { label: string; dot: string }> = {
 };
 
 const isIssue = (o: Order) =>
-  !!o.postex_attempt_reason && ["confirmed", "shipped"].includes(o.status) && !/^(delivered|return)/i.test(o.postex_status || "");
+  !!o.postex_attempt_reason && ["confirmed", "packed", "shipped"].includes(o.status) && !/^(delivered|return)/i.test(o.postex_status || "");
 
 // PostEx reported a failed delivery attempt and the parcel isn't delivered or returned yet
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const deliveryIssues = (qb: any) =>
-  qb.not("postex_attempt_reason", "is", null).in("status", ["confirmed", "shipped"]).not("postex_status", "ilike", "return*").not("postex_status", "ilike", "delivered*");
+  qb.not("postex_attempt_reason", "is", null).in("status", ["confirmed", "packed", "shipped"]).not("postex_status", "ilike", "return*").not("postex_status", "ilike", "delivered*");
 
 const waNumber = (phone: string) => {
   const d = phone.replace(/\D/g, "");
@@ -396,7 +397,7 @@ function CourierCell({ o }: { o: Order }) {
   if (isApiCourier(o.courier) && o.tracking_number) {
     return (
       <span className="inline-flex flex-col">
-        <span className="inline-flex items-center gap-1 font-mono text-[11px] text-gray-700"><Truck className="h-3 w-3" /> {o.courier === "Runzo" && <b className="font-sans text-[10px] text-lime-700">RUNZO</b>}{o.courier === "Run Courier" && <b className="font-sans text-[10px] text-sky-700">TRAX</b>} {o.tracking_number}</span>
+        <span className="inline-flex items-center gap-1 font-mono text-[11px] text-gray-700"><Truck className="h-3 w-3" /> {o.courier === "Runzo" && <b className="font-sans text-[10px] text-lime-700">RUNZO</b>}{o.courier === "Run Courier" && <b className="font-sans text-[10px] text-sky-700">RC</b>} {o.tracking_number}</span>
         <span className="text-gray-500">{o.postex_status || "Booked"}</span>
         {o.replacement_tracking && <span className="mt-0.5 inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-indigo-700">🔁 {o.replacement_tracking}</span>}
       </span>

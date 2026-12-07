@@ -10,7 +10,7 @@ export default function OrderTimeline({ order }: { order: TrackedOrder }) {
   const withCourier = order.status === "shipped" || order.status === "delivered" || /picked|warehouse|en-?route|departed|arrived|attempt|transit/i.test(ps);
   const steps = [
     { label: "Order placed", done: true },
-    { label: "Confirmed", done: ["confirmed", "shipped", "delivered"].includes(order.status) },
+    { label: "Confirmed", done: ["confirmed", "packed", "shipped", "delivered"].includes(order.status) },
     { label: "With courier", done: withCourier },
     { label: "Delivered", done: order.status === "delivered" },
   ];

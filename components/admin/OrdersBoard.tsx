@@ -30,7 +30,8 @@ export type BoardOrder = {
 
 const COLUMNS = [
   { key: "pending", label: "Pending", dot: "bg-amber-500", hint: "Call to confirm" },
-  { key: "confirmed", label: "Confirmed", dot: "bg-blue-500", hint: "Booked on PostEx" },
+  { key: "confirmed", label: "Confirmed", dot: "bg-blue-500", hint: "Booked — pack it" },
+  { key: "packed", label: "Packed", dot: "bg-cyan-500", hint: "Waiting for pickup" },
   { key: "shipped", label: "Shipped", dot: "bg-purple-500", hint: "With the courier" },
   { key: "delivered", label: "Delivered", dot: "bg-emerald-500", hint: "Paid & done" },
   { key: "cancelled", label: "Cancelled", dot: "bg-rose-500", hint: "" },
@@ -80,7 +81,7 @@ export default function OrdersBoard({ orders }: { orders: BoardOrder[] }) {
     <OrdersSelection>
     <div>
       {error && <p className="mb-3 border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">{error}</p>}
-      <p className="mb-3 text-xs text-gray-500">Drag a card to another column — or use its status menu — to update the order. Confirming books it on PostEx.</p>
+      <p className="mb-3 text-xs text-gray-500">Drag a card to another column — or use its status menu — to update the order. Confirming books it with the courier (Trax → Leopard → TCS, Lahore → Runzo). Move it to Packed once it is packed — it goes to Shipped by itself when picked up.</p>
       <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-4 sm:mx-0 sm:px-0">
         {COLUMNS.map((c) => {
           const list = orders.filter((o) => statusOf(o) === c.key);
@@ -137,7 +138,7 @@ export default function OrdersBoard({ orders }: { orders: BoardOrder[] }) {
                     <p className="truncate text-xs text-gray-500">{o.items.map((i) => `${i.qty}× ${i.name}`).join(", ")}</p>
                     <p className="mt-1 text-[11px] text-gray-400">{when(o.created_at)}</p>
                     {isApiCourier(o.courier) && o.tracking_number && (
-                      <p className="mt-1 inline-flex items-center gap-1 font-mono text-[11px] text-gray-600"><Truck className="h-3 w-3" /> {o.courier === "Runzo" ? "Runzo " : o.courier === "Run Courier" ? "Trax " : ""}{o.tracking_number} · {o.postex_status || "Booked"}</p>
+                      <p className="mt-1 inline-flex items-center gap-1 font-mono text-[11px] text-gray-600"><Truck className="h-3 w-3" /> {o.courier === "Runzo" ? "Runzo " : o.courier === "Run Courier" ? "RC " : ""}{o.tracking_number} · {o.postex_status || "Booked"}</p>
                     )}
                     {showsCallStatus(statusOf(o)) && <div className="mt-2"><CallStatusSelect key={`${o.id}-${o.call_status}`} id={o.id} value={o.call_status} attempts={o.call_attempts} /></div>}
                     <div className="mt-2 flex items-center justify-between gap-2 border-t border-ink/5 pt-2">

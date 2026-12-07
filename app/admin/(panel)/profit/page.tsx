@@ -51,7 +51,7 @@ export default async function Profit({ searchParams }: { searchParams: Promise<{
     const sum = lines.reduce((s, l) => s + Number(l.line_total), 0) || 1;
     const delivered = o.status === "delivered";
     const returned = /^return/i.test(o.postex_status || "");
-    const open = ["pending", "confirmed", "shipped"].includes(o.status) && !returned;
+    const open = ["pending", "confirmed", "packed", "shipped"].includes(o.status) && !returned;
     const realFee = [o.fee, o.tax, o.rfee, o.rtax].reduce((s, v) => s + (Number(v) || 0), 0);
     const courier = delivered || returned ? (realFee > 0 ? realFee : o.tracking_number ? (o.courier === "Run Courier" ? RUNCOURIER_EST : POSTEX_EST) : 0) : 0;
     for (const l of lines) {
