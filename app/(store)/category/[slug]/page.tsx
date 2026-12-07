@@ -10,8 +10,8 @@ import { getProducts } from "@/lib/products";
 import { categoryInfo, categoryPath } from "@/lib/categories";
 import { abs, breadcrumbJsonLd, ld } from "@/lib/seo";
 
-// Static, edge-cached; refreshed when products change (see /api/revalidate) or every 5 minutes
-export const revalidate = 300;
+// Static, edge-cached; refreshed when products change (see /api/revalidate) or every 30 minutes
+export const revalidate = 1800;
 
 type Params = Promise<{ slug: string }>;
 

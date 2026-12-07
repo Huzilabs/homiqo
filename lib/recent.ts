@@ -12,7 +12,7 @@ const getCounts = unstable_cache(
     return Object.fromEntries(((data as { product_id: string; orders: number }[]) || []).map((r) => [r.product_id, Number(r.orders)]));
   },
   ["recent-orders-v1"],
-  { tags: [PRODUCTS_TAG], revalidate: 600 },
+  { tags: [PRODUCTS_TAG], revalidate: 1800 },
 );
 
 export async function recentOrders(productId: string) {

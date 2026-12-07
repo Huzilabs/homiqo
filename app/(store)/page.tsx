@@ -26,8 +26,8 @@ import { categoryInfo, categoryPath } from "@/lib/categories";
 
 export const metadata: Metadata = { alternates: { canonical: "/" }, openGraph: { url: "/" } };
 
-// Static page served from Vercel's edge cache; refreshed when products change (see /api/revalidate) or every 5 minutes
-export const revalidate = 300;
+// Static page served from Vercel's edge cache; refreshed when products change (see /api/revalidate) or every 30 minutes
+export const revalidate = 1800;
 
 const faqs = [
   { q: "How does Cash on Delivery work?", a: "Place your order online without paying anything. Our rider delivers to your door — you can open the parcel and check the product, then pay in cash." },

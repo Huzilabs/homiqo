@@ -1,6 +1,4 @@
 import Link from "next/link";
-import { permanentRedirect } from "next/navigation";
-import { categoryPath } from "@/lib/categories";
 import TrackItemList from "@/components/TrackItemList";
 import type { Metadata } from "next";
 import CollectionGrid from "@/components/CollectionGrid";
@@ -12,31 +10,20 @@ import { getProducts } from "@/lib/products";
 import { supabaseConfigured } from "@/lib/supabase/server";
 import { itemListJsonLd, ld } from "@/lib/seo";
 
-type Params = Promise<{ category?: string; q?: string; sort?: string }>;
 
-export async function generateMetadata({ searchParams }: { searchParams: Params }): Promise<Metadata> {
-  const { category, q, sort } = await searchParams;
-  if (q) return { title: `Search: ${q}`, robots: { index: false, follow: true } };
-  const title = "Shop Kitchen Gadgets, Home Essentials & Skincare in Pakistan";
-  const description =
-    "Browse all Homiqo products — choppers, coffee beaters, sink organizers, handheld vacuums, skincare and more. Cash on delivery across Pakistan.";
-  const canonical = category ? categoryPath(category) : "/shop";
-  return {
-    title,
-    description,
-    alternates: { canonical },
-    openGraph: { url: canonical, title, description },
-    // sorted views are duplicates of the canonical listing
-    ...(sort ? { robots: { index: false, follow: true } } : {}),
-  };
-}
+// Static page from Vercel's cache; refreshed when products change (see /api/revalidate) or every 30 minutes.
+// Search lives at /search; old /shop?q= and /shop?category= links are redirected in next.config.mjs.
+export const revalidate = 1800;
 
-export default async function ShopPage({ searchParams }: { searchParams: Params }) {
+const title = "Shop Kitchen Gadgets, Home Essentials & Skincare in Pakistan";
+const description = "Browse all Homiqo products — choppers, coffee beaters, sink organizers, handheld vacuums, skincare and more. Cash on delivery across Pakistan.";
+export const metadata: Metadata = { title, description, alternates: { canonical: "/shop" }, openGraph: { url: "/shop", title, description } };
+
+export default async function ShopPage() {
   if (!supabaseConfigured) return <SetupNotice />;
-  const { category, q, sort } = await searchParams;
-  // Old /shop?category=… links → the category's own page (permanent redirect)
-  if (category && !q) permanentRedirect(categoryPath(category));
-  const [products, all, sold, ratings] = await Promise.all([getProducts({ category, q, sort }), getProducts(), recentOrderCounts(), getReviewSummaries()]);
+  const q = "";
+  const [products, sold, ratings] = await Promise.all([getProducts(), recentOrderCounts(), getReviewSummaries()]);
+  const all = products;
   const hero = all.find((p) => p.is_featured && !(p.components || []).length && p.images[0]) || all[0];
 
   return (
@@ -62,7 +49,7 @@ export default async function ShopPage({ searchParams }: { searchParams: Params 
 
       <div className="container-x pt-10">
         {products.length > 0 ? (
-          <CollectionGrid products={products} sold={sold} ratings={ratings} initialSort={sort === "newest" || sort?.startsWith("price") ? sort : "best"} />
+          <CollectionGrid products={products} sold={sold} ratings={ratings} initialSort="best" />
         ) : (
           <div className="py-24 text-center">
             <p className="font-serif text-3xl">Nothing found</p>

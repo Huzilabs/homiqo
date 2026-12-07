@@ -68,7 +68,7 @@ export default function Header() {
     track.search(term);
     setOpen(false);
     setSearchOpen(false);
-    router.push(`/shop?q=${encodeURIComponent(term)}`);
+    router.push(`/search?q=${encodeURIComponent(term)}`);
   };
 
   return (

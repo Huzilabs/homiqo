@@ -28,6 +28,9 @@ const nextConfig = {
       // Short links for ads / social / WhatsApp (query strings such as UTM tags are passed through)
       { source: "/coffee-beater", destination: "/product/electric-milk-frother-egg-beater", permanent: false },
       { source: "/combo", destination: "/product/knife-sharpener-faucet-sink-rack-combo", permanent: false },
+      // /shop is a cached static page: searches live at /search, old category filters at /category/<slug> (query passed through)
+      { source: "/shop", has: [{ type: "query", key: "q" }], destination: "/search", permanent: false },
+      { source: "/shop", has: [{ type: "query", key: "category", value: "(?<cat>[a-z0-9-]+)" }], destination: "/category/:cat", permanent: true },
       // Health products removed (Meta blocks pixel data for health-related sites)
       { source: "/category/health-care", destination: "/shop", permanent: false },
       // The Vercel default domain and the old homiqo.site domain duplicate the site — 301 them to the real domain

@@ -21,8 +21,8 @@ import { discountPercent, formatPrice, previewVideo } from "@/lib/format";
 import { BANK, STORE } from "@/lib/config";
 import { abs, breadcrumbJsonLd, faqJsonLd, ld, productDescription, productJsonLd, productTitle } from "@/lib/seo";
 
-// Static pages served from Vercel's edge cache; refreshed when products change (see /api/revalidate) or every 5 minutes
-export const revalidate = 300;
+// Static pages served from Vercel's edge cache; refreshed when products change (see /api/revalidate) or every 30 minutes
+export const revalidate = 1800;
 
 export async function generateStaticParams() {
   return (await getProducts()).map((p) => ({ slug: p.slug }));

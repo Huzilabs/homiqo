@@ -35,7 +35,7 @@ const getCatalog = unstable_cache(
     return ((data as Product[]) || []).map(normalize);
   },
   ["catalog-v1"],
-  { tags: [PRODUCTS_TAG], revalidate: 300 },
+  { tags: [PRODUCTS_TAG], revalidate: 1800 },
 );
 
 export async function getProducts(opts: { featured?: boolean; category?: string; q?: string; sort?: string } = {}) {
