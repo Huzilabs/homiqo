@@ -20,11 +20,11 @@ export const shippingFor = (_subtotal: number, _units = 1) => 0;
 
 /** Bank transfer (prepaid) — 5% off the products (delivery charged as normal). Keep in sync with public.place_order(). */
 export const BANK = {
-  bank: "Meezan Bank",
+  bank: "HBL",
   title: "AMIR SOHAIL",
-  account: "10010111768253",
-  iban: "PK84MEZN0010010111768253",
-  branch: "Kasur Branch",
+  account: "13507900474503",
+  iban: "PK03HABB0013507900474503",
+  branch: "",
   whatsapp: "923054471454", // payment screenshots go here
   whatsappDisplay: "+92 305 4471454",
   discountPct: 5,

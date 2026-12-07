@@ -11,7 +11,7 @@ export default function BankDetails({ amount, orderNumber }: { amount?: number; 
     ["Account title", BANK.title, true],
     ["Account number", BANK.account, true],
     ["IBAN", BANK.iban, true],
-    ["Branch", BANK.branch, false],
+    ...(BANK.branch ? [["Branch", BANK.branch, false] as [string, string, boolean]] : []),
   ];
   const msg = orderNumber
     ? `Assalam o Alaikum, I have paid ${amount ? formatPrice(amount) : ""} by bank transfer for order ${orderNumber}. Screenshot attached.`
