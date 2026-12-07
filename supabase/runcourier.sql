@@ -369,6 +369,8 @@ begin
     return jsonb_build_object('ok', false, 'error', 'Already booked on Run Courier (' || o.tracking_number || ').');
   end if;
 
+  -- Lahore never goes through Run Courier: booked directly on Runzo (owner's rule)
+  if public.is_lahore(coalesce(p_city, o.city)) then return public.runzo_book_order(p_order_id); end if;
   pick := coalesce(public.runcourier_pick(p_city), public.runcourier_pick(o.city));
   if pick is null then
     return jsonb_build_object('ok', false, 'needs_city', true,
