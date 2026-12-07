@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/admin/AdminLink";
 import { MessageCircle, Phone } from "lucide-react";
 import BlockButton from "@/components/admin/BlockButton";
 import { createClient } from "@/lib/supabase/server";

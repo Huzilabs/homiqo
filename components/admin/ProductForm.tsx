@@ -1,6 +1,6 @@
 "use client";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/admin/AdminLink";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, ExternalLink, Film, ImagePlus, LoaderCircle, Trash2, Youtube } from "lucide-react";

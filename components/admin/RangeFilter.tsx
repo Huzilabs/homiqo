@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/admin/AdminLink";
 import { RANGES } from "@/lib/date-range";
 
 export default function RangeFilter({ base, active, extra = "" }: { base: string; active: string; extra?: string }) {

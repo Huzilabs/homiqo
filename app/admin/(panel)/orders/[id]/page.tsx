@@ -5,7 +5,7 @@ import CallStatusSelect from "@/components/admin/CallStatusSelect";
 import { showsCallStatus } from "@/lib/call-status";
 import { reviewLink } from "@/lib/reviews";
 import { deliveryGuideMessage } from "@/lib/delivery-guide";
-import Link from "next/link";
+import Link from "@/components/admin/AdminLink";
 import { notFound } from "next/navigation";
 import { ChevronLeft, CircleCheck, MessageCircle, Phone, ShieldCheck, Star } from "lucide-react";
 import DeleteOrderButton from "@/components/admin/DeleteOrderButton";

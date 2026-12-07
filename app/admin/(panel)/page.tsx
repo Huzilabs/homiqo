@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/admin/AdminLink";
 import { AlertTriangle, Banknote, Clock, Megaphone, Package, ShoppingCart, TrendingUp, Truck } from "lucide-react";
 import StatusBadge from "@/components/admin/StatusBadge";
 import PushToggle from "@/components/admin/PushToggle";

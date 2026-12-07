@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import DeliveryGuidePopup from "@/components/admin/DeliveryGuidePopup";
-import Link from "next/link";
+import Link from "@/components/admin/AdminLink";
 import { redirect } from "next/navigation";
 import AdminNav from "@/components/admin/AdminNav";
 import { createClient, supabaseConfigured } from "@/lib/supabase/server";

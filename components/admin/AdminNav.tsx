@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/admin/AdminLink";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { ChartColumn, ExternalLink, LayoutDashboard, LogOut, Megaphone, Menu, Package, ShoppingCart, Star, UserRoundX, X, Users, TrendingUp } from "lucide-react";

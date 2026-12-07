@@ -1,12 +1,12 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/admin/AdminLink";
 import { isApiCourier } from "@/lib/courier";
 import { announceConfirmed } from "@/lib/confirm-event";
 import CallStatusSelect from "./CallStatusSelect";
 import { showsCallStatus } from "@/lib/call-status";
 import { BulkBar, OrdersSelection, RowCheckbox, SelectAll } from "./OrdersBulk";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
 import { LoaderCircle, MessageCircle, Phone, Truck } from "lucide-react";
 import { formatPrice, STATUS_ROW, STATUS_STYLE } from "@/lib/format";
 
@@ -45,8 +45,19 @@ const when = (iso: string) =>
   new Date(iso).toLocaleString("en-GB", { timeZone: "Asia/Karachi", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 
 /** Kanban view of orders: drag a card to another column (or use its menu) to change the status. */
-export default function OrdersBoard({ orders }: { orders: BoardOrder[] }) {
+export default function OrdersBoard({ orders, totals = {}, step = 25 }: { orders: BoardOrder[]; totals?: Record<string, number>; step?: number }) {
   const router = useRouter();
+  const pathname = usePathname();
+  const params = useSearchParams();
+  const [loadingMore, setLoadingMore] = useState<string | null>(null);
+  useEffect(() => setLoadingMore(null), [orders]);
+  // Columns load their newest orders only; this asks the server for the next batch of one column.
+  function loadMore(status: string, shown: number) {
+    const sp = new URLSearchParams(params.toString());
+    sp.set(`n_${status}`, String(shown + step));
+    setLoadingMore(status);
+    router.replace(`${pathname}?${sp.toString()}`, { scroll: false });
+  }
   const [moving, setMoving] = useState<string | null>(null);
   const [over, setOver] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -86,6 +97,8 @@ export default function OrdersBoard({ orders }: { orders: BoardOrder[] }) {
         {COLUMNS.map((c) => {
           const list = orders.filter((o) => statusOf(o) === c.key);
           const sum = list.reduce((s, o) => s + Number(o.total), 0);
+          const loaded = orders.filter((o) => o.status === c.key).length;
+          const total = totals[c.key] ?? loaded;
           return (
             <section
               key={c.key}
@@ -105,7 +118,7 @@ export default function OrdersBoard({ orders }: { orders: BoardOrder[] }) {
               <header className="border-b border-ink/10 bg-white px-3 py-2.5">
                 <p className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-gray-600">
                   <span className="flex items-center gap-1.5"><span className={`h-2 w-2 rounded-full ${c.dot}`} />{c.label}</span>
-                  <span className="tabular-nums text-ink">{list.length}</span>
+                  <span className="tabular-nums text-ink">{total > loaded ? `${list.length} / ${total}` : list.length}</span>
                 </p>
                 <p className="mt-0.5 text-[11px] text-gray-400">{formatPrice(sum)}{c.hint ? ` · ${c.hint}` : ""}</p>
                 {list.length > 0 && (
@@ -160,6 +173,11 @@ export default function OrdersBoard({ orders }: { orders: BoardOrder[] }) {
                   </article>
                 ))}
                 {list.length === 0 && <p className="p-4 text-center text-xs text-gray-400">No orders</p>}
+                {total > loaded && (
+                  <LoadMore busy={loadingMore === c.key} onLoad={() => loadMore(c.key, loaded)}>
+                    Load {Math.min(step, total - loaded)} more ({total - loaded} older)
+                  </LoadMore>
+                )}
               </div>
             </section>
           );
@@ -168,5 +186,34 @@ export default function OrdersBoard({ orders }: { orders: BoardOrder[] }) {
       <BulkBar orders={orders.map((o) => ({ id: o.id, order_number: o.order_number, status: statusOf(o) }))} />
     </div>
     </OrdersSelection>
+  );
+}
+
+/** "Load more" at the bottom of a column — loads by itself when scrolled into view, or on tap. */
+function LoadMore({ busy, onLoad, children }: { busy: boolean; onLoad: () => void; children: React.ReactNode }) {
+  const ref = useRef<HTMLButtonElement>(null);
+  const cb = useRef(onLoad);
+  cb.current = onLoad;
+  const busyRef = useRef(busy);
+  busyRef.current = busy;
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+    const io = new IntersectionObserver((entries) => {
+      if (entries.some((e) => e.isIntersecting) && !busyRef.current) cb.current();
+    });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
+  return (
+    <button
+      ref={ref}
+      type="button"
+      onClick={() => !busy && onLoad()}
+      disabled={busy}
+      className="flex items-center justify-center gap-1.5 border border-dashed border-ink/20 bg-white py-2 text-xs font-medium text-gray-600 hover:border-ink/40 disabled:opacity-60"
+    >
+      {busy && <LoaderCircle className="h-3.5 w-3.5 animate-spin" />} {children}
+    </button>
   );
 }

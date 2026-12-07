@@ -2,6 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { LoaderCircle, RefreshCw } from "lucide-react";
+import { syncCouriers } from "@/lib/courier-sync";
 
 export default function PostExSyncButton() {
   const router = useRouter();
@@ -13,10 +14,9 @@ export default function PostExSyncButton() {
       <button
         onClick={async () => {
           setBusy(true);
-          const res = await fetch("/api/admin/postex-sync", { method: "POST" });
-          const d = await res.json().catch(() => ({}));
+          const d = await syncCouriers();
           setBusy(false);
-          setNote(res.ok ? `${d.checked} checked · ${d.updated} updated` : d.error || "Sync failed");
+          setNote(d.error ? d.error : `${d.checked} checked · ${d.updated} updated`);
           router.refresh();
         }}
         disabled={busy}

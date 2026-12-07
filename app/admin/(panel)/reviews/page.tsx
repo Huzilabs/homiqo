@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/admin/AdminLink";
 import Stars from "@/components/Stars";
 import ReviewActions from "@/components/admin/ReviewActions";
 import { ReviewCheckbox, ReviewsSelection } from "@/components/admin/ReviewsBulk";

@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/admin/AdminLink";
 import LeadActions from "@/components/admin/LeadActions";
 import { adminProducts } from "@/lib/admin-products";
 import { createClient } from "@/lib/supabase/server";

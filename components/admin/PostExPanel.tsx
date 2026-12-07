@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 import type { Order } from "@/lib/types";
 import CityPicker from "./CityPicker";
 import { isApiCourier, isLahore } from "@/lib/courier";
+import { syncCouriers } from "@/lib/courier-sync";
 
 const fmt = (d?: string | null) => (d ? new Date(d).toLocaleString("en-PK", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Karachi" }) : "—");
 
@@ -63,10 +64,9 @@ export default function PostExPanel({ order, suggestedCity }: { order: Order; su
   async function sync() {
     setBusy("sync");
     setMsg(null);
-    const res = await fetch("/api/admin/postex-sync", { method: "POST" });
-    const data = await res.json().catch(() => ({}));
+    const data = await syncCouriers();
     setBusy(null);
-    if (!res.ok) return setMsg({ ok: false, text: data.error || "Sync failed" });
+    if (data.error) return setMsg({ ok: false, text: data.error });
     setMsg({ ok: true, text: `Synced ${data.checked} shipment${data.checked === 1 ? "" : "s"} · ${data.updated} updated` });
     router.refresh();
   }

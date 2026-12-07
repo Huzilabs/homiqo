@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/admin/AdminLink";
 import RangeFilter from "@/components/admin/RangeFilter";
 import TrendChart from "@/components/admin/TrendChart";
 import PeriodCompare, { type CompareUnit, type PeriodRow } from "@/components/admin/PeriodCompare";

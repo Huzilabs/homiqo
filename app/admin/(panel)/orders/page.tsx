@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/admin/AdminLink";
 import { isApiCourier } from "@/lib/courier";
 import OrderFilters from "@/components/admin/OrderFilters";
 import IssueFollowUp from "@/components/admin/IssueFollowUp";
@@ -19,6 +19,7 @@ import { formatPrice } from "@/lib/format";
 import type { Order } from "@/lib/types";
 
 const PAGE_SIZES = [25, 50, 100] as const;
+const BOARD_STEP = 25;
 
 const TILE: Record<string, { label: string; dot: string }> = {
   all: { label: "All orders", dot: "bg-ink" },
@@ -58,9 +59,10 @@ const when = (iso: string) => {
 export default async function AdminOrders({
   searchParams,
 }: {
-  searchParams: Promise<{ status?: string; q?: string; page?: string; view?: string; per?: string; call?: string; src?: string; product?: string; when?: string; courier?: string }>;
+  searchParams: Promise<Record<string, string | undefined>>;
 }) {
-  const { status, q, page: pageParam, view, per: perParam, call, src: srcParam, product: productParam, when: whenParam, courier: courierParam } = await searchParams;
+  const sp0 = await searchParams;
+  const { status, q, page: pageParam, view, per: perParam, call, src: srcParam, product: productParam, when: whenParam, courier: courierParam } = sp0;
   const courierKey = ["runcourier", "runzo", "postex", "none"].includes(courierParam || "") ? courierParam : undefined;
   const callKey = CALL_STATUSES.some((c) => c.key === call) ? call : undefined;
   const PAGE_SIZE = (PAGE_SIZES as readonly number[]).includes(Number(perParam)) ? Number(perParam) : 25;
@@ -103,21 +105,36 @@ export default async function AdminOrders({
   };
   const sel = (cols: string) => (productId ? `${cols}, order_items!inner(product_id)` : cols);
 
-  let query = filtered(supabase.from("orders").select(sel("*"), { count: "exact" }).order("created_at", { ascending: false }));
+  const base = () => {
+    let qb = filtered(supabase.from("orders").select(sel("*"), { count: "exact" }).order("created_at", { ascending: false }));
+    if (q) {
+      const term = q.replace(/[%,()]/g, " ").trim();
+      if (term) qb = qb.or(`order_number.ilike.%${term}%,customer_name.ilike.%${term}%,phone.ilike.%${term}%,city.ilike.%${term}%`);
+    }
+    return qb;
+  };
+  let query = base();
   if (!board && status && (ORDER_STATUSES as readonly string[]).includes(status)) query = query.eq("status", status);
   if (!board && callKey) query = query.eq("call_status", callKey).in("status", ["pending", "confirmed"]);
-  if (q) {
-    const term = q.replace(/[%,()]/g, " ").trim();
-    if (term) query = query.or(`order_number.ilike.%${term}%,customer_name.ilike.%${term}%,phone.ilike.%${term}%,city.ilike.%${term}%`);
-  }
 
-  const [{ count: todayCount }, { count: issueCount }, { count: runzoCount }, { count: replCount }, { data: callRows }, { data, count }, ...statusCounts] = await Promise.all([
+  // Board: each column loads its newest BOARD_STEP orders; "Load more" in a column adds n_<status>=…
+  const boardLimit = (s: string) => Math.min(500, Math.max(BOARD_STEP, Number(sp0[`n_${s}`]) || BOARD_STEP));
+  const listQuery = board
+    ? Promise.all(ORDER_STATUSES.map((s) => base().eq("status", s).limit(boardLimit(s)))).then((rs) => {
+        const totals: Record<string, number> = {};
+        ORDER_STATUSES.forEach((s, i) => (totals[s] = rs[i].count || 0));
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        return { data: rs.flatMap((r: any) => r.data || []), count: rs.reduce((a, r) => a + (r.count || 0), 0), totals };
+      })
+    : query.range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1).then((r: { data: unknown[] | null; count: number | null }) => ({ ...r, totals: {} as Record<string, number> }));
+
+  const [{ count: todayCount }, { count: issueCount }, { count: runzoCount }, { count: replCount }, { data: callRows }, { data, count, totals: boardTotals }, ...statusCounts] = await Promise.all([
     supabase.from("orders").select("id", { count: "exact", head: true }).gte("created_at", pkMidnight(0)),
     deliveryIssues(supabase.from("orders").select("id", { count: "exact", head: true })),
     supabase.from("orders").select("id", { count: "exact", head: true }).eq("courier", "Runzo").not("status", "in", "(delivered,cancelled)"),
     supabase.from("orders").select("id", { count: "exact", head: true }).not("replacement_tracking", "is", null),
     supabase.from("orders").select("call_status").not("call_status", "is", null).in("status", ["pending", "confirmed"]),
-    board ? query.limit(300) : query.range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1),
+    listQuery,
     filtered(supabase.from("orders").select(sel("id"), { count: "exact", head: true })),
     ...ORDER_STATUSES.map((s) => filtered(supabase.from("orders").select(sel("id"), { count: "exact", head: true }).eq("status", s))),
   ]);
@@ -359,6 +376,8 @@ export default async function AdminOrders({
 
       {board && (
         <OrdersBoard
+          totals={boardTotals}
+          step={BOARD_STEP}
           orders={orders.map<BoardOrder>((o) => ({
             id: o.id, order_number: o.order_number, customer_name: o.customer_name, city: o.city, phone: o.phone, status: o.status,
             total: Number(o.total), payment_method: o.payment_method, courier: o.courier, tracking_number: o.tracking_number,

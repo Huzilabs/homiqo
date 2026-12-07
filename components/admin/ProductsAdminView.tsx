@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/admin/AdminLink";
 import { ExternalLink, ImageIcon, Pencil, Plus, Search, Video } from "lucide-react";
 import ProductImage from "@/components/ProductImage";
 import ProductQuickControls from "@/components/admin/ProductQuickControls";
