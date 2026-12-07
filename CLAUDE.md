@@ -30,7 +30,7 @@ Pakistani cash-on-delivery store **homiqoofficial.site** (Electric Coffee Beater
 - Live campaigns: "Coffee Beater & Milk Frother | Sales | 3 Ad Sets | Rs 800 each" and "Nebulizer | Sales | 3 Ad Sets | 13 Nov" (only Ad Set 3 Broad active).
 - Meta-ad visitors get a popup after 10 s: extra **5%** off if they order within 2 min (`FLASH_OFFER` in `lib/config.ts`, DB `place_order` uses 0.05). Test link: `/product/<slug>?offer=test`.
 - Buy now = order form sheet on the product page (won the A/B test; `lib/ab.ts`).
-- Site analytics: `analytics_events` table (pageview, view_item, begin_checkout, purchase, engaged_10s, scroll_50, video_play, checkout_error).
+- Site analytics: browser → Supabase rpc `track_event` (no Vercel function; `supabase/track_event.sql`) → `analytics_events` table (pageview, view_item, begin_checkout, purchase, engaged_10s, scroll_50, video_play, checkout_error).
 
 ## Local testing
 - A mock Supabase + `next start -p 3100` setup was used for screenshots (Playwright, Chromium preinstalled). Don't commit screenshots.

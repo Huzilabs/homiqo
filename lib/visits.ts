@@ -1,5 +1,9 @@
 "use client";
-/** Lightweight first-party visit tracking → /api/track (stored in Supabase, shown in admin → Analytics). */
+/** Lightweight first-party visit tracking, sent straight from the browser to Supabase (rpc track_event — validates,
+ *  drops bots, adds device + country) so it costs no Vercel function time. Shown in admin → Analytics. */
+
+const TRACK_URL = `${process.env.NEXT_PUBLIC_SUPABASE_URL}/rest/v1/rpc/track_event`;
+const ANON = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
 
 const rid = () => (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36));
 const SESSION_GAP = 30 * 60 * 1000; // a new session after 30 minutes of inactivity
@@ -42,8 +46,11 @@ export function sendVisitEvent(type: string, extra: { pid?: string; val?: number
       if (s.sess.src?.uc) c("set", "utm_campaign", s.sess.src.uc);
     }
   } catch {}
-  const body = JSON.stringify(payload);
-  if (!(navigator.sendBeacon && navigator.sendBeacon("/api/track", new Blob([body], { type: "text/plain" })))) {
-    fetch("/api/track", { method: "POST", body, keepalive: true }).catch(() => {});
-  }
+  if (!ANON || /bot|crawl|spider|headless|lighthouse/i.test(navigator.userAgent)) return;
+  fetch(TRACK_URL, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", apikey: ANON, Authorization: `Bearer ${ANON}` },
+    body: JSON.stringify({ p: payload }),
+    keepalive: true,
+  }).catch(() => {});
 }
