@@ -38,7 +38,7 @@ export default function OrderStatusSelect({ id, orderNumber, status, courier, tr
     setError(null);
     const prev = value;
     setValue(next);
-    // Confirming books the order on PostEx automatically (server side)
+    // Confirming books the order on Run Courier / Runzo automatically (server side)
     const res = await fetch(`/api/admin/orders/${id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
@@ -48,7 +48,7 @@ export default function OrderStatusSelect({ id, orderNumber, status, courier, tr
     setBusy(false);
     if (!res.ok) {
       setValue(prev);
-      setError(data.needs_city ? "City not on PostEx list — open the order to pick it" : data.error || "Update failed");
+      setError(data.needs_city ? "City not on Trax's list — open the order to pick it" : data.error || "Update failed");
       return;
     }
     if (next === "confirmed" && prev !== "confirmed") announceConfirmed(id);

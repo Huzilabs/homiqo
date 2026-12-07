@@ -31,7 +31,7 @@ export default async function AdminOrderDetail({ params }: { params: Promise<{ i
   ]);
   if (!order) notFound();
   const o = order as Order;
-  const { data: suggestedCity } = await supabase.rpc("postex_match_city", { p_city: o.city });
+  const { data: suggestedCity } = await supabase.rpc("runcourier_match_city", { p_city: o.city });
   const orderItems = (items || []) as OrderItem[];
   const editable = ["pending", "confirmed"].includes(o.status);
   // the order's own units count as available while editing it

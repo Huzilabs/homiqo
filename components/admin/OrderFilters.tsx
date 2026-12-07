@@ -13,8 +13,9 @@ export const ORDER_SOURCES = [
 ] as const;
 
 export const ORDER_COURIERS = [
+  { key: "runcourier", label: "🚚 Run Courier (Trax)" },
   { key: "runzo", label: "🏍 Runzo (Lahore)" },
-  { key: "postex", label: "🚚 PostEx" },
+  { key: "postex", label: "📦 PostEx (old)" },
   { key: "none", label: "Not booked yet" },
 ] as const;
 

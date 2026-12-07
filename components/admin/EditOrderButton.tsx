@@ -19,8 +19,8 @@ export default function EditOrderButton({ id, products, initial, booked }: { id:
     if (!res.ok) return data.error || "Could not update the order";
     setOpen(false);
     router.refresh();
-    if (data.rebook_error) alert(`Order updated (Rs ${data.total}), but PostEx re-booking failed: ${data.rebook_error}\nBook it again from the PostEx box.`);
-    else if (data.rebooked) alert(`Order updated — new total Rs ${data.total}. Re-booked on PostEx: ${data.tracking}`);
+    if (data.rebook_error) alert(`Order updated (Rs ${data.total}), but courier re-booking failed: ${data.rebook_error}\nBook it again from the courier box.`);
+    else if (data.rebooked) alert(`Order updated — new total Rs ${data.total}. Re-booked: ${data.tracking}`);
     return null;
   }
 
@@ -32,7 +32,7 @@ export default function EditOrderButton({ id, products, initial, booked }: { id:
           title="Edit order"
           submitLabel="Save changes"
           showConfirm={false}
-          notice={booked ? "This order is booked on PostEx. Saving cancels that booking and books it again with the new amount (only works before pickup)." : undefined}
+          notice={booked ? "This order is booked with the courier. Saving cancels that booking and books it again with the new amount (only works before pickup)." : undefined}
           products={products}
           initial={initial}
           onClose={() => setOpen(false)}

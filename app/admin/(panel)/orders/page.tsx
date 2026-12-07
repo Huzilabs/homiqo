@@ -60,7 +60,7 @@ export default async function AdminOrders({
   searchParams: Promise<{ status?: string; q?: string; page?: string; view?: string; per?: string; call?: string; src?: string; product?: string; when?: string; courier?: string }>;
 }) {
   const { status, q, page: pageParam, view, per: perParam, call, src: srcParam, product: productParam, when: whenParam, courier: courierParam } = await searchParams;
-  const courierKey = ["runzo", "postex", "none"].includes(courierParam || "") ? courierParam : undefined;
+  const courierKey = ["runcourier", "runzo", "postex", "none"].includes(courierParam || "") ? courierParam : undefined;
   const callKey = CALL_STATUSES.some((c) => c.key === call) ? call : undefined;
   const PAGE_SIZE = (PAGE_SIZES as readonly number[]).includes(Number(perParam)) ? Number(perParam) : 25;
   const board = view === "board";
@@ -90,6 +90,7 @@ export default async function AdminOrders({
     else if (src === "unconfirmed") qb = qb.eq("status", "pending").is("customer_response", null);
     else if (src) qb = qb.eq("source", src);
     if (courierKey === "runzo") qb = qb.eq("courier", "Runzo");
+    else if (courierKey === "runcourier") qb = qb.eq("courier", "Run Courier");
     else if (courierKey === "postex") qb = qb.eq("courier", "PostEx");
     else if (courierKey === "none") qb = qb.is("tracking_number", null);
     if (productId) qb = qb.eq("order_items.product_id", productId);
@@ -395,7 +396,7 @@ function CourierCell({ o }: { o: Order }) {
   if (isApiCourier(o.courier) && o.tracking_number) {
     return (
       <span className="inline-flex flex-col">
-        <span className="inline-flex items-center gap-1 font-mono text-[11px] text-gray-700"><Truck className="h-3 w-3" /> {o.courier === "Runzo" && <b className="font-sans text-[10px] text-lime-700">RUNZO</b>} {o.tracking_number}</span>
+        <span className="inline-flex items-center gap-1 font-mono text-[11px] text-gray-700"><Truck className="h-3 w-3" /> {o.courier === "Runzo" && <b className="font-sans text-[10px] text-lime-700">RUNZO</b>}{o.courier === "Run Courier" && <b className="font-sans text-[10px] text-sky-700">TRAX</b>} {o.tracking_number}</span>
         <span className="text-gray-500">{o.postex_status || "Booked"}</span>
         {o.replacement_tracking && <span className="mt-0.5 inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-indigo-700">🔁 {o.replacement_tracking}</span>}
       </span>

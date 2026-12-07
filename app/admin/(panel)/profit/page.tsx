@@ -7,12 +7,13 @@ export const dynamic = "force-dynamic";
 
 const RANGES = [7, 30, 90] as const;
 const POSTEX_EST = 240; // usual fee + tax per parcel when PostEx hasn't reported the real one yet
+const RUNCOURIER_EST = 159; // Run Courier (Trax) overnight fee
 const STOP = new Set(["electric", "machine", "portable", "with", "and", "for", "the", "kitchen", "rechargeable", "homiqo", "sales", "set", "sets", "ad", "budget", "broad", "retargeting"]);
 const words = (s: string) => s.toLowerCase().replace(/[^a-z0-9 ]/g, " ").split(/\s+/).filter((w) => w.length > 3 && !STOP.has(w));
 
 type Line = { product_id: string | null; product_name: string; quantity: number; line_total: number; unit_cost: number | null };
 type O = {
-  id: string; status: string; total: number; postex_status: string | null; tracking_number: string | null; created_at: string;
+  id: string; status: string; total: number; courier: string | null; postex_status: string | null; tracking_number: string | null; created_at: string;
   fee: string | null; tax: string | null; rfee: string | null; rtax: string | null; order_items: Line[];
 };
 type Row = {
@@ -31,7 +32,7 @@ export default async function Profit({ searchParams }: { searchParams: Promise<{
   const [{ data: orderRows }, { data: products }, ads] = await Promise.all([
     supabase
       .from("orders")
-      .select("id,status,total,postex_status,tracking_number,created_at,fee:postex_history->>transactionFee,tax:postex_history->>transactionTax,rfee:postex_history->>reversalFee,rtax:postex_history->>reversalTax,order_items(product_id,product_name,quantity,line_total,unit_cost)")
+      .select("id,status,total,courier,postex_status,tracking_number,created_at,fee:postex_history->>transactionFee,tax:postex_history->>transactionTax,rfee:postex_history->>reversalFee,rtax:postex_history->>reversalTax,order_items(product_id,product_name,quantity,line_total,unit_cost)")
       .gte("created_at", since.toISOString()),
     supabase.from("products").select("id,name"),
     metaAdsConfigured() ? getMetaAds(pkDay(since), pkDay(new Date())).catch(() => null) : Promise.resolve(null),
@@ -52,7 +53,7 @@ export default async function Profit({ searchParams }: { searchParams: Promise<{
     const returned = /^return/i.test(o.postex_status || "");
     const open = ["pending", "confirmed", "shipped"].includes(o.status) && !returned;
     const realFee = [o.fee, o.tax, o.rfee, o.rtax].reduce((s, v) => s + (Number(v) || 0), 0);
-    const courier = delivered || returned ? (realFee > 0 ? realFee : o.tracking_number ? POSTEX_EST : 0) : 0;
+    const courier = delivered || returned ? (realFee > 0 ? realFee : o.tracking_number ? (o.courier === "Run Courier" ? RUNCOURIER_EST : POSTEX_EST) : 0) : 0;
     for (const l of lines) {
       const share = Number(l.line_total) / sum;
       const r = row(l.product_id || l.product_name, l.product_name);
@@ -163,7 +164,7 @@ export default async function Profit({ searchParams }: { searchParams: Promise<{
       </div>
       <p className="text-xs text-gray-500">
         Ads are matched to products by campaign name{unmatched > 0 ? ` (${rs(unmatched)} from campaigns that don't name a product is only in the total)` : ""}.
-        PostEx uses the real fee once a parcel is delivered or returned, else {formatPrice(POSTEX_EST)}. Orders still on the way count once they&apos;re delivered or returned.
+        Courier fees use the real fee once a parcel is delivered or returned, else {formatPrice(RUNCOURIER_EST)} (Run Courier) or {formatPrice(POSTEX_EST)} (PostEx). Orders still on the way count once they&apos;re delivered or returned.
         {!ads && " Meta ads couldn't be loaded right now."}
       </p>
     </div>

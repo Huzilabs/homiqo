@@ -22,7 +22,7 @@ export default function PostExSyncButton() {
         disabled={busy}
         className="inline-flex items-center gap-1.5 rounded-lg border border-gray-300 bg-white px-3 py-1.5 text-[13px] font-medium text-gray-800 shadow-sm hover:bg-gray-50 disabled:opacity-60"
       >
-        {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />} Sync PostEx
+        {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />} Sync couriers
       </button>
     </div>
   );

@@ -52,7 +52,7 @@ export default function LeadActions({ id, status, waHref, lead, products }: { id
     if (!res.ok) return data.error || "Could not create the order";
     setEditing(false);
     if (confirm && data.id) { announceConfirmed(data.id); router.refresh(); return null; }
-    alert(`Order ${data.order_number} created.${confirm ? " Book it on PostEx from the order page." : " Confirm it in Orders to book PostEx."}`);
+    alert(`Order ${data.order_number} created.${confirm ? " Book it from the order page." : " Confirm it in Orders to book the courier."}`);
     router.refresh();
     return null;
   }

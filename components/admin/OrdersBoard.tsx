@@ -137,7 +137,7 @@ export default function OrdersBoard({ orders }: { orders: BoardOrder[] }) {
                     <p className="truncate text-xs text-gray-500">{o.items.map((i) => `${i.qty}× ${i.name}`).join(", ")}</p>
                     <p className="mt-1 text-[11px] text-gray-400">{when(o.created_at)}</p>
                     {isApiCourier(o.courier) && o.tracking_number && (
-                      <p className="mt-1 inline-flex items-center gap-1 font-mono text-[11px] text-gray-600"><Truck className="h-3 w-3" /> {o.courier === "Runzo" ? "Runzo " : ""}{o.tracking_number} · {o.postex_status || "Booked"}</p>
+                      <p className="mt-1 inline-flex items-center gap-1 font-mono text-[11px] text-gray-600"><Truck className="h-3 w-3" /> {o.courier === "Runzo" ? "Runzo " : o.courier === "Run Courier" ? "Trax " : ""}{o.tracking_number} · {o.postex_status || "Booked"}</p>
                     )}
                     {showsCallStatus(statusOf(o)) && <div className="mt-2"><CallStatusSelect key={`${o.id}-${o.call_status}`} id={o.id} value={o.call_status} attempts={o.call_attempts} /></div>}
                     <div className="mt-2 flex items-center justify-between gap-2 border-t border-ink/5 pt-2">

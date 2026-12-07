@@ -64,9 +64,9 @@ export function BulkBar({ orders, replacement }: { orders: { id: string; order_n
     if (kind === "status" && !status) return;
     const verb = kind === "delete" ? "Delete" : `Mark as ${STATUS_LABEL[status as keyof typeof STATUS_LABEL] || status}`;
     const extra =
-      kind === "delete" ? "\n\nThis can't be undone. Booked PostEx parcels are cancelled first; unshipped items go back into stock." :
-      status === "confirmed" ? "\n\nConfirming books each order on PostEx." :
-      status === "cancelled" ? "\n\nCancelling also cancels booked PostEx parcels and restocks the items." : "";
+      kind === "delete" ? "\n\nThis can't be undone. Booked courier parcels are cancelled first; unshipped items go back into stock." :
+      status === "confirmed" ? "\n\nConfirming books each order on Run Courier (Trax), Lahore on Runzo." :
+      status === "cancelled" ? "\n\nCancelling also cancels booked courier parcels and restocks the items." : "";
     if (!confirm(`${verb} ${picked.length} order${picked.length > 1 ? "s" : ""}?${extra}`)) return;
     let ok = 0;
     const failed: string[] = [];
@@ -117,7 +117,7 @@ export function BulkBar({ orders, replacement }: { orders: { id: string; order_n
               href={`/api/admin/orders/airway-bills?ids=${booked.map((o) => o.id).join(",")}${replacement ? "&replacement=1" : ""}`}
               target="_blank"
               rel="noopener"
-              title={booked.length < picked.length ? `${picked.length - booked.length} selected order(s) aren't booked on PostEx yet` : undefined}
+              title={booked.length < picked.length ? `${picked.length - booked.length} selected order(s) aren't booked with a courier yet` : undefined}
               className="inline-flex h-10 items-center gap-1.5 border border-gray-300 bg-white px-3 text-xs font-semibold text-gray-800 hover:bg-gray-50"
             >
               <Printer className="h-4 w-4" /> Print {replacement ? "replacement " : ""}airway bills ({booked.length})

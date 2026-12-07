@@ -23,17 +23,20 @@ export default function PostExPanel({ order, suggestedCity }: { order: Order; su
   useEffect(() => {
     if (booked) return;
     createClient()
-      .from("postex_cities")
+      .from("runcourier_cities")
       .select("name")
       .eq("is_delivery", true)
       .order("name")
       .then(({ data }) => setCities((data || []).map((c) => c.name)));
   }, [booked]);
 
-  // Lahore → Runzo (same day), everywhere else → PostEx
-  const courier = booked ? order.courier! : isLahore(city || order.city) ? "Runzo" : "PostEx";
+  // Lahore → Runzo, everywhere else → Run Courier (Trax). PostEx is no longer booked (old parcels still sync).
+  const courier = booked ? order.courier! : isLahore(city || order.city) ? "Runzo" : "Run Courier";
   const runzo = courier === "Runzo";
-  const cityValid = cities.length === 0 || cities.some((c) => c.toUpperCase() === city.trim().toUpperCase());
+  const rc = courier === "Run Courier";
+  const rcInfo = (order.postex_history || {}) as { label_pdf?: string; invoice_link?: string; order?: { delivery_charges?: string } };
+  const cityKey = (c: string) => c.toUpperCase().replace(/[^A-Z]/g, "");
+  const cityValid = cities.length === 0 || runzo || cities.some((c) => cityKey(c) === cityKey(city));
 
   async function call(action: "book" | "preview") {
     setBusy(action);
@@ -51,7 +54,7 @@ export default function PostExPanel({ order, suggestedCity }: { order: Order; su
       return;
     }
     if (!res.ok || !data.ok) return setMsg({ ok: false, text: data.error || "Booking failed" });
-    setMsg({ ok: true, text: `Booked on ${data.courier || "PostEx"} · ${data.tracking_number}${data.emailed ? " · customer emailed ✉️" : ""}` });
+    setMsg({ ok: true, text: `Booked on ${data.courier || courier} · ${data.tracking_number}${data.emailed ? " · customer emailed ✉️" : ""}` });
     if (order.status !== "confirmed") announceConfirmed(order.id);
     router.refresh();
   }
@@ -72,7 +75,7 @@ export default function PostExPanel({ order, suggestedCity }: { order: Order; su
   return (
     <div className="card space-y-4 p-6">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="flex items-center gap-2 font-bold"><Truck className="h-5 w-5 text-brand-600" /> {runzo ? "Runzo · Lahore" : "PostEx"}</h2>
+        <h2 className="flex items-center gap-2 font-bold"><Truck className="h-5 w-5 text-brand-600" /> {runzo ? "Runzo · Lahore" : rc ? "Run Courier · Trax" : courier}</h2>
         {booked && (
           <span className="badge bg-sky-50 text-sky-800 ring-sky-600/20">{order.postex_status || "Booked"}</span>
         )}
@@ -82,7 +85,8 @@ export default function PostExPanel({ order, suggestedCity }: { order: Order; su
         <>
           <dl className="space-y-2 text-sm">
             <div className="flex justify-between gap-3"><dt className="text-gray-500">Tracking #</dt><dd className="font-mono font-semibold">{order.tracking_number}</dd></div>
-            <div className="flex justify-between gap-3"><dt className="text-gray-500">{runzo ? "City" : "PostEx city"}</dt><dd>{order.postex_city || "—"}</dd></div>
+            <div className="flex justify-between gap-3"><dt className="text-gray-500">{runzo ? "City" : `${courier} city`}</dt><dd>{order.postex_city || "—"}</dd></div>
+            {rc && rcInfo.order?.delivery_charges && <div className="flex justify-between gap-3"><dt className="text-gray-500">Delivery charges</dt><dd>Rs {rcInfo.order.delivery_charges}</dd></div>}
             <div className="flex justify-between gap-3"><dt className="text-gray-500">Last synced</dt><dd>{fmt(order.postex_synced_at)}</dd></div>
           </dl>
           {history.length > 0 && (
@@ -117,6 +121,7 @@ export default function PostExPanel({ order, suggestedCity }: { order: Order; su
           {runzo && (order.postex_history as { tracking_url?: string } | null)?.tracking_url && (
             <a href={(order.postex_history as { tracking_url: string }).tracking_url} target="_blank" rel="noopener noreferrer" className="block text-xs font-medium text-brand-700 hover:underline">Open Runzo tracking page →</a>
           )}
+          {rc && !rcInfo.label_pdf && <p className="text-xs text-gray-500">Booked by hand on the Run Courier portal — print its label from the portal.</p>}
           <p className="text-xs text-gray-500">Status updates from {courier} are pulled automatically every 15 minutes. Cancelling this order here also cancels it on {courier}{runzo ? " (only before the rider picks it up)" : ""}.</p>
         </>
       ) : order.status === "cancelled" ? (
@@ -124,12 +129,13 @@ export default function PostExPanel({ order, suggestedCity }: { order: Order; su
       ) : (
         <>
           <p className="text-sm text-gray-600">After confirming with the customer by phone, approve the order to create the {courier} shipment automatically.</p>
+          {rc && <p className="rounded-md bg-sky-50 p-2.5 text-xs text-sky-900 ring-1 ring-sky-200">Booked on <b>Run Courier</b> with the <b>Trax</b> overnight service (~Rs 159).</p>}
           {runzo && <p className="rounded-md bg-lime-50 p-2.5 text-xs text-lime-900 ring-1 ring-lime-200">Lahore order → booked on <b>Runzo</b> (overnight, ~Rs 144). Printing the airway bill marks it ready for the rider.</p>}
           <div>
-            <label className="label" htmlFor="postex-city">PostEx delivery city</label>
+            <label className="label" htmlFor="postex-city">{runzo ? "Delivery city" : "Trax delivery city"}</label>
             <CityPicker value={city} onChange={setCity} cities={cities} hint={order.city} />
             <p className={`mt-1 text-xs ${cityValid && city ? "text-emerald-700" : "text-amber-700"}`}>
-              {!city ? `Customer typed “${order.city}” — choose the matching PostEx city.` : cityValid ? "✓ PostEx delivers here" : "Not on PostEx's list — tap one of the suggestions"}
+              {!city ? `Customer typed “${order.city}” — choose the matching Trax city.` : cityValid ? `✓ ${runzo ? "Runzo" : "Trax"} delivers here` : "Not on Trax's list — tap one of the suggestions"}
             </p>
           </div>
           <label className="flex items-center gap-2 text-sm">
@@ -139,7 +145,7 @@ export default function PostExPanel({ order, suggestedCity }: { order: Order; su
           <button onClick={() => call("book")} disabled={!!busy || !city || !cityValid} className="btn-primary w-full">
             {busy === "book" ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <PackageCheck className="h-4 w-4" />} Confirm &amp; book on {courier}
           </button>
-          {!runzo && <button onClick={() => call("preview")} disabled={!!busy} className="w-full text-xs font-medium text-gray-500 underline-offset-4 hover:text-gray-900 hover:underline">
+          {courier === "PostEx" && <button onClick={() => call("preview")} disabled={!!busy} className="w-full text-xs font-medium text-gray-500 underline-offset-4 hover:text-gray-900 hover:underline">
             {busy === "preview" ? "Loading…" : "Preview what will be sent to PostEx"}
           </button>}
           {preview && (

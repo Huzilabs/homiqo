@@ -34,7 +34,7 @@ export default function DeleteOrderButton({ id, orderNumber, booked }: { id: str
         <>
           <p className="mt-2 text-sm text-gray-700">
             Delete <b>{orderNumber}</b> for good? This can&apos;t be undone.
-            {booked && " Its PostEx shipment will be cancelled first."} Items not yet shipped go back into stock.
+            {booked && " Its courier shipment will be cancelled first."} Items not yet shipped go back into stock.
           </p>
           <div className="mt-4 grid grid-cols-2 gap-2">
             <button onClick={() => { setOpen(false); setError(null); }} disabled={busy} className="btn-secondary px-3 py-2.5 text-[11px]">Keep it</button>
