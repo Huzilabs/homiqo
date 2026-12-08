@@ -23,6 +23,7 @@ export type BoardOrder = {
   tracking_number: string | null;
   postex_status: string | null;
   call_status?: string | null;
+  call_note?: string | null;
   call_attempts?: number;
   created_at: string;
   items: { name: string; qty: number }[];
@@ -153,7 +154,7 @@ export default function OrdersBoard({ orders, totals = {}, step = 25 }: { orders
                     {isApiCourier(o.courier) && o.tracking_number && (
                       <p className="mt-1 inline-flex items-center gap-1 font-mono text-[11px] text-gray-600"><Truck className="h-3 w-3" /> {o.courier === "Runzo" ? "Runzo " : o.courier === "Run Courier" ? "RC " : ""}{o.tracking_number} · {o.postex_status || "Booked"}</p>
                     )}
-                    {showsCallStatus(statusOf(o)) && <div className="mt-2"><CallStatusSelect key={`${o.id}-${o.call_status}`} id={o.id} value={o.call_status} attempts={o.call_attempts} /></div>}
+                    {showsCallStatus(statusOf(o)) && <div className="mt-2"><CallStatusSelect key={`${o.id}-${o.call_status}-${o.call_note}`} id={o.id} value={o.call_status} note={o.call_note} attempts={o.call_attempts} /></div>}
                     <div className="mt-2 flex items-center justify-between gap-2 border-t border-ink/5 pt-2">
                       <select
                         value={statusOf(o)}

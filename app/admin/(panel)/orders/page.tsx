@@ -302,7 +302,7 @@ export default async function AdminOrders({
                     <td className="px-3 py-2.5">
                       <div className="flex flex-col items-start gap-1">
                         <OrderStatusSelect id={o.id} orderNumber={o.order_number} status={o.status} courier={o.courier} trackingNumber={o.tracking_number} />
-                        {showsCallStatus(o.status) && <CallStatusSelect key={`${o.id}-${o.call_status}`} id={o.id} value={o.call_status} attempts={o.call_attempts} />}
+                        {showsCallStatus(o.status) && <CallStatusSelect key={`${o.id}-${o.call_status}-${o.call_note}`} id={o.id} value={o.call_status} note={o.call_note} attempts={o.call_attempts} />}
                       </div>
                     </td>
                     <td className="max-w-[190px] px-3 py-2.5">
@@ -353,7 +353,7 @@ export default async function AdminOrders({
                     <div className="mt-2 flex items-center justify-between gap-2">
                       <span className="flex min-w-0 flex-wrap items-center gap-1.5">
                         <OrderStatusSelect id={o.id} orderNumber={o.order_number} status={o.status} courier={o.courier} trackingNumber={o.tracking_number} />
-                        {showsCallStatus(o.status) && <CallStatusSelect key={`${o.id}-${o.call_status}`} id={o.id} value={o.call_status} attempts={o.call_attempts} />}
+                        {showsCallStatus(o.status) && <CallStatusSelect key={`${o.id}-${o.call_status}-${o.call_note}`} id={o.id} value={o.call_status} note={o.call_note} attempts={o.call_attempts} />}
                       </span>
                       <span className="flex shrink-0 items-center gap-1">
                         <a href={`tel:${o.phone}`} aria-label="Call" className="flex h-8 w-8 items-center justify-center rounded-lg border border-gray-200 text-gray-600"><Phone className="h-4 w-4" /></a>
@@ -381,7 +381,7 @@ export default async function AdminOrders({
           orders={orders.map<BoardOrder>((o) => ({
             id: o.id, order_number: o.order_number, customer_name: o.customer_name, city: o.city, phone: o.phone, status: o.status,
             total: Number(o.total), payment_method: o.payment_method, courier: o.courier, tracking_number: o.tracking_number,
-            postex_status: o.postex_status ?? null, call_status: o.call_status ?? null, call_attempts: o.call_attempts ?? 0, created_at: o.created_at, items: items.get(o.id) || [],
+            postex_status: o.postex_status ?? null, call_status: o.call_status ?? null, call_note: o.call_note ?? null, call_attempts: o.call_attempts ?? 0, created_at: o.created_at, items: items.get(o.id) || [],
           }))}
         />
       )}

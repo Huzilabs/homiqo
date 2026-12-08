@@ -187,7 +187,7 @@ export default async function AdminOrderDetail({ params }: { params: Promise<{ i
             <div className="card p-6">
               <h2 className="font-bold">Confirmation call</h2>
               <p className="mt-1 text-sm text-gray-500">Website only — PostEx never sees this. Unanswered tries are counted.</p>
-              <div className="mt-3"><CallStatusSelect key={`${o.id}-${o.call_status}`} id={o.id} value={o.call_status} attempts={o.call_attempts} /></div>
+              <div className="mt-3"><CallStatusSelect key={`${o.id}-${o.call_status}-${o.call_note}`} id={o.id} value={o.call_status} note={o.call_note} attempts={o.call_attempts} /></div>
             </div>
           )}
           <PostExPanel order={o} suggestedCity={(suggestedCity as string | null) ?? null} />

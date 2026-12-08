@@ -52,6 +52,7 @@ export interface Order {
   updated_at: string;
   postex_status?: string | null;
   call_status?: string | null;
+  call_note?: string | null;
   source?: string;
   customer_confirmed_at?: string | null;
   customer_response?: string | null;
