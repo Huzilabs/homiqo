@@ -31,7 +31,7 @@ export default function PostExPanel({ order, suggestedCity }: { order: Order; su
       .then(({ data }) => setCities((data || []).map((c) => c.name)));
   }, [booked]);
 
-  // Lahore → Runzo, everywhere else → Run Courier (Trax). PostEx is no longer booked (old parcels still sync).
+  // Lahore → Runzo, everywhere else → Run Courier (Leopard first). PostEx is no longer booked (old parcels still sync).
   const courier = booked ? order.courier! : isLahore(city || order.city) ? "Runzo" : "Run Courier";
   const runzo = courier === "Runzo";
   const rc = courier === "Run Courier";

@@ -426,3 +426,13 @@ begin
 end $$;
 
 revoke all on function public.runcourier_book_order(uuid, text) from public, anon;
+
+-- 2026-12-08: owner wants Leopard first — Leopard → Trax → TCS (ranks only; runcourier_pick orders by rank).
+-- The 12 confirmed Trax bookings not yet picked up were cancelled and rebooked on Leopard the same day.
+create or replace function private.runcourier_vendor(p_vendor text) returns jsonb language sql immutable as $f$
+  select case p_vendor
+    when 'leopard' then '{"code":"38|11","title":"Leopard","service":"Overnight","rank":1}'::jsonb
+    when 'trax'    then '{"code":"6|0","title":"Trax","service":"Overnight","rank":2}'::jsonb
+    when 'tcs'     then '{"code":"13|0","title":"TCS","service":"TCS Overnight","rank":3}'::jsonb
+  end
+$f$;

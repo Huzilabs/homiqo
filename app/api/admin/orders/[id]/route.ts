@@ -28,7 +28,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
   let onPostEx = isApiCourier(before.courier) && Boolean(before.tracking_number); // Run Courier, Runzo or (old) PostEx
 
   // Confirming (or marking packed) an unbooked order books it with the courier automatically
-  // (Run Courier: Trax → Leopard → TCS; Lahore → Runzo). Skipped only when the admin enters a manual courier.
+  // (Run Courier: Leopard → Trax → TCS; Lahore → Runzo). Skipped only when the admin enters a manual courier.
   const otherCourier = Boolean(body.courier?.trim()) && !/postex|run ?courier|runzo/i.test(body.courier || "");
   if ((body.status === "confirmed" || body.status === "packed") && !onPostEx && !otherCourier) {
     const { data: res, error: bookError } = await supabase.rpc("postex_book_order", { p_order_id: id, p_city: null, p_pickup_code: null });

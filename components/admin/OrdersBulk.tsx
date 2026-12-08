@@ -65,7 +65,7 @@ export function BulkBar({ orders, replacement }: { orders: { id: string; order_n
     const verb = kind === "delete" ? "Delete" : `Mark as ${STATUS_LABEL[status as keyof typeof STATUS_LABEL] || status}`;
     const extra =
       kind === "delete" ? "\n\nThis can't be undone. Booked courier parcels are cancelled first; unshipped items go back into stock." :
-      status === "confirmed" ? "\n\nConfirming books each order on Run Courier (Trax, else Leopard, else TCS); Lahore on Runzo." :
+      status === "confirmed" ? "\n\nConfirming books each order on Run Courier (Leopard, else Trax, else TCS); Lahore on Runzo." :
       status === "cancelled" ? "\n\nCancelling also cancels booked courier parcels and restocks the items." : "";
     if (!confirm(`${verb} ${picked.length} order${picked.length > 1 ? "s" : ""}?${extra}`)) return;
     let ok = 0;
