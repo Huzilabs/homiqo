@@ -443,6 +443,8 @@ $f$;
 create or replace function private.runcourier_clean(p_status int, p_content text) returns jsonb language sql immutable as $f$
   select jsonb_build_object('status', p_status, 'body',
     case when p_content ~* 'Bot Verification|lsrecaptcha' then jsonb_build_object('message', 'Run Courier is blocking our server with a robot check (bot verification) - book this order on the Run Courier portal for now')
+         when p_status = 403 and p_content !~ '^\s*[\{\[]' then jsonb_build_object('message', 'Run Courier has blocked our server (403 Forbidden) - book this order on the Run Courier portal for now')
          when p_content ~ '^\s*[\{\[]' then p_content::jsonb else to_jsonb(left(p_content, 500)) end)
 $f$;
+-- (later the same day the captcha turned into a plain 403 Forbidden page — handled by the 403 branch above)
 -- private.runcourier_call / private.runcourier_get: unchanged except they now `return private.runcourier_clean(r.status, r.content);`
