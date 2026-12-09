@@ -436,3 +436,13 @@ create or replace function private.runcourier_vendor(p_vendor text) returns json
     when 'tcs'     then '{"code":"13|0","title":"TCS","service":"TCS Overnight","rank":3}'::jsonb
   end
 $f$;
+
+-- 2026-12-09: Run Courier's server (LiteSpeed reCAPTCHA "Bot Verification", HTTP 403) started blocking our
+-- database server (egress IP 13.193.86.234). Responses now go through private.runcourier_clean(), which turns that
+-- page into a short readable message (the raw page also echoed our auth key in a form URL) and caps other non-JSON bodies.
+create or replace function private.runcourier_clean(p_status int, p_content text) returns jsonb language sql immutable as $f$
+  select jsonb_build_object('status', p_status, 'body',
+    case when p_content ~* 'Bot Verification|lsrecaptcha' then jsonb_build_object('message', 'Run Courier is blocking our server with a robot check (bot verification) - book this order on the Run Courier portal for now')
+         when p_content ~ '^\s*[\{\[]' then p_content::jsonb else to_jsonb(left(p_content, 500)) end)
+$f$;
+-- private.runcourier_call / private.runcourier_get: unchanged except they now `return private.runcourier_clean(r.status, r.content);`
