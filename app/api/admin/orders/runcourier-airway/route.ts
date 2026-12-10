@@ -5,7 +5,7 @@ import { runCourierAirwayPage, runCourierId } from "@/lib/courier";
 export const maxDuration = 60;
 
 /** Run Courier airway bills (Trax / Leopard / TCS) as one printable page: /api/admin/orders/runcourier-airway?ids=a,b&others=c,d
- *  `others` = selected orders on other couriers — linked as a separate PDF. */
+ *  `others` = selected orders on other couriers — linked as a separate PDF (absolute URL: the page has <base href> = Run Courier portal). */
 export async function GET(req: Request) {
   const supabase = await adminClient();
   if (!supabase) return new NextResponse("Not allowed", { status: 403 });
@@ -22,7 +22,7 @@ export async function GET(req: Request) {
   if (!orders.length) return new NextResponse("None of these orders is booked on Run Courier", { status: 400 });
   const html = await runCourierAirwayPage(
     orders,
-    others.length ? { href: `/api/admin/orders/airway-bills?ids=${others.join(",")}&skiprc=1`, text: `+ ${others.length} other courier label${others.length === 1 ? "" : "s"} (PDF)` } : undefined,
+    others.length ? { href: `${url.origin}/api/admin/orders/airway-bills?ids=${others.join(",")}&skiprc=1`, text: `+ ${others.length} other courier label${others.length === 1 ? "" : "s"} (PDF)` } : undefined,
   );
   return new NextResponse(html, { headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } });
 }
