@@ -20,7 +20,8 @@ export default function CreateOrderButton({ products }: { products: AdminProduct
     const data = await res.json().catch(() => ({}));
     if (!res.ok) return data.error || "Could not create the order";
     setOpen(false);
-    if (confirm && data.id) announceConfirmed(data.id);
+    if (confirm && data.booking && !data.booking.ok) alert(`Order ${data.order_number} created, but courier booking failed:\n${data.booking.error}\n\nIt is left Pending — fix the city and press Confirm to book it.`);
+    else if (confirm && data.id) announceConfirmed(data.id);
     router.push(`/admin/orders/${data.id}`);
     router.refresh();
     return null;

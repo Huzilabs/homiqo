@@ -51,8 +51,10 @@ export default function LeadActions({ id, status, waHref, lead, products }: { id
     const data = await res.json().catch(() => ({}));
     if (!res.ok) return data.error || "Could not create the order";
     setEditing(false);
-    if (confirm && data.id) { announceConfirmed(data.id); router.refresh(); return null; }
-    alert(`Order ${data.order_number} created.${confirm ? " Book it from the order page." : " Confirm it in Orders to book the courier."}`);
+    if (confirm && data.id && data.booking?.ok) { announceConfirmed(data.id); router.refresh(); return null; }
+    alert(confirm && data.booking && !data.booking.ok
+      ? `Order ${data.order_number} created, but courier booking failed:\n${data.booking.error}\n\nIt is left Pending — fix the city and press Confirm to book it.`
+      : `Order ${data.order_number} created. Confirm it in Orders to book the courier.`);
     router.refresh();
     return null;
   }

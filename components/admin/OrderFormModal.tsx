@@ -196,7 +196,7 @@ export default function OrderFormModal({
           {showConfirm && (
           <label className="flex items-start gap-2 text-sm">
             <input type="checkbox" checked={confirmNow} onChange={(e) => setConfirmNow(e.target.checked)} className="mt-0.5 h-4 w-4 accent-brand-600" />
-            <span>Customer already confirmed — mark the order <b>Confirmed</b> (then book it on PostEx from the order page)</span>
+            <span>Customer already confirmed — mark the order <b>Confirmed</b> and book the courier right away</span>
           </label>
           )}
         </div>

@@ -45,7 +45,9 @@ export async function POST(req: Request) {
   const { data: row } = await supabase.from("orders").select("id").eq("order_number", order.order_number).maybeSingle();
   if (row) {
     await supabase.from("order_events").insert({ order_id: row.id, status: "pending", note: b.lead_id ? "Created by admin from an abandoned checkout" : "Created by admin (WhatsApp / phone order)" });
-    await supabase.from("orders").update({ source: b.lead_id ? "abandoned" : "whatsapp", ...(b.confirm ? { status: "confirmed" } : {}) }).eq("id", row.id);
+    // "Confirmed" is set below by the courier booking (postex_book_order), not here — an order that is already
+    // confirmed would not be booked again until the admin moved it back to pending.
+    await supabase.from("orders").update({ source: b.lead_id ? "abandoned" : "whatsapp" }).eq("id", row.id);
     if (b.lead_id) await supabase.from("checkout_leads").update({ status: "converted", order_id: row.id, updated_at: new Date().toISOString() }).eq("id", b.lead_id);
   }
   // special price (repeat customer etc.): place_order always uses the shop price, so set the agreed price right after
@@ -65,5 +67,14 @@ export async function POST(req: Request) {
     total = (up as { total: number }).total;
   }
   revalidateTag(PRODUCTS_TAG); // stock changed
-  return NextResponse.json({ ok: true, order_number: order.order_number, id: row?.id, total });
+
+  // Customer already confirmed: book it with the courier right away (Run Courier: Leopard → Trax → TCS; Lahore → Runzo).
+  // Booking also sets the status to confirmed. If the booking fails the order stays pending so "Confirm" books it later.
+  let booking: { ok: boolean; tracking_number?: string; courier?: string; error?: string } | null = null;
+  if (b.confirm && row) {
+    const { data: res, error: bookError } = await supabase.rpc("postex_book_order", { p_order_id: row.id, p_city: null, p_pickup_code: null });
+    const r = res as { ok: boolean; error?: string; tracking_number?: string; courier?: string } | null;
+    booking = bookError || !r?.ok ? { ok: false, error: bookError?.message || r?.error || "Courier booking failed" } : { ok: true, tracking_number: r.tracking_number, courier: r.courier };
+  }
+  return NextResponse.json({ ok: true, order_number: order.order_number, id: row?.id, total, booking });
 }
