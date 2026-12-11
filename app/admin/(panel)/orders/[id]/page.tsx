@@ -50,7 +50,7 @@ export default async function AdminOrderDetail({ params }: { params: Promise<{ i
   const { data: firstProduct } = firstProductId ? await supabase.from("products").select("slug").eq("id", firstProductId).maybeSingle() : { data: null };
   const productNames = orderItems.map((i) => (i.quantity > 1 ? `${i.quantity}× ${i.product_name}` : i.product_name)).join(" aur ");
   const askConfirmMessage =
-    `Assalam o Alaikum ${o.customer_name.split(" ")[0]},\n\nAap ka *${productNames}* ka order tha (${formatPrice(Number(o.total))}, cash on delivery).` +
+    `Assalam o Alaikum ${o.customer_name.split(" ")[0]},\n\nAap ka *${productNames}* ka order tha.\nOrder number: *${o.order_number}*\nTotal: ${formatPrice(Number(o.total))} (cash on delivery)` +
     (firstProduct?.slug ? `\n${STORE.siteUrl.replace(/\/$/, "")}/product/${firstProduct.slug}` : "") +
     `\n\nKya aap apna order confirm karte hain?`;
   const digits = o.phone.replace(/\D/g, "");
