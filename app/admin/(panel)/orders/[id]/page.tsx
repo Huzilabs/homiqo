@@ -45,6 +45,14 @@ export default async function AdminOrderDetail({ params }: { params: Promise<{ i
     `Assalam o Alaikum ${o.customer_name.split(" ")[0]}! Homiqo se aap ka order *${o.order_number}* (${formatPrice(Number(o.total))}, cash on delivery) mila hai.\n` +
     `Barah-e-karam is link par tap kar ke order confirm karein taake hum foran dispatch kar sakein:\n${trackLink}\n\nShukriya! — Team Homiqo`;
   const deliveringNow = ["confirmed", "packed", "shipped"].includes(o.status) && !/^(delivered|return)/i.test(o.postex_status || "");
+  // WhatsApp "ask to confirm" message: names the product(s) and links the product page (WhatsApp shows its picture)
+  const firstProductId = orderItems.find((i) => i.product_id)?.product_id;
+  const { data: firstProduct } = firstProductId ? await supabase.from("products").select("slug").eq("id", firstProductId).maybeSingle() : { data: null };
+  const productNames = orderItems.map((i) => (i.quantity > 1 ? `${i.quantity}× ${i.product_name}` : i.product_name)).join(" aur ");
+  const askConfirmMessage =
+    `Assalam o Alaikum ${o.customer_name.split(" ")[0]},\n\nAap ka *${productNames}* ka order tha (${formatPrice(Number(o.total))}, cash on delivery).` +
+    (firstProduct?.slug ? `\n${STORE.siteUrl.replace(/\/$/, "")}/product/${firstProduct.slug}` : "") +
+    `\n\nKya aap apna order confirm karte hain?`;
   const digits = o.phone.replace(/\D/g, "");
   const waNumber = digits.startsWith("0") ? "92" + digits.slice(1) : digits;
 
@@ -75,7 +83,7 @@ export default async function AdminOrderDetail({ params }: { params: Promise<{ i
             />
           )}
           <a href={`tel:${o.phone}`} className="btn-action"><Phone className="h-4 w-4" /> Call</a>
-          <a href={`https://wa.me/${waNumber}?text=${encodeURIComponent(`Assalam o Alaikum ${o.customer_name}, regarding your order ${o.order_number}`)}`} target="_blank" rel="noopener noreferrer" className="btn-action">
+          <a href={`https://wa.me/${waNumber}?text=${encodeURIComponent(askConfirmMessage)}`} target="_blank" rel="noopener noreferrer" className="btn-action">
             <MessageCircle className="h-4 w-4" /> WhatsApp
           </a>
           {["pending", "confirmed"].includes(o.status) && o.customer_response !== "confirmed" && o.payment_method !== "bank_transfer" && (
