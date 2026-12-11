@@ -132,7 +132,7 @@ export default function CheckoutPage() {
             </span>
             <span className="min-w-0">
               <span className="block truncate text-sm font-semibold">{items[0].name}{items.length > 1 ? ` + ${items.length - 1} more` : ""}</span>
-              <span className="block text-xs text-ink/55">{items.reduce((n, i) => n + i.quantity, 0)} item{items.reduce((n, i) => n + i.quantity, 0) > 1 ? "s" : ""} · Free delivery · {isBank ? "Bank transfer" : "Cash on delivery"}</span>
+              <span className="block text-xs text-ink/55">{items.reduce((n, i) => n + i.quantity, 0)} item{items.reduce((n, i) => n + i.quantity, 0) > 1 ? "s" : ""} · {shipping === 0 ? "Free delivery" : `Delivery ${formatPrice(shipping)}`} · {isBank ? "Bank transfer" : "Cash on delivery"}</span>
             </span>
           </span>
           <span className="shrink-0 text-right">

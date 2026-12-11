@@ -84,7 +84,7 @@ export default function CartPage() {
           </dl>
           {shipping > 0 && (
             <p className="mt-4 border border-accent-500/40 bg-accent-50 px-3 py-2.5 text-xs font-medium text-accent-700">
-              Add 1 more item to get <b>free delivery</b> (save {formatPrice(shipping)})
+              Add any home or kitchen product to get <b>free delivery</b> (save {formatPrice(shipping)})
             </p>
           )}
           <p className="mt-4 bg-leaf-100/60 px-3 py-2.5 text-xs text-ink/70">

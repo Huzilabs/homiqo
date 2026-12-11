@@ -120,4 +120,5 @@ export interface CartItem {
   quantity: number;
   stock: number;
   bundle_save?: number;
+  category?: string | null;
 }

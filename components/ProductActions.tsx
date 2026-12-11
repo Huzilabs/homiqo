@@ -9,7 +9,7 @@ import { track } from "@/lib/analytics";
 import { sendVisitEvent } from "@/lib/visits";
 import { formatPrice } from "@/lib/format";
 import type { Product } from "@/lib/types";
-import { STORE } from "@/lib/config";
+import { SKINCARE_DELIVERY_FEE, STORE, freeDelivery } from "@/lib/config";
 import QuickOrder from "@/components/QuickOrder";
 import { quickOrderVariant } from "@/lib/ab";
 import { BUY_NOW_EVENT } from "./FlashOfferPopup";
@@ -62,7 +62,7 @@ export default function ProductActions({ product }: { product: Product }) {
     const url = `${STORE.siteUrl.replace(/\/$/, "")}/product/${product.slug}`;
     const msg =
       `Assalam o Alaikum! I want to order:\n\n` +
-      `*${product.name}*\nQuantity: ${qty}\nPrice: ${formatPrice(lineTotal)} (free delivery, cash on delivery)\n${url}\n\n` +
+      `*${product.name}*\nQuantity: ${qty}\nPrice: ${formatPrice(lineTotal)} (${freeDelivery(product.category) ? "free delivery" : `+ Rs ${SKINCARE_DELIVERY_FEE} delivery`}, cash on delivery)\n${url}\n\n` +
       `My name:\nPhone:\nFull address:\nCity:` +
       (withRef ? adRefNote() : ""); // the ad reference is read from localStorage, so only add it on click (not during render)
     return `https://wa.me/${STORE.whatsapp}?text=${encodeURIComponent(msg)}`;

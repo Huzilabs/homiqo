@@ -4,7 +4,7 @@ import { formatPrice } from "@/lib/format";
 
 export const metadata: Metadata = {
   title: "Shipping & returns",
-  description: "Homiqo delivery and returns policy: cash on delivery across Pakistan, 2–5 working day delivery, free delivery on every order and 7-day replacements.",
+  description: "Homiqo delivery and returns policy: cash on delivery across Pakistan, 2–5 working day delivery, free delivery (Rs 250 on skincare-only orders) and 7-day replacements.",
   alternates: { canonical: "/policies" },
 };
 
@@ -15,7 +15,7 @@ export default function PoliciesPage() {
       <div className="mt-8 space-y-8 leading-relaxed text-ink/75">
         <section>
           <h2 className="text-xl font-bold text-ink">Delivery</h2>
-          <p className="mt-2">We deliver all over Pakistan. Orders are usually delivered within 2–5 working days. Delivery is free on every order, with no minimum.</p>
+          <p className="mt-2">We deliver all over Pakistan. Orders are usually delivered within 2–5 working days. Delivery is free on every order, with no minimum — except orders with only skincare products, which have a Rs 250 delivery charge (free when ordered together with any home or kitchen product).</p>
         </section>
         <section>
           <h2 className="text-xl font-bold text-ink">Cash on Delivery</h2>
@@ -23,7 +23,7 @@ export default function PoliciesPage() {
         </section>
         <section>
           <h2 className="text-xl font-bold text-ink">Bank transfer</h2>
-          <p className="mt-2">Prefer to pay in advance? Choose Bank Transfer at checkout to get {BANK.discountPct}% off your products (delivery is still free). Transfer the amount to our {BANK.bank} account shown after you place the order, then send the payment screenshot on WhatsApp to {BANK.whatsappDisplay}. We dispatch once the payment is confirmed.</p>
+          <p className="mt-2">Prefer to pay in advance? Choose Bank Transfer at checkout to get {BANK.discountPct}% off your products (delivery charges stay the same). Transfer the amount to our {BANK.bank} account shown after you place the order, then send the payment screenshot on WhatsApp to {BANK.whatsappDisplay}. We dispatch once the payment is confirmed.</p>
         </section>
         <section>
           <h2 className="text-xl font-bold text-ink">Returns & exchanges</h2>

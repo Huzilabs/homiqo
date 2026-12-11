@@ -5,7 +5,7 @@ import { LoaderCircle, Lock, Minus, Plus, X } from "lucide-react";
 import ProductImage from "@/components/ProductImage";
 import { track } from "@/lib/analytics";
 import { formatPrice } from "@/lib/format";
-import { FLASH_OFFER, STORE, flashDiscount } from "@/lib/config";
+import { FLASH_OFFER, STORE, flashDiscount, shippingFor } from "@/lib/config";
 import { claimFlash, markFlashUsed, mmss, useFlashOffer } from "@/lib/flash";
 import { createClient } from "@/lib/supabase/client";
 import { clearLead, saveLead } from "@/lib/checkout-lead";
@@ -58,8 +58,9 @@ export default function QuickOrder({ product, initialQty, onClose }: { product: 
   const subtotal = price * qty + addonPrice;
   const bundle = Math.floor(qty / 2) * bundleSave;
   const offerDiscount = offer?.claimed ? flashDiscount(subtotal) : 0;
-  const total = subtotal - bundle - offerDiscount;
-  const item: CartItem = { product_id: product.id, slug: product.slug, name: product.name, price, image: product.images[0] || null, quantity: qty, stock: product.stock, bundle_save: bundleSave };
+  const shipping = shippingFor([product.category, ...chosen.map((p) => p.category)]);
+  const total = subtotal - bundle - offerDiscount + shipping;
+  const item: CartItem = { product_id: product.id, slug: product.slug, name: product.name, price, image: product.images[0] || null, quantity: qty, stock: product.stock, bundle_save: bundleSave, category: product.category };
 
   // Opening the form counts as reaching checkout (Meta InitiateCheckout + the 2-minute offer is locked in)
   useEffect(() => {
@@ -208,7 +209,7 @@ export default function QuickOrder({ product, initialQty, onClose }: { product: 
                 <button type="button" className="flex h-full w-9 items-center justify-center" onClick={() => setQty((q) => Math.min(max, q + 1))} aria-label="Increase quantity"><Plus className="h-3.5 w-3.5" /></button>
               </div>
               <span className="whitespace-nowrap text-lg font-bold text-accent-700">{formatPrice(total)}</span>
-              {total < subtotal && <span className="whitespace-nowrap text-xs text-ink/40 line-through">{formatPrice(subtotal)}</span>}
+              {total < subtotal + shipping && <span className="whitespace-nowrap text-xs text-ink/40 line-through">{formatPrice(subtotal + shipping)}</span>}
             </div>
           </div>
           <button type="button" onClick={onClose} aria-label="Close" className="-mr-1 -mt-1 p-2 text-ink/50 hover:text-ink"><X className="h-5 w-5" /></button>
@@ -279,17 +280,17 @@ export default function QuickOrder({ product, initialQty, onClose }: { product: 
                       <span className="font-bold text-accent-700">+{formatPrice(addonUnit)}</span>
                       <s className="text-ink/45">{formatPrice(Math.max(Number(addon.price), Number(addon.compare_at_price || 0)))}</s>
                       <span className="rounded-sm bg-rose-600 px-1 text-[10.5px] font-bold text-white">Save {formatPrice(Math.max(Number(addon.price), Number(addon.compare_at_price || 0)) - addonUnit)}</span>
-                      <span className="w-full text-ink/60">Only with this order · same parcel, free delivery</span>
+                      <span className="w-full text-ink/60">Only with this order · same parcel{shipping === 0 ? ", free delivery" : ""}</span>
                     </span>
                   ) : (
-                    <span className="text-ink/60">+{formatPrice(addon.price)} · same parcel, free delivery</span>
+                    <span className="text-ink/60">+{formatPrice(addon.price)} · same parcel{shipping === 0 ? ", free delivery" : ""}</span>
                   )}
                 </span>
               </label>
               );
             })}
             <ul className="space-y-1 pt-1 text-xs text-ink/65">
-              <li>🚚 Free delivery all over Pakistan · 2–5 working days</li>
+              <li>🚚 {shipping === 0 ? "Free delivery" : `Delivery ${formatPrice(shipping)}`} all over Pakistan · 2–5 working days</li>
               <li>💵 Cash on delivery — open the parcel and check it, then pay</li>
               <li>🔁 7-day replacement if damaged or faulty</li>
             </ul>

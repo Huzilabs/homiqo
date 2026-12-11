@@ -33,6 +33,7 @@ export default function CollectionTop({
   heroImage,
   heroAlt,
   banner,
+  freeShip = true,
 }: {
   crumb: string;
   title: string;
@@ -41,6 +42,7 @@ export default function CollectionTop({
   heroImage?: string;
   heroAlt: string;
   banner?: HeroBanner; // designed hero: HTML text + product photo
+  freeShip?: boolean; // false on the skincare collection (Rs 250 delivery)
 }) {
   const crumbs = (
     <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[12.5px] text-ink/55">
@@ -143,7 +145,7 @@ export default function CollectionTop({
         <div className="-rotate-[1.2deg] bg-brand-100">
           <ul className="container-x flex gap-7 overflow-x-auto py-3.5 text-[13.5px] font-semibold text-brand-700 sm:justify-between sm:gap-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {[
-              { I: Truck, t: "Free delivery" },
+              { I: Truck, t: freeShip ? "Free delivery" : "2–5 day delivery" },
               { I: Banknote, t: "Cash on delivery" },
               { I: PackageOpen, t: "Open & check first" },
               { I: RefreshCw, t: "7-day replacement" },

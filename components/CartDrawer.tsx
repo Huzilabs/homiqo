@@ -8,7 +8,7 @@ import { BANK } from "@/lib/config";
 import ProductImage from "./ProductImage";
 
 export default function CartDrawer() {
-  const { items, drawerOpen, setDrawerOpen, setQty, remove, subtotal, bundle, combo } = useCart();
+  const { items, drawerOpen, setDrawerOpen, setQty, remove, subtotal, bundle, combo, shipping } = useCart();
 
   useEffect(() => {
     document.body.style.overflow = drawerOpen ? "hidden" : "";
@@ -43,7 +43,7 @@ export default function CartDrawer() {
         ) : (
           <>
             <div className="border-b bg-brand-50/60 px-5 py-3 text-sm">
-              <p className="font-medium text-brand-700">🚚 Free delivery on your order — anywhere in Pakistan</p>
+              <p className="font-medium text-brand-700">{shipping === 0 ? "🚚 Free delivery on your order — anywhere in Pakistan" : `🚚 Delivery ${formatPrice(shipping)} — add any home or kitchen product to get free delivery`}</p>
             </div>
             <ul className="flex-1 divide-y overflow-y-auto px-5">
               {items.map((i) => (

@@ -18,7 +18,7 @@ import ProductActions from "@/components/ProductActions";
 import ProductCard from "@/components/ProductCard";
 import { getProductBySlug, getProducts } from "@/lib/products";
 import { discountPercent, formatPrice, previewVideo } from "@/lib/format";
-import { BANK, STORE } from "@/lib/config";
+import { BANK, SKINCARE_DELIVERY_FEE, STORE, freeDelivery } from "@/lib/config";
 import { abs, breadcrumbJsonLd, faqJsonLd, ld, productDescription, productJsonLd, productTitle } from "@/lib/seo";
 
 // Static pages served from Vercel's edge cache; refreshed when products change (see /api/revalidate) or every 30 minutes
@@ -108,7 +108,7 @@ export default async function ProductPage({ params }: { params: Params }) {
       <CoffeeBackdrop />
       <div className="container-x pb-4 pt-3 lg:pb-10 lg:pt-8">
         <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-16">
-          <MediaGallery name={product.name} images={product.images} videos={preview ? [preview] : []} productId={product.id} badge={off > 0 ? `-${off}%` : undefined} />
+          <MediaGallery name={product.name} images={product.images} videos={preview ? [preview] : []} productId={product.id} badge={off > 0 ? `-${off}%` : undefined} freeShip={freeDelivery(product.category)} />
 
           <div className="min-w-0 lg:pt-2">
             {/* price + real countdown first (deal style), then the name */}
@@ -234,9 +234,11 @@ export default async function ProductPage({ params }: { params: Params }) {
                   body: (
                     <ul className="space-y-2.5 text-[15px] leading-7 text-ink/75">
                       {[
-                        ["Free delivery:", `All over Pakistan in 2–5 working days — expected ${deliveryWindow()}.`],
+                        ...(freeDelivery(product.category)
+                          ? [["Free delivery:", `All over Pakistan in 2–5 working days — expected ${deliveryWindow()}.`]]
+                          : [["Delivery:", `Rs ${SKINCARE_DELIVERY_FEE} all over Pakistan, 2–5 working days — expected ${deliveryWindow()}. Free when ordered together with any home or kitchen product.`]]),
                         ["Cash on delivery:", "No advance payment. Open the parcel and check the product in front of the rider, then pay."],
-                        ["Pay only the order amount:", "Delivery is already paid by us — never pay the rider anything extra."],
+                        ["Pay only the order amount:", "The total you see at checkout is all you pay — never pay the rider anything extra."],
                         ["Bank transfer:", `Prefer to pay in advance? Pay by bank transfer and get ${BANK.discountPct}% off.`],
                       ].map(([b, t]) => (
                         <li key={b} className="flex gap-3"><span className="mt-[0.75em] h-1.5 w-1.5 shrink-0 rounded-full bg-ink/60" /><span><b className="font-semibold text-ink">{b}</b> {t}</span></li>

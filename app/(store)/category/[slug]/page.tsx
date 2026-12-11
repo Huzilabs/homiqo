@@ -1,3 +1,4 @@
+import { freeDelivery } from "@/lib/config";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -91,6 +92,7 @@ export default async function CategoryPage({ params }: { params: Params }) {
         heroImage={hero?.images[0]}
         heroAlt={hero?.name || info.h1}
         banner={info.banner}
+        freeShip={!products.length || products.some((p) => freeDelivery(p.category))}
       />
 
       <div className="container-x pt-10">

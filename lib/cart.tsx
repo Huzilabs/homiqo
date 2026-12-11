@@ -31,6 +31,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [combos, setCombos] = useState<ComboDef[]>([]);
+  const [categories, setCategories] = useState<Record<string, string | null>>({}); // for carts saved before items carried their category
 
   // Active combo deals (for the automatic combo price when both items are in the cart)
   useEffect(() => {
@@ -40,6 +41,11 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       .eq("is_active", true)
       .not("components", "is", null)
       .then(({ data }) => setCombos((data || []).map((c) => ({ id: c.id, price: Number(c.price), components: c.components || [] }))), () => {});
+    createClient()
+      .from("products")
+      .select("id, category")
+      .eq("is_active", true)
+      .then(({ data }) => setCategories(Object.fromEntries((data || []).map((p) => [p.id as string, (p.category as string) ?? null]))), () => {});
   }, []);
 
   useEffect(() => {
@@ -63,7 +69,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       const max = p.stock > 0 ? Math.max(1, Math.min(p.stock, 20)) : 20; // stock 0 = backorder, still orderable
       if (existing) {
         return prev.map((i) =>
-          i.product_id === p.id ? { ...i, quantity: Math.min(i.quantity + qty, max), stock: p.stock, price: Number(p.price), bundle_save: Number(p.bundle_save || 0) } : i,
+          i.product_id === p.id ? { ...i, quantity: Math.min(i.quantity + qty, max), stock: p.stock, price: Number(p.price), bundle_save: Number(p.bundle_save || 0), category: p.category ?? null } : i,
         );
       }
       return [
@@ -77,6 +83,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
           quantity: Math.min(qty, max),
           stock: p.stock,
           bundle_save: Number(p.bundle_save || 0),
+          category: p.category ?? null,
         },
       ];
     });
@@ -105,7 +112,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const value = useMemo(() => {
     const subtotal = items.reduce((s, i) => s + i.price * i.quantity, 0);
     const { bundle, combo } = cartSavings(items, combos);
-    const shipping = shippingFor(subtotal, items.reduce((n, i) => n + i.quantity, 0));
+    const shipping = shippingFor(items.map((i) => (i.category !== undefined ? i.category : categories[i.product_id])));
     return {
       items,
       ready,
@@ -122,7 +129,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       remove,
       clear,
     };
-  }, [items, combos, ready, drawerOpen, add, setQty, remove, clear]);
+  }, [items, combos, categories, ready, drawerOpen, add, setQty, remove, clear]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

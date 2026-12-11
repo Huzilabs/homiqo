@@ -1,5 +1,5 @@
 "use client";
-import { orderable } from "@/lib/config";
+import { freeDelivery, orderable } from "@/lib/config";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { Play, Star } from "lucide-react";
@@ -101,7 +101,7 @@ export default function ProductCard({
         {sold != null && sold >= 3 && <p data-nosnippet className="mt-0.5 text-[11.5px] font-medium text-accent-700">🔥 {sold} sold this week</p>}
 
         <p data-nosnippet className="mt-1.5 flex flex-wrap justify-center gap-1 text-[10.5px] font-semibold">
-          <span className="rounded-sm bg-leaf-100 px-1.5 py-0.5 text-leaf-600">Free delivery · COD</span>
+          <span className="rounded-sm bg-leaf-100 px-1.5 py-0.5 text-leaf-600">{freeDelivery(product.category) ? "Free delivery · COD" : "Cash on delivery"}</span>
           {Number(product.bundle_save) > 0 && !soldOut && !combo && (
             <span className="rounded-sm bg-accent-50 px-1.5 py-0.5 text-accent-700">Buy 2, save {formatPrice(Number(product.bundle_save))}</span>
           )}

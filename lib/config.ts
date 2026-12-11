@@ -11,12 +11,18 @@ export const STORE = {
   currency: "PKR",
 };
 
-// Free delivery on every order, all over Pakistan. Keep in sync with public.place_order().
-export const SHIPPING_FEE = 0;
+// Free delivery all over Pakistan — except orders with ONLY skincare items: Rs 250 (owner, 11 Dec 2026).
+// Any home/kitchen/health product in the same order makes it free. Keep in sync with public.place_order().
+export const PAID_DELIVERY_CATEGORY = "Skincare";
+export const SKINCARE_DELIVERY_FEE = 250;
+export const SHIPPING_FEE = SKINCARE_DELIVERY_FEE;
 export const FREE_SHIPPING_THRESHOLD = 0;
 export const FREE_DELIVERY_MIN_ITEMS = 1;
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
-export const shippingFor = (_subtotal: number, _units = 1) => 0;
+/** Does this product ship free on its own? */
+export const freeDelivery = (category?: string | null) => category !== PAID_DELIVERY_CATEGORY;
+/** Delivery fee for an order, from the categories of its items. */
+export const shippingFor = (categories: (string | null | undefined)[]) =>
+  categories.length > 0 && categories.every((c) => !freeDelivery(c)) ? SKINCARE_DELIVERY_FEE : 0;
 
 /** Bank transfer (prepaid) — 5% off the products (delivery charged as normal). Keep in sync with public.place_order(). */
 export const BANK = {

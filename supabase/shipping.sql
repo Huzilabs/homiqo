@@ -1,0 +1,8 @@
+-- 11 Dec 2026: delivery is free except orders with ONLY skincare items (products.category = 'Skincare'): Rs 250.
+-- Any non-skincare product in the order makes delivery free. Patched into public.place_order():
+--   declare  v_free_ship boolean := false;
+--   in the item loop, after v_units := v_units + v_qty:
+--     if coalesce(v_product.category, '') <> 'Skincare' then v_free_ship := true; end if;
+--   v_shipping := case when v_free_ship then 0 else 250 end;   (was: v_shipping := 0;)
+-- Front end: lib/config.ts shippingFor() / freeDelivery() / SKINCARE_DELIVERY_FEE.
+-- admin_update_order keeps the order's existing shipping_fee when items are edited.

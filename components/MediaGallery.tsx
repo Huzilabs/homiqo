@@ -13,7 +13,7 @@ type Media = { kind: "image" | "video"; url: string };
 /** one video_play event per video per page load */
 const videoSent: Record<string, boolean> = {};
 
-export default function MediaGallery({ name, images, videos, productId, badge }: { name: string; images: string[]; videos: string[]; productId?: string; badge?: string }) {
+export default function MediaGallery({ name, images, videos, productId, badge, freeShip = true }: { name: string; images: string[]; videos: string[]; productId?: string; badge?: string; freeShip?: boolean }) {
   // Video first (the best proof the product works), then the photos.
   // It starts as the main photo (fast first paint) and switches to the muted video once the page has loaded.
   const fileVideo = videos.find((v) => !youTubeId(v));
@@ -98,7 +98,7 @@ export default function MediaGallery({ name, images, videos, productId, badge }:
         {/* the three COD promises, right on the photo / video */}
         <div className="pointer-events-none absolute inset-x-0 bottom-0 z-10 grid grid-cols-3 bg-white/95 text-[10.5px] font-medium leading-tight text-ink backdrop-blur-sm sm:text-[13px] sm:font-semibold">
           {[
-            { Icon: Truck, label: "Free delivery" },
+            { Icon: Truck, label: freeShip ? "Free delivery" : "2–5 day delivery" },
             { Icon: PackageOpen, label: "Open & check" },
             { Icon: Banknote, label: "Cash on delivery" },
           ].map(({ Icon, label }, i) => (
