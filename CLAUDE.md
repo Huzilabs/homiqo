@@ -18,6 +18,7 @@ Pakistani cash-on-delivery store **homiqoofficial.site** (Electric Coffee Beater
 - Push notifications: `orders_push_notify` trigger → edge function `order-push` → Web Push; service worker `public/admin-sw.js`.
 
 ## Orders
+- Order numbers: HC-500, HC-501, … from `order_number_seq` (since 12 Dec 2026; older orders have random 6-letter codes). Notes: `supabase/order_numbers.sql`.
 - `orders.status`: pending → confirmed (booked with the courier) → packed (owner packed it) → shipped (courier picked up, set by sync) → delivered / cancelled. Notes: `supabase/packed_status.sql`.
 - `orders.source`: website | whatsapp | abandoned. `offer_discount > 0` = Meta-offer customer.
 - `orders.call_status` (website-only): no_answer, whatsapp_sent, address_pending.
