@@ -448,3 +448,11 @@ create or replace function private.runcourier_clean(p_status int, p_content text
 $f$;
 -- (later the same day the captcha turned into a plain 403 Forbidden page — handled by the 403 branch above)
 -- private.runcourier_call / private.runcourier_get: unchanged except they now `return private.runcourier_clean(r.status, r.content);`
+
+-- 12 Dec 2026: runcourier_pick() also matches spelling variants, so Leopard isn't skipped for a spelling difference
+-- (HC-WW94JZ "Liaquatpur" went to Trax "Liaquat Pur" although Leopard serves "Liaqatpur").
+--   private.rc_key(text)  = upper, letters only
+--   private.rc_skel(text) = first letter + consonants (no AEIOUYH), doubled letters collapsed
+--   loose match = same skeleton (>= 5 letters) and keys differ by at most 1 letter in length
+--   (keeps Kohat/Kota, Karianwala/Khurrianwala, Mansar Camp/Manshera camp apart).
+-- Still ordered by vendor rank first (Leopard → Trax → TCS), then exact name, then exact key.
