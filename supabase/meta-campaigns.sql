@@ -1,0 +1,32 @@
+-- Meta Graph API writes from SQL (13 Dec 2026)
+-- private.meta_post(path, params jsonb): POSTs form-urlencoded to
+-- https://graph.facebook.com/v21.0/<path> with the vault token meta_ads_token.
+-- Returns {status, body}. Revoked from public/anon/authenticated.
+--
+-- Limits of the token's app (it is in development mode):
+--   * campaigns, ad sets and video uploads (advideos) work
+--   * targeting.subscriber_universe (WhatsApp subscribers) is refused -> leave it out
+--   * ad creatives are refused ("created by an app that is in development mode")
+--     -> make creatives/ads in Ads Manager or via the Meta Ads connector.
+--
+-- Folli-Grow campaign (built 13 Dec 2026, starts 15 Dec 2026 00:10 PKT):
+--   campaign 52559236125574  "Folli-Grow Shampoo | Sales | 3 Ad Sets | Rs 700 each | 15 Dec"
+--   ad set 1 52559236365574  Detailed Targeting (18-55, hair care/shampoo/cosmetics interests)
+--   ad set 2 52559236377774  Advantage+ Audience
+--   ad set 3 52559236381974  Broad (18-65)
+--   each daily_budget 70000 (= Rs 700), OFFSITE_CONVERSIONS on pixel PURCHASE
+--   Meta videos: 1695334465331250 (v1), 1760058932202006 (v2)
+--   Ad media in storage: product-media/ads/folli-grow-{v1.mp4,v2.mp4,square.jpg,banner.jpg}
+
+create or replace function private.meta_post(p_path text, p_params jsonb)
+returns jsonb language plpgsql security definer set search_path to 'public', 'extensions' as $function$
+declare k text; body text; r extensions.http_response;
+begin
+  select decrypted_secret into k from vault.decrypted_secrets where name = 'meta_ads_token';
+  select string_agg(key || '=' || extensions.urlencode(case when jsonb_typeof(value) = 'string' then value #>> '{}' else value::text end), '&')
+    into body from jsonb_each(p_params || jsonb_build_object('access_token', k));
+  perform extensions.http_set_curlopt('CURLOPT_TIMEOUT', '120');
+  r := extensions.http(('POST', 'https://graph.facebook.com/v21.0/' || p_path, null, 'application/x-www-form-urlencoded', body)::extensions.http_request);
+  return jsonb_build_object('status', r.status, 'body', case when left(r.content,1) in ('{','[') then r.content::jsonb else to_jsonb(left(r.content, 500)) end);
+end $function$;
+revoke all on function private.meta_post(text, jsonb) from public, anon, authenticated;
