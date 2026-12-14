@@ -229,7 +229,7 @@ begin
           postex_attempt_at = coalesce((x->>'status_date')::timestamp at time zone 'Asia/Karachi', now()) where id = o.id;
         begin
           perform net.http_post(
-            url := 'https://pzekxtnuucfufhntstrp.supabase.co/functions/v1/order-push',
+            url := 'https://izvgbhubnvcyyqsugvzl.supabase.co/functions/v1/order-push',
             headers := jsonb_build_object('Content-Type','application/json','x-hook-secret',(select decrypted_secret from vault.decrypted_secrets where name='push_hook_secret')),
             body := jsonb_build_object('attempt_order_id', o.id), timeout_milliseconds := 8000);
         exception when others then null; end;
