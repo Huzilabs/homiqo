@@ -17,6 +17,19 @@
 --   each daily_budget 70000 (= Rs 700), OFFSITE_CONVERSIONS on pixel PURCHASE
 --   Meta videos: 1695334465331250 (v1), 1760058932202006 (v2)
 --   Ad media in storage: product-media/ads/folli-grow-{v1.mp4,v2.mp4,square.jpg,banner.jpg}
+--
+-- 14 Dec 2026, 22:51 PKT: the owner archived campaign 52559236125574 in Ads Manager
+-- (it had no ads). Rebuilt the same night as v2 (same settings; no WhatsApp
+-- subscriber_universe because the token can't set it):
+--   campaign 52559539535774  "Folli-Grow Shampoo | Sales | 3 Ad Sets | Rs 700 each | 15 Dec v2"
+--   ad set 1 52559539568574  Detailed Targeting   ad set 2 52559539597774  Advantage+
+--   ad set 3 52559539632974  Broad    (each Rs 700/day, start 2026-12-15 00:10 PKT)
+--   creatives (Meta Ads connector; 5 primary texts / 5 headlines / 5 descriptions, SHOP_NOW,
+--   WhatsApp wa.link/4pye79 in every primary text, image = /products/folli-grow-shampoo-hd.jpg):
+--     1778659386942300 Video 1, 2049635122384472 Video 2, 1624862009665415 Image
+--   ads: Detailed 52559539761774 / 52559539761974 / 52559539780974
+--        Advantage+ 52559539781174 / 52559539796774 / 52559539816574
+--        Broad 52559539816774 / 52559539833574 / 52559539836374
 
 create or replace function private.meta_post(p_path text, p_params jsonb)
 returns jsonb language plpgsql security definer set search_path to 'public', 'extensions' as $function$
