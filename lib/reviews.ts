@@ -31,7 +31,7 @@ const getAllApproved = unstable_cache(
     return (data as Review[]) || [];
   },
   ["reviews-v2"],
-  { tags: [REVIEWS_TAG, PRODUCTS_TAG], revalidate: 1800 },
+  { tags: [REVIEWS_TAG, PRODUCTS_TAG], revalidate: 10800 },
 );
 
 export async function getProductReviews(productId: string) {
