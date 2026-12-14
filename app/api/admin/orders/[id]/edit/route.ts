@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
+import { refreshStoreIfLowStock } from "@/lib/store-refresh";
 import { isApiCourier } from "@/lib/courier";
-import { revalidateTag } from "next/cache";
-import { PRODUCTS_TAG } from "@/lib/products";
 import { createClient } from "@/lib/supabase/server";
 
 /**
@@ -54,7 +53,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     }
     return NextResponse.json({ error: error.message }, { status: 400 });
   }
-  revalidateTag(PRODUCTS_TAG); // stock changed
+  await refreshStoreIfLowStock(supabase, id); // stock changed
 
   let tracking: string | null = null;
   let rebookError: string | null = null;

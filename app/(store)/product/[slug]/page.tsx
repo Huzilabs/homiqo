@@ -22,7 +22,7 @@ import { BANK, SKINCARE_DELIVERY_FEE, STORE, freeDelivery } from "@/lib/config";
 import { abs, breadcrumbJsonLd, faqJsonLd, ld, productDescription, productJsonLd, productTitle } from "@/lib/seo";
 
 // Static pages served from Vercel's edge cache; refreshed when products change (see /api/revalidate) or every 30 minutes
-export const revalidate = 1800;
+export const revalidate = 10800;
 
 export async function generateStaticParams() {
   return (await getProducts()).map((p) => ({ slug: p.slug }));

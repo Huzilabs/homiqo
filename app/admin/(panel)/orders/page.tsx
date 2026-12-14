@@ -103,10 +103,13 @@ export default async function AdminOrders({
     }
     return qb;
   };
+  const BOARD_COLS =
+    "id, order_number, created_at, customer_name, phone, city, total, status, source, payment_method, offer_discount, courier, tracking_number, postex_status, postex_attempt_reason, replacement_tracking, call_status, call_attempts, call_note, issue_followup, issue_note";
   const sel = (cols: string) => (productId ? `${cols}, order_items!inner(product_id)` : cols);
 
   const base = () => {
-    let qb = filtered(supabase.from("orders").select(sel("*"), { count: "exact" }).order("created_at", { ascending: false }));
+    // Only the columns this page shows: postex_history (courier JSON) alone is ~85% of a row's size.
+    let qb = filtered(supabase.from("orders").select(sel(BOARD_COLS), { count: "exact" }).order("created_at", { ascending: false }));
     if (q) {
       const term = q.replace(/[%,()]/g, " ").trim();
       if (term) qb = qb.or(`order_number.ilike.%${term}%,customer_name.ilike.%${term}%,phone.ilike.%${term}%,city.ilike.%${term}%`);

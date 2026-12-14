@@ -24,6 +24,7 @@ Pakistani cash-on-delivery store **homiqoofficial.site** (Electric Coffee Beater
 - `orders.call_status` (website-only): no_answer, whatsapp_sent, address_pending.
 - **Never put internal info (WhatsApp/Meta ad source, "resend of") in `orders.notes`** — notes print on the courier airway bill. Put it in `order_events`. (`rider_note()` strips known tags as a safety net.)
 - Creating an order by SQL: `select place_order(customer jsonb, items jsonb)`, then in a **separate** statement set `status='confirmed'`, `source='whatsapp'` and insert an `order_events` note. Check the phone for an existing order first (duplicates happened). Match the city to `postex_cities`.
+- **Vercel free plan: 10 GB/month Fast Origin Transfer** (every page built on the server counts). Order changes do NOT rebuild the store any more: `lib/store-refresh.ts` refreshes the cached pages only when a product of the order drops to ≤5 stock; store pages otherwise refresh every 3 h (`revalidate = 10800`) or when a product is saved. Keep admin queries to the columns a page needs (e.g. no `postex_history` on the board).
 - Admin links use `components/admin/AdminLink` (no prefetch — saves Vercel CPU). Board columns load 25 orders each (`n_<status>` param, more on scroll). "Sync couriers" calls the `*_sync` RPCs from the browser (`lib/courier-sync.ts`), no Vercel route.
 - Delivery-guide WhatsApp message: `lib/delivery-guide.ts` (popup after a single confirm, not bulk).
 

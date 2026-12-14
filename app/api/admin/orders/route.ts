@@ -1,6 +1,5 @@
 import { NextResponse } from "next/server";
-import { revalidateTag } from "next/cache";
-import { PRODUCTS_TAG } from "@/lib/products";
+import { refreshStoreIfLowStock } from "@/lib/store-refresh";
 import { createClient } from "@/lib/supabase/server";
 import { isPkMobile } from "@/lib/phone";
 
@@ -66,7 +65,7 @@ export async function POST(req: Request) {
     if (ue) return NextResponse.json({ error: `Order ${order.order_number} created at the normal price — special price failed: ${ue.message}` }, { status: 400 });
     total = (up as { total: number }).total;
   }
-  revalidateTag(PRODUCTS_TAG); // stock changed
+  await refreshStoreIfLowStock(supabase, row?.id || null); // stock changed
 
   // Customer already confirmed: book it with the courier right away (Run Courier: Leopard → Trax → TCS; Lahore → Runzo).
   // Booking also sets the status to confirmed. If the booking fails the order stays pending so "Confirm" books it later.

@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
+import { refreshStoreIfLowStock } from "@/lib/store-refresh";
 import { isApiCourier } from "@/lib/courier";
-import { revalidateTag } from "next/cache";
-import { PRODUCTS_TAG } from "@/lib/products";
 import { createClient } from "@/lib/supabase/server";
 import { sendOrderEmail, type OrderEmailKind } from "@/lib/email";
 import { emailOrderStatus } from "@/lib/order-email";
@@ -75,7 +74,7 @@ export async function PATCH(req: Request, { params }: { params: Promise<{ id: st
     .single();
   if (error || !order) return NextResponse.json({ error: error?.message || "Update failed" }, { status: 400 });
 
-  if (before.status !== body.status) revalidateTag(PRODUCTS_TAG); // cancelling returns stock
+  if (before.status !== body.status) await refreshStoreIfLowStock(supabase, id); // cancelling returns stock
 
   let emailed = false;
   const changed = before.status !== body.status;
@@ -105,6 +104,7 @@ export async function DELETE(_req: Request, { params }: { params: Promise<{ id: 
 
   const { data: o } = await supabase.from("orders").select("status, courier, tracking_number, postex_status").eq("id", id).maybeSingle();
   if (!o) return NextResponse.json({ error: "Order not found" }, { status: 404 });
+  const { data: delItems } = await supabase.from("order_items").select("product_id").eq("order_id", id);
 
   const livePostEx = isApiCourier(o.courier) && Boolean(o.tracking_number) && !["delivered", "cancelled"].includes(o.status)
     && !/^(returned|returning|cancel)/i.test(o.postex_status || "");
@@ -122,6 +122,6 @@ export async function DELETE(_req: Request, { params }: { params: Promise<{ id: 
   const { data: del, error } = await supabase.rpc("admin_delete_order", { p_order_id: id });
   const d = del as { ok: boolean; error?: string; restocked?: boolean } | null;
   if (error || !d?.ok) return NextResponse.json({ error: error?.message || d?.error || "Delete failed" }, { status: 400 });
-  revalidateTag(PRODUCTS_TAG);
+  await refreshStoreIfLowStock(supabase, null, (delItems || []).map((r) => r.product_id).filter(Boolean));
   return NextResponse.json({ ok: true, restocked: d.restocked, postexCancelled: livePostEx });
 }

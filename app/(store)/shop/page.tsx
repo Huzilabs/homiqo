@@ -11,9 +11,9 @@ import { supabaseConfigured } from "@/lib/supabase/server";
 import { itemListJsonLd, ld } from "@/lib/seo";
 
 
-// Static page from Vercel's cache; refreshed when products change (see /api/revalidate) or every 30 minutes.
+// Static page from Vercel's cache; refreshed when products change (see /api/revalidate) or every 3 hours.
 // Search lives at /search; old /shop?q= and /shop?category= links are redirected in next.config.mjs.
-export const revalidate = 1800;
+export const revalidate = 10800;
 
 const title = "Shop Kitchen Gadgets, Home Essentials & Skincare in Pakistan";
 const description = "Browse all Homiqo products — choppers, coffee beaters, sink organizers, handheld vacuums, skincare and more. Cash on delivery across Pakistan.";
