@@ -34,6 +34,13 @@
 --   (5 primary texts / 5 headlines / 5 descriptions, no Rs amount), swapped on all 9 ads:
 --     1470736098443732 Video 1, 1159252303694608 Video 2, 1134926252687553 Image
 --   (campaign + ad sets were paused by the owner at 01:54 PKT on 15 Dec; left paused)
+--   15 Dec evening: v3 creatives (emoji headlines/descriptions, third-person primary texts,
+--   no price, no "free delivery" since Skincare pays Rs 250):
+--     2620721148449953 Video 1, 1169672685991554 Video 2, 1805801637146969 Image
+--   Published on the Detailed ad set's 3 ads only. The Advantage+ (52559539597774) and
+--   Broad (52559539632974) ad sets have a staged targeting edit adding the WhatsApp
+--   subscriber pool "Homiqo" (1928779664751667); Meta blocks publishing their ads with
+--   "Messaging Customer Base Access Denied" (4017143), so those 6 ads stay on v2 for now.
 
 create or replace function private.meta_post(p_path text, p_params jsonb)
 returns jsonb language plpgsql security definer set search_path to 'public', 'extensions' as $function$
