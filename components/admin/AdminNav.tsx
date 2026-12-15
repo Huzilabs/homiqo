@@ -2,7 +2,7 @@
 import Link from "@/components/admin/AdminLink";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
-import { ChartColumn, ExternalLink, LayoutDashboard, LogOut, Megaphone, Menu, Package, ShoppingCart, Star, UserRoundX, X, Users, TrendingUp, Sparkles } from "lucide-react";
+import { ChartColumn, ExternalLink, LayoutDashboard, LogOut, Megaphone, Menu, Package, ShoppingCart, Star, UserRoundX, X, Users, TrendingUp, Sparkles, HandHeart } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { STORE } from "@/lib/config";
 import PushToggle from "./PushToggle";
@@ -17,6 +17,7 @@ const links = [
   { href: "/admin/analytics", label: "Analytics", icon: ChartColumn },
   { href: "/admin/marketing", label: "Marketing", icon: Megaphone },
   { href: "/admin/profit", label: "Profit", icon: TrendingUp },
+  { href: "/admin/sadqa", label: "Sadqa", icon: HandHeart },
   { href: "/partner", label: "Skincare partner view", icon: Sparkles },
 ];
 

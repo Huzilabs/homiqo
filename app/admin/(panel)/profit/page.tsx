@@ -27,17 +27,22 @@ const pkDay = (d: Date) => new Date(d.getTime() + 5 * 3600e3).toISOString().slic
 export default async function Profit({ searchParams }: { searchParams: Promise<{ days?: string }> }) {
   const { days: dParam } = await searchParams;
   const days = (RANGES as readonly number[]).includes(Number(dParam)) ? Number(dParam) : 30;
-  const since = new Date(Date.now() - days * 864e5);
+  // Last N Pakistan calendar days, the same window as the dashboard and admin_profit()
+  const sinceIso = `${pkDay(new Date(Date.now() - (days - 1) * 864e5))}T00:00:00+05:00`;
+  const since = new Date(sinceIso);
   const supabase = await createClient();
 
-  const [{ data: orderRows }, { data: products }, ads] = await Promise.all([
+  const [{ data: orderRows }, { data: products }, ads, { data: pr }] = await Promise.all([
     supabase
       .from("orders")
       .select("id,status,total,courier,postex_status,tracking_number,created_at,rzfee:postex_history->>fee,fee:postex_history->>transactionFee,tax:postex_history->>transactionTax,rfee:postex_history->>reversalFee,rtax:postex_history->>reversalTax,order_items(product_id,product_name,quantity,line_total,unit_cost)")
-      .gte("created_at", since.toISOString()),
+      .gte("created_at", sinceIso),
     supabase.from("products").select("id,name"),
     metaAdsConfigured() ? getMetaAds(pkDay(since), pkDay(new Date())).catch(() => null) : Promise.resolve(null),
+    supabase.rpc("admin_profit", { p_from: sinceIso, p_to: new Date(Date.now() + 864e5).toISOString() }),
   ]);
+  const P = (pr || {}) as Record<string, number>;
+  const num = (k: string) => Number(P[k] || 0);
 
   const rows = new Map<string, Row>();
   const row = (id: string, name: string) => {
@@ -51,7 +56,8 @@ export default async function Profit({ searchParams }: { searchParams: Promise<{
     const lines = o.order_items || [];
     const sum = lines.reduce((s, l) => s + Number(l.line_total), 0) || 1;
     const delivered = o.status === "delivered";
-    const returned = /^return/i.test(o.postex_status || "");
+    // same rule as order_outcome() in supabase/real_profit.sql
+    const returned = o.status === "cancelled" && !!o.tracking_number && !/^(cancel|un-assigned|unbooked)/i.test(o.postex_status || "");
     const open = ["pending", "confirmed", "packed", "shipped"].includes(o.status) && !returned;
     const realFee = o.courier === "Runzo" ? Number(o.rzfee) || 0 : [o.fee, o.tax, o.rfee, o.rtax].reduce((s, v) => s + (Number(v) || 0), 0);
     const courier = delivered || returned ? (realFee > 0 ? realFee : o.tracking_number ? (o.courier === "Run Courier" ? RUNCOURIER_EST : o.courier === "Runzo" ? RUNZO_EST : POSTEX_EST) : 0) : 0;
@@ -90,7 +96,7 @@ export default async function Profit({ searchParams }: { searchParams: Promise<{
     .filter((r) => r.orders > 0.01 || r.ads > 0)
     .sort((a, b) => b.revenue - a.revenue);
   const tot = shown.reduce((t, r) => ({ revenue: t.revenue + r.revenue, cost: t.cost + r.cost, courier: t.courier + r.courier, ads: t.ads + r.ads, profit: t.profit + r.profit, delivered: t.delivered + r.delivered }), { revenue: 0, cost: 0, courier: 0, ads: 0, profit: 0, delivered: 0 });
-  const totProfit = tot.profit - unmatched;
+  const totProfit = num("profit");
   const rs = (n: number) => formatPrice(Math.round(n));
   const n1 = (n: number) => (Math.round(n * 10) / 10).toString();
 
@@ -110,10 +116,10 @@ export default async function Profit({ searchParams }: { searchParams: Promise<{
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {[
-          { l: "Delivered sales", v: rs(tot.revenue) },
-          { l: "Product cost + courier", v: rs(tot.cost + tot.courier) },
-          { l: "Meta ads", v: rs(tot.ads + unmatched) },
-          { l: "Net profit", v: rs(totProfit), tone: totProfit < 0 ? "text-rose-600" : "text-emerald-700", hint: tot.delivered ? `${rs(totProfit / tot.delivered)} per delivered order` : "" },
+          { l: "Delivered sales (cash in)", v: rs(num("revenue")), hint: `${num("delivered_orders")} orders · after ${rs(num("discounts"))} discounts` },
+          { l: "Product cost + courier", v: rs(num("product_cost") + num("courier_delivered") + num("courier_returned")), hint: `Courier incl. ${num("returned_orders")} returns: ${rs(num("courier_returned"))}` },
+          { l: "Meta ads", v: rs(num("ads")) },
+          { l: "Real profit", v: rs(totProfit), tone: totProfit < 0 ? "text-rose-600" : "text-emerald-700", hint: `${num("open_orders")} orders (${rs(num("open_value"))}) on the way not counted yet` },
         ].map((k) => (
           <div key={k.l} className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
             <p className="text-xs text-gray-500">{k.l}</p>

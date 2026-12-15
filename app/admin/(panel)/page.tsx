@@ -8,32 +8,27 @@ import type { Order, Product } from "@/lib/types";
 
 export default async function AdminDashboard() {
   const supabase = await createClient();
-  const since = new Date(Date.now() - 30 * 864e5).toISOString();
   const pkDay = (d: Date) => d.toLocaleDateString("en-CA", { timeZone: "Asia/Karachi" }); // YYYY-MM-DD in Pakistan time
-  const [{ data: orders }, { data: recent }, { data: products }, { data: lines }, { data: ads }] = await Promise.all([
-    supabase.from("orders").select("status,total,created_at,tracking_number,courier,postex_status,rzfee:postex_history->>fee,fee:postex_history->>transactionFee,tax:postex_history->>transactionTax,rfee:postex_history->>reversalFee,rtax:postex_history->>reversalTax").gte("created_at", since),
+  // Last 30 Pakistan calendar days (today + 29 before), the same window for orders, profit and ads
+  const startDay = pkDay(new Date(Date.now() - 29 * 864e5));
+  const since = `${startDay}T00:00:00+05:00`;
+  const [{ data: orders }, { data: recent }, { data: products }, { data: ads }, { data: pr }] = await Promise.all([
+    supabase.from("orders").select("status,total,created_at").gte("created_at", since),
     supabase.from("orders").select("*").order("created_at", { ascending: false }).limit(8),
     supabase.from("products").select("id,name,stock,is_active").order("stock"),
-    supabase
-      .from("order_items")
-      .select("line_total, unit_cost, quantity, orders!inner(status, created_at)")
-      .gte("orders.created_at", since)
-      .neq("orders.status", "cancelled"),
     // Meta ad spend per day (synced hourly from Ads Manager by public.meta_ads_sync)
-    supabase.from("ad_spend_daily").select("day, spend").gt("day", pkDay(new Date(Date.now() - 30 * 864e5))),
+    supabase.from("ad_spend_daily").select("day, spend").gte("day", startDay),
+    // Real profit: delivered orders only, returns cost their courier fee (supabase/real_profit.sql)
+    supabase.rpc("admin_profit", { p_from: since, p_to: new Date(Date.now() + 864e5).toISOString() }),
   ]);
   const spendByDay = new Map(((ads || []) as { day: string; spend: number }[]).map((a) => [a.day, Number(a.spend)]));
-  const adSpend = [...spendByDay.values()].reduce((s, v) => s + v, 0);
-
-  // Gross profit = sales − buying cost, for order lines whose product has a buying price set
-  const costed = (lines || []).filter((l) => l.unit_cost != null);
-  const profit = costed.reduce((sum, l) => sum + Number(l.line_total) - Number(l.unit_cost) * l.quantity, 0);
-  const uncosted = (lines || []).length - costed.length;
+  const P = (pr || {}) as Record<string, number>;
+  const num = (k: string) => Number(P[k] || 0);
+  const rs = (n: number) => formatPrice(Math.round(n));
 
   const list = (orders || []) as Pick<Order, "status" | "total" | "created_at">[];
   const valid = list.filter((o) => o.status !== "cancelled");
   const revenue = valid.reduce((s, o) => s + Number(o.total), 0);
-  const delivered = list.filter((o) => o.status === "delivered").reduce((s, o) => s + Number(o.total), 0);
   const pending = list.filter((o) => o.status === "pending").length;
   const lowStock = ((products || []) as Pick<Product, "id" | "name" | "stock" | "is_active">[]).filter((p) => p.is_active && p.stock <= 5);
 
@@ -51,33 +46,20 @@ export default async function AdminDashboard() {
     return { d, count: dayOrders.length, total: dayOrders.reduce((s, o) => s + Number(o.total), 0), ads: spendByDay.get(pkDay(d)) || 0 };
   });
   const maxDay = Math.max(1, ...perDay.map((p) => Math.max(p.total, p.ads)));
-  // Courier charges (we pay them — delivery is free for customers): PostEx (old parcels), Run Courier (Leopard/Trax/TCS) and
-  // Runzo (Lahore). Real fees once the courier reports them, else the usual rate. Returned parcels still cost delivery;
-  // orders cancelled before pickup cost nothing.
-  const EST: Record<string, number> = { PostEx: 240, "Run Courier": 159, Runzo: 144 };
-  type Charged = { status: string; courier: string | null; postex_status: string | null; tracking_number: string | null; rzfee: string | null; fee: string | null; tax: string | null; rfee: string | null; rtax: string | null };
-  let courierActual = 0, courierEstimated = 0;
-  const byCourier: Record<string, number> = {};
-  for (const o of (orders || []) as unknown as Charged[]) {
-    if (!o.tracking_number || /^cancel/i.test(o.postex_status || "")) continue; // never booked, or cancelled before pickup
-    const name = o.courier || "PostEx";
-    const real = name === "Runzo" ? Number(o.rzfee) || 0 : [o.fee, o.tax, o.rfee, o.rtax].reduce((s, v) => s + (Number(v) || 0), 0);
-    const charge = real > 0 ? real : EST[name] ?? EST.PostEx;
-    if (real > 0) courierActual += real; else courierEstimated += charge;
-    byCourier[name] = (byCourier[name] || 0) + charge;
-  }
-  const courier = courierActual + courierEstimated;
-  const netProfit = profit - adSpend - courier;
+  const gross = num("revenue") - num("product_cost");
+  const courier = num("courier_delivered") + num("courier_returned");
+  const netProfit = num("profit");
 
   const stats = [
-    { label: "Orders (30 days)", value: valid.length.toString(), icon: ShoppingCart },
-    { label: "Sales (30 days)", value: formatPrice(revenue), icon: Banknote },
-    { label: "Gross profit (30 days)", value: formatPrice(profit), icon: Package, hint: uncosted ? `${uncosted} item${uncosted === 1 ? "" : "s"} without a buying price` : `Delivered: ${formatPrice(delivered)}` },
-    { label: "Ad spend (30 days)", value: formatPrice(Math.round(adSpend)), icon: Megaphone, hint: valid.length ? `Cost per order: ${formatPrice(Math.round(adSpend / valid.length))}` : "Meta ads" },
-    { label: "Courier charges (30 days)", value: formatPrice(Math.round(courier)), icon: Truck, hint: Object.entries(byCourier).sort((a, b) => b[1] - a[1]).map(([n, v]) => `${n} ${formatPrice(Math.round(v))}`).join(" · ") + (courierEstimated ? ` (incl. ${formatPrice(Math.round(courierEstimated))} estimated)` : "") },
-    { label: "Net profit (30 days)", value: formatPrice(Math.round(netProfit)), icon: TrendingUp, tone: netProfit < 0 ? "text-rose-600" : "text-emerald-700", hint: `After ads & delivery${adSpend ? ` · sales ÷ ads ${(revenue / adSpend).toFixed(1)}×` : ""}` },
+    { label: "Orders (30 days)", value: valid.length.toString(), icon: ShoppingCart, hint: `${num("delivered_orders")} delivered · ${num("returned_orders")} returned · ${num("open_orders")} on the way` },
+    { label: "Sales (30 days)", value: formatPrice(revenue), icon: Banknote, hint: `Delivered (cash in): ${rs(num("revenue"))}` },
+    { label: "Gross profit (delivered)", value: rs(gross), icon: Package, hint: `${rs(num("revenue"))} paid by customers − ${rs(num("product_cost"))} product cost` },
+    { label: "Ad spend (30 days)", value: rs(num("ads")), icon: Megaphone, hint: valid.length ? `Cost per order: ${rs(num("ads") / valid.length)}` : "Meta ads" },
+    { label: "Courier charges (30 days)", value: rs(courier), icon: Truck, hint: `Delivered ${rs(num("courier_delivered"))} · Returned ${rs(num("courier_returned"))}${num("courier_estimated") ? ` (incl. ${rs(num("courier_estimated"))} estimated)` : ""}` },
+    { label: "Real profit (30 days)", value: rs(netProfit), icon: TrendingUp, tone: netProfit < 0 ? "text-rose-600" : "text-emerald-700", hint: `Delivered orders − product cost − courier (incl. returns) − ads. ${num("open_orders")} orders (${rs(num("open_value"))}) on the way count once delivered.`, href: "/admin/profit" },
     { label: "Awaiting confirmation", value: pending.toString(), icon: Clock, href: "/admin/orders?status=pending" },
   ];
+
 
   return (
     <div className="space-y-6">
