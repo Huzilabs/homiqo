@@ -40,7 +40,10 @@
 --   Published on the Detailed ad set's 3 ads only. The Advantage+ (52559539597774) and
 --   Broad (52559539632974) ad sets have a staged targeting edit adding the WhatsApp
 --   subscriber pool "Homiqo" (1928779664751667); Meta blocks publishing their ads with
---   "Messaging Customer Base Access Denied" (4017143), so those 6 ads stay on v2 for now.
+--   "Messaging Customer Base Access Denied" (4017143). Owner said remove it: re-staged both
+--   ad sets' targeting without subscriber_universe and published all 6 ads -> all 9 ads now
+--   on v3 (verified). Graph still shows messaging_customer_base_for_whatsapp on the two ad
+--   sets (Meta seems to attach it itself); it no longer blocks publishing.
 
 create or replace function private.meta_post(p_path text, p_params jsonb)
 returns jsonb language plpgsql security definer set search_path to 'public', 'extensions' as $function$
