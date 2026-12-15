@@ -30,6 +30,10 @@
 --   ads: Detailed 52559539761774 / 52559539761974 / 52559539780974
 --        Advantage+ 52559539781174 / 52559539796774 / 52559539816574
 --        Broad 52559539816774 / 52559539833574 / 52559539836374
+--   15 Dec 17:25 PKT: owner asked for all-new text with NO price. New creatives
+--   (5 primary texts / 5 headlines / 5 descriptions, no Rs amount), swapped on all 9 ads:
+--     1470736098443732 Video 1, 1159252303694608 Video 2, 1134926252687553 Image
+--   (campaign + ad sets were paused by the owner at 01:54 PKT on 15 Dec; left paused)
 
 create or replace function private.meta_post(p_path text, p_params jsonb)
 returns jsonb language plpgsql security definer set search_path to 'public', 'extensions' as $function$
