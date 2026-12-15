@@ -25,14 +25,21 @@ function LoginForm() {
       setLoading(false);
       return setError(error.message);
     }
+    const next = params.get("next");
     const { data: isAdmin } = await supabase.rpc("is_admin");
     if (!isAdmin) {
+      // Partner accounts only get the read-only partner portal
+      const { data: me } = await supabase.rpc("partner_me");
+      if (me) {
+        router.replace(next && next.startsWith("/partner") ? next : "/partner");
+        router.refresh();
+        return;
+      }
       await supabase.auth.signOut();
       setLoading(false);
       return setError("This account does not have admin access.");
     }
-    const next = params.get("next");
-    router.replace(next && next.startsWith("/admin") ? next : "/admin");
+    router.replace(next && (next.startsWith("/admin") || next.startsWith("/partner")) ? next : "/admin");
     router.refresh();
   }
 

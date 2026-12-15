@@ -20,6 +20,8 @@ export default async function AdminLayout({ children }: { children: React.ReactN
 
   const { data: isAdmin } = await supabase.rpc("is_admin");
   if (!isAdmin) {
+    const { data: me } = await supabase.rpc("partner_me");
+    if (me) redirect("/partner");
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-3 p-6 text-center">
         <h1 className="text-xl font-bold">No admin access</h1>
