@@ -91,3 +91,6 @@ end $$;
 
 revoke all on function public.admin_profit(timestamptz, timestamptz), public.admin_profit_monthly() from public, anon;
 grant execute on function public.admin_profit(timestamptz, timestamptz), public.admin_profit_monthly() to authenticated;
+
+-- 16 Dec 2026: owner confirmed Run Courier and Runzo charge NO extra fee on a returned parcel,
+-- so a return costs exactly one booking fee (Run Courier 159, Runzo 144) — as calculated above.
