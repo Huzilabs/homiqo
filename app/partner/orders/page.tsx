@@ -11,7 +11,7 @@ export const metadata = { title: "Orders" };
 type Row = {
   order_number: string; created_at: string; status: string; customer_name: string; phone: string; city: string;
   courier: string | null; tracking_number: string | null; items: { name: string; quantity: number; line_total: number }[];
-  category_total: number; order_total: number;
+  category_total: number; shipping_fee: number; order_total: number;
 };
 const rs = (n: number) => "Rs " + Math.round(n || 0).toLocaleString("en-PK");
 const when = (iso: string) => new Date(iso).toLocaleString("en-PK", { timeZone: "Asia/Karachi", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
@@ -39,7 +39,7 @@ export default async function PartnerOrders({ searchParams }: { searchParams: Pr
     <div className="space-y-5">
       <div>
         <h1 className="text-2xl font-extrabold">Orders</h1>
-        <p className="text-sm text-gray-500">{rows.length} orders. Amounts are for these products only (no delivery fee).</p>
+        <p className="text-sm text-gray-500">{rows.length} orders. Amounts are for these products plus the delivery fee.</p>
       </div>
       <RangeFilter base="/partner/orders" active={range} extra={status ? `&status=${status}` : ""} />
       <div className="-mx-4 flex gap-2 overflow-x-auto px-4 md:mx-0 md:px-0">
@@ -64,10 +64,13 @@ export default async function PartnerOrders({ searchParams }: { searchParams: Pr
                 {(o.items || []).map((i, n) => (
                   <li key={n} className="flex justify-between gap-2"><span>{i.quantity} × {i.name}</span><span className="text-gray-600">{rs(i.line_total)}</span></li>
                 ))}
+                {Number(o.shipping_fee) > 0 && (
+                  <li className="flex justify-between gap-2 text-gray-500"><span>Delivery fee</span><span>{rs(o.shipping_fee)}</span></li>
+                )}
               </ul>
               <div className="mt-2 flex flex-wrap justify-between gap-2 border-t border-gray-100 pt-2 text-xs text-gray-500">
                 <span>{o.courier ? `${o.courier}${o.tracking_number ? ` · ${o.tracking_number}` : ""}` : "Not booked yet"}</span>
-                <span className="font-semibold text-gray-800">{rs(o.category_total)}</span>
+                <span className="font-semibold text-gray-800">Total {rs(Number(o.category_total) + Number(o.shipping_fee || 0))}</span>
               </div>
             </li>
           ))}

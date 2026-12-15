@@ -14,6 +14,7 @@ type Summary = {
   funnel: { visitors: number; view_item: number; add_to_cart: number; begin_checkout: number; purchase: number };
   daily: { date: string; orders: number; units: number }[];
   abandoned_open: number;
+  delivery: number;
 };
 
 const num = (n: number) => Math.round(n || 0).toLocaleString("en-PK");
@@ -32,6 +33,7 @@ export default async function PartnerOverview({ searchParams }: { searchParams: 
   const live = total - (st.cancelled || 0);
   const units = (s?.products || []).reduce((a, p) => a + Number(p.units), 0);
   const sales = (s?.products || []).reduce((a, p) => a + Number(p.sales), 0);
+  const delivery = Number(s?.delivery || 0);
   const byDay = new Map((s?.daily || []).map((d) => [d.date, d]));
   const trend = eachDay(since, until).map((date) => ({ date, orders: Number(byDay.get(date)?.orders || 0), units: Number(byDay.get(date)?.units || 0) }));
   const f = s?.funnel || { visitors: 0, view_item: 0, add_to_cart: 0, begin_checkout: 0, purchase: 0 };
@@ -39,7 +41,7 @@ export default async function PartnerOverview({ searchParams }: { searchParams: 
   const tiles = [
     { label: "Orders", value: num(live), hint: `${num(st.cancelled || 0)} cancelled` },
     { label: "Units sold", value: num(units) },
-    { label: "Sales (products)", value: rs(sales), hint: "Excludes delivery fee" },
+    { label: "Sales (with delivery)", value: rs(sales + delivery), hint: `${rs(sales)} products + ${rs(delivery)} delivery` },
     { label: "Delivered", value: num(st.delivered || 0), hint: `${num(st.shipped || 0)} on the way` },
     { label: "Product visitors", value: num(f.visitors) },
     { label: "Abandoned checkouts", value: num(s?.abandoned_open || 0) },

@@ -49,7 +49,7 @@ begin
                   where oi.order_id = o.id and p.category = cat),
         'category_total', (select sum(oi.line_total) from order_items oi join products p on p.id = oi.product_id
                            where oi.order_id = o.id and p.category = cat),
-        'order_total', o.total) r
+        'shipping_fee', coalesce(o.shipping_fee, 0), 'order_total', o.total) r
       from orders o
       where o.created_at >= p_from and o.created_at < p_to
         and (p_status is null or o.status = p_status)
@@ -112,6 +112,9 @@ begin
         from orders o join order_items oi on oi.order_id = o.id join products p on p.id = oi.product_id
         where p.category = cat and o.status <> 'cancelled' and o.created_at >= p_from and o.created_at < p_to
         group by 1) z), '[]'::jsonb),
+    'delivery', coalesce((select sum(coalesce(o.shipping_fee, 0)) from orders o
+        where o.status <> 'cancelled' and o.created_at >= p_from and o.created_at < p_to
+        and exists (select 1 from order_items oi join products p on p.id = oi.product_id where oi.order_id = o.id and p.category = cat)), 0),
     'abandoned_open', (select count(*) from checkout_leads l where l.status = 'open' and l.updated_at < now() - interval '10 minutes'
         and l.created_at >= p_from and l.created_at < p_to
         and exists (select 1 from jsonb_array_elements(l.items) i join products p on p.id::text = i->>'product_id' where p.category = cat)));
@@ -128,3 +131,7 @@ grant execute on function public.partner_scope(text), public.partner_me(),
 -- given to the owner, not stored here): skincare@homiqoofficial.site -> partners(category 'Skincare').
 -- Add another partner: create the auth user, then
 --   insert into public.partners (user_id, category, name) values ('<uuid>', '<Category>', '<name>');
+
+-- 16 Dec 2026: owner wants sales shown WITH the delivery fee. partner_summary adds 'delivery'
+-- (sum of shipping_fee of non-cancelled orders that contain the category) and partner_orders
+-- adds 'shipping_fee'; the portal shows products + delivery.
