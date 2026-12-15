@@ -57,6 +57,7 @@ export default async function AdminDashboard() {
     { label: "Ad spend (30 days)", value: rs(num("ads")), icon: Megaphone, hint: valid.length ? `Cost per order: ${rs(num("ads") / valid.length)}` : "Meta ads" },
     { label: "Courier charges (30 days)", value: rs(courier), icon: Truck, hint: `Delivered ${rs(num("courier_delivered"))} · Returned ${rs(num("courier_returned"))}${num("courier_estimated") ? ` (incl. ${rs(num("courier_estimated"))} estimated)` : ""}` },
     { label: "Real profit (30 days)", value: rs(netProfit), icon: TrendingUp, tone: netProfit < 0 ? "text-rose-600" : "text-emerald-700", hint: `Delivered orders − product cost − courier (incl. returns) − ads. ${num("open_orders")} orders (${rs(num("open_value"))}) on the way count once delivered.`, href: "/admin/profit" },
+    { label: "Expected profit (incl. confirmed)", value: rs(num("expected_profit")), icon: TrendingUp, tone: num("expected_profit") < 0 ? "text-rose-600" : "text-emerald-700", hint: `Real profit + ${num("confirmed_orders")} confirmed/packed/shipped orders at the ${Math.round(num("delivery_rate") * 100)}% delivery rate, minus their courier fees`, href: "/admin/profit" },
     { label: "Awaiting confirmation", value: pending.toString(), icon: Clock, href: "/admin/orders?status=pending" },
   ];
 

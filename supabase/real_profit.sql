@@ -63,12 +63,26 @@ begin
     'open_orders', count(*) filter (where outcome = 'open'),
     'open_value', coalesce(sum(total) filter (where outcome = 'open'), 0),
     'cancelled_orders', count(*) filter (where outcome = 'cancelled'),
+    -- confirmed / packed / shipped (booked, not finished yet); pending is not counted
+    'confirmed_orders', count(*) filter (where outcome = 'open' and status <> 'pending'),
+    'confirmed_value', coalesce(sum(total) filter (where outcome = 'open' and status <> 'pending'), 0),
+    'confirmed_gross', coalesce(sum(total - cost) filter (where outcome = 'open' and status <> 'pending'), 0),
+    'confirmed_courier', coalesce(sum(fee) filter (where outcome = 'open' and status <> 'pending'), 0),
     'ads', (select coalesce(sum(spend), 0) from ad_spend_daily
             where day >= (p_from at time zone 'Asia/Karachi')::date and day < (p_to at time zone 'Asia/Karachi')::date))
   into r from o;
-  return r || jsonb_build_object('profit',
+  -- delivery rate = delivered ÷ (delivered + returned) in this period, else all time, else 100%
+  r := r || jsonb_build_object('delivery_rate', coalesce(
+    nullif((r->>'delivered_orders')::numeric, 0) / nullif((r->>'delivered_orders')::numeric + (r->>'returned_orders')::numeric, 0),
+    (select count(*) filter (where order_outcome(x) = 'delivered')::numeric
+            / nullif(count(*) filter (where order_outcome(x) in ('delivered', 'returned')), 0) from orders x),
+    1));
+  r := r || jsonb_build_object('profit',
     (r->>'revenue')::numeric - (r->>'product_cost')::numeric - (r->>'courier_delivered')::numeric
     - (r->>'courier_returned')::numeric - (r->>'ads')::numeric);
+  -- expected profit: confirmed orders added at the delivery rate (returns still pay the courier fee)
+  return r || jsonb_build_object('expected_profit', round(
+    (r->>'profit')::numeric + (r->>'delivery_rate')::numeric * (r->>'confirmed_gross')::numeric - (r->>'confirmed_courier')::numeric, 2));
 end $$;
 
 -- Real profit per Pakistan calendar month, for the Sadqa tab (4% of profit).
@@ -94,3 +108,7 @@ grant execute on function public.admin_profit(timestamptz, timestamptz), public.
 
 -- 16 Dec 2026: owner confirmed Run Courier and Runzo charge NO extra fee on a returned parcel,
 -- so a return costs exactly one booking fee (Run Courier 159, Runzo 144) — as calculated above.
+
+-- 16 Dec 2026: owner asked to count confirmed orders too. admin_profit adds confirmed_* (confirmed/
+-- packed/shipped, not pending), delivery_rate and expected_profit = profit + rate × (their total −
+-- product cost) − their courier fees. Real profit (and Sadqa) stay on finished orders only.
