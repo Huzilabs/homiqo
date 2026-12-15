@@ -120,7 +120,7 @@ export default async function Profit({ searchParams }: { searchParams: Promise<{
           { l: "Product cost + courier", v: rs(num("product_cost") + num("courier_delivered") + num("courier_returned")), hint: `Courier incl. ${num("returned_orders")} returns: ${rs(num("courier_returned"))}` },
           { l: "Meta ads", v: rs(num("ads")) },
           { l: "Real profit", v: rs(totProfit), tone: totProfit < 0 ? "text-rose-600" : "text-emerald-700", hint: `${num("open_orders")} orders (${rs(num("open_value"))}) on the way not counted yet` },
-          { l: "Expected profit (incl. confirmed)", v: rs(num("expected_profit")), tone: num("expected_profit") < 0 ? "text-rose-600" : "text-emerald-700", hint: `+ ${num("confirmed_orders")} confirmed orders at ${Math.round(num("delivery_rate") * 100)}% delivery rate` },
+          { l: "Expected profit (incl. confirmed)", v: rs(num("expected_profit")), tone: num("expected_profit") < 0 ? "text-rose-600" : "text-emerald-700", hint: `+ full profit of ${num("confirmed_orders")} confirmed orders; returns drop out` },
         ].map((k) => (
           <div key={k.l} className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
             <p className="text-xs text-gray-500">{k.l}</p>

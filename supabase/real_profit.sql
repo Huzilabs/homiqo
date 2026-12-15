@@ -80,9 +80,10 @@ begin
   r := r || jsonb_build_object('profit',
     (r->>'revenue')::numeric - (r->>'product_cost')::numeric - (r->>'courier_delivered')::numeric
     - (r->>'courier_returned')::numeric - (r->>'ads')::numeric);
-  -- expected profit: confirmed orders added at the delivery rate (returns still pay the courier fee)
+  -- expected profit: every confirmed/packed/shipped order counted in full (as if delivered); when one is
+  -- returned it drops out by itself (its sale and product cost leave, its courier fee stays)
   return r || jsonb_build_object('expected_profit', round(
-    (r->>'profit')::numeric + (r->>'delivery_rate')::numeric * (r->>'confirmed_gross')::numeric - (r->>'confirmed_courier')::numeric, 2));
+    (r->>'profit')::numeric + (r->>'confirmed_gross')::numeric - (r->>'confirmed_courier')::numeric, 2));
 end $$;
 
 -- Real profit per Pakistan calendar month, for the Sadqa tab (4% of profit).
@@ -112,3 +113,6 @@ grant execute on function public.admin_profit(timestamptz, timestamptz), public.
 -- 16 Dec 2026: owner asked to count confirmed orders too. admin_profit adds confirmed_* (confirmed/
 -- packed/shipped, not pending), delivery_rate and expected_profit = profit + rate × (their total −
 -- product cost) − their courier fees. Real profit (and Sadqa) stay on finished orders only.
+
+-- 16 Dec 2026 (later): owner wants confirmed orders counted in FULL, not at the delivery rate.
+-- expected_profit = profit + Σ(total − product cost − courier fee) of confirmed/packed/shipped orders.
