@@ -456,3 +456,9 @@ $f$;
 --   loose match = same skeleton (>= 5 letters) and keys differ by at most 1 letter in length
 --   (keeps Kohat/Kota, Karianwala/Khurrianwala, Mansar Camp/Manshera camp apart).
 -- Still ordered by vendor rank first (Leopard → Trax → TCS), then exact name, then exact key.
+
+-- 16 Dec 2026: Run Courier put a LiteSpeed "Bot Verification" (reCAPTCHA) in front of portal.runcourier.com.
+-- Our server gets 403 on invoicehtml.php AND on the /API/ endpoints (booking + sync), so the airway page
+-- now falls back to iframes / "Open on Run Courier" links that load in the owner's own browser.
+-- Until Run Courier whitelists us, book non-Lahore orders by hand on the portal (sync links them by order no.
+-- once the API answers again).

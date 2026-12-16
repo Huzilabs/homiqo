@@ -48,7 +48,7 @@ async function runCourierLabelHtml(rcId: string): Promise<{ style: string; label
 }
 
 /** Printable page with Run Courier airway bills, in the given order. `missing` = order numbers whose label could not be loaded. */
-export async function runCourierAirwayPage(orders: { order_number: string; rcId: string | null }[], extraLink?: { href: string; text: string }) {
+export async function runCourierAirwayPage(orders: { order_number: string; rcId: string | null; invoiceUrl?: string | null }[], extraLink?: { href: string; text: string }) {
   const results: ({ style: string; label: string } | null)[] = new Array(orders.length).fill(null);
   for (let i = 0; i < orders.length; i += 6) {
     await Promise.all(orders.slice(i, i + 6).map(async (o, j) => { if (o.rcId) results[i + j] = await runCourierLabelHtml(o.rcId); }));
@@ -56,9 +56,19 @@ export async function runCourierAirwayPage(orders: { order_number: string; rcId:
   const style = results.find((r) => r)?.style || "";
   const missing = orders.filter((_, i) => !results[i]).map((o) => o.order_number);
   const esc = (t: string) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]!);
-  const labels = results.filter(Boolean).map((r) => `<div class="hq-label">${r!.label}</div>`).join("\n");
+  // Run Courier sometimes blocks our server with a robot check: then the viewer's own browser loads the bill (iframe)
+  const frameUrl = (o: (typeof orders)[number]) => o.invoiceUrl || (o.rcId ? `${RC_PORTAL}invoicehtml.php?order_id=${o.rcId}&booking=1` : null);
+  const labels = orders
+    .map((o, i) => {
+      const r = results[i];
+      if (r) return `<div class="hq-label">${r.label}</div>`;
+      const u = frameUrl(o);
+      return u ? `<div class="hq-label hq-frame"><iframe src="${esc(u)}" title="${esc(o.order_number)}"></iframe><a class="hq-open" href="${esc(u)}" target="_blank" rel="noopener">Open ${esc(o.order_number)} on Run Courier</a></div>` : "";
+    })
+    .join("\n");
+  const framed = orders.filter((o, i) => !results[i] && frameUrl(o)).length;
   return `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<base href="${RC_PORTAL}"><title>Airway bills (${orders.length - missing.length})</title>
+<base href="${RC_PORTAL}"><title>Airway bills (${orders.length - missing.length + framed})</title>
 <style>${style}</style>
 <style>
   body{background:#fff;margin:0}
@@ -68,14 +78,18 @@ export async function runCourierAirwayPage(orders: { order_number: string; rcId:
   .hq-miss{color:#b91c1c}
   .hq-label{overflow:hidden;break-inside:avoid;page-break-inside:avoid;padding-top:6px}
   .hq-label .table_invoice{float:none;padding-left:0;margin:0 auto}
+  .hq-frame iframe{display:block;width:100%;height:560px;border:0}
+  .hq-open{font:12px system-ui,sans-serif;color:#1d4ed8;display:block;text-align:right;padding:2px 8px}
+  .hq-note{color:#92400e}
   @page{size:A4;margin:6mm}
-  @media print{.hq-bar{display:none}.hq-label{zoom:.86}}
+  @media print{.hq-bar,.hq-open{display:none}.hq-label{zoom:.86}}
 </style></head><body>
 <div class="hq-bar"><button onclick="window.print()">Print</button>
-<span>${orders.length - missing.length} Run Courier airway bill${orders.length - missing.length === 1 ? "" : "s"}</span>
-${missing.length ? `<span class="hq-miss">Could not load: ${esc(missing.join(", "))}</span>` : ""}
+<span>${orders.length - missing.length + framed} Run Courier airway bill${orders.length - missing.length + framed === 1 ? "" : "s"}</span>
+${framed ? `<span class="hq-note">${framed} loaded straight from Run Courier in your browser. If a bill is blank, open portal.runcourier.com once, pass the robot check, then reload this page.</span>` : ""}
+${missing.length > framed ? `<span class="hq-miss">Could not load: ${esc(orders.filter((o, i) => !results[i] && !frameUrl(o)).map((o) => o.order_number).join(", "))}</span>` : ""}
 ${extraLink ? `<a href="${esc(extraLink.href)}" target="_blank" rel="noopener">${esc(extraLink.text)}</a>` : ""}</div>
 ${labels}
-<script>window.addEventListener("load",function(){setTimeout(function(){window.print()},400)})</script>
+<script>window.addEventListener("load",function(){setTimeout(function(){window.print()},${framed ? 2500 : 400})})</script>
 </body></html>`;
 }

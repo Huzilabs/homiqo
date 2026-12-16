@@ -18,7 +18,7 @@ export async function GET(req: Request) {
   const orders = ids
     .map((id) => byId.get(id))
     .filter((r) => r && r.courier === "Run Courier")
-    .map((r) => ({ order_number: r!.order_number as string, rcId: runCourierId(r!.postex_history) }));
+    .map((r) => ({ order_number: r!.order_number as string, rcId: runCourierId(r!.postex_history), invoiceUrl: ((r!.postex_history || {}) as { invoice_link?: string }).invoice_link || null }));
   if (!orders.length) return new NextResponse("None of these orders is booked on Run Courier", { status: 400 });
   const html = await runCourierAirwayPage(
     orders,
