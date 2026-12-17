@@ -31,7 +31,7 @@ export function plusCode(lat: number, lng: number) {
 }
 
 // street / area from OpenStreetMap (free, one lookup per tap); the city has its own field
-async function areaName(lat: number, lng: number): Promise<string> {
+async function lookUp(lat: number, lng: number): Promise<{ area: string; cities: string[] }> {
   try {
     const ctl = new AbortController();
     const t = setTimeout(() => ctl.abort(), 5000);
@@ -41,8 +41,30 @@ async function areaName(lat: number, lng: number): Promise<string> {
     const road = [a.house_number, a.road].filter(Boolean).join(" ");
     const parts = [road, a.neighbourhood, a.quarter, a.residential, a.hamlet, a.village, a.suburb, a.city_district]
       .filter((x): x is string => !!x && !/^\d+$/.test(x));
-    return [...new Set(parts)].slice(0, 3).join(", ");
-  } catch { return ""; }
+    const cities = [a.city, a.town, a.village, a.municipality, a.county, a.state_district].filter((x): x is string => !!x);
+    return { area: [...new Set(parts)].slice(0, 3).join(", "), cities };
+  } catch { return { area: "", cities: [] }; }
+}
+
+// City box: only when empty, and only with a name from the form's own city list (the courier's names)
+const plain = (c: string) => c.toLowerCase().replace(/\b(division|district|tehsil|city|cantt?|cantonment|saddar)\b/g, "").replace(/[^a-z ]/g, " ").replace(/\s+/g, " ").trim();
+function fillCity(form: HTMLFormElement | null | undefined, cities: string[]) {
+  const box = form?.querySelector<HTMLInputElement>("input[name=city]");
+  if (!box || box.value.trim() || !cities.length) return;
+  const options = [...(box.list?.options || [])].map((o) => o.value).filter(Boolean);
+  let pick = "";
+  for (const c of cities.map(plain).filter((c) => c.length >= 3)) {
+    pick = options.find((o) => plain(o) === c) || options.find((o) => plain(o).length >= 4 && (c.startsWith(plain(o) + " ") || plain(o).startsWith(c + " "))) || "";
+    if (pick) break;
+  }
+  if (!pick) return;
+  setValue(box, pick);
+}
+
+function setValue(box: HTMLInputElement, v: string) {
+  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(box, v);
+  box.dispatchEvent(new Event("input", { bubbles: true })); // React + abandoned-lead save see the new text
+  box.dispatchEvent(new FocusEvent("focusout", { bubbles: true })); // re-checks hints / errors
 }
 
 // Put the location into the form's address box: fill it when empty, otherwise add what's missing at the end
@@ -53,9 +75,7 @@ function fillAddress(box: HTMLInputElement | null, area: string, code: string) {
   const missing = area && !cur.toLowerCase().includes(area.split(",")[0].toLowerCase()) ? area : "";
   const add = [missing, `Google Map: ${code}`].filter(Boolean).join(", ");
   const next = cur ? `${cur.replace(/[,\s]+$/, "")}, ${add}` : add;
-  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(box, next);
-  box.dispatchEvent(new Event("input", { bubbles: true })); // React + abandoned-lead save see the new text
-  box.dispatchEvent(new FocusEvent("focusout", { bubbles: true })); // re-checks the "add house #" hint
+  setValue(box, next);
   return true;
 }
 
@@ -84,8 +104,12 @@ export default function ShareLocation({ onFix }: { onFix?: (fix: GeoFix | null) 
         const f = { lat: p.coords.latitude, lng: p.coords.longitude, accuracy: Math.round(p.coords.accuracy) };
         setState({ kind: "ok", fix: f });
         if (f.accuracy <= 500) {
-          const box = root.current?.closest("form")?.querySelector<HTMLInputElement>("input[name=address]") ?? null;
-          areaName(f.lat, f.lng).then((area) => setFilled(fillAddress(box, area, plusCode(f.lat, f.lng))));
+          const form = root.current?.closest("form");
+          const box = form?.querySelector<HTMLInputElement>("input[name=address]") ?? null;
+          lookUp(f.lat, f.lng).then(({ area, cities }) => {
+            fillCity(form, cities);
+            setFilled(fillAddress(box, area, plusCode(f.lat, f.lng)));
+          });
         }
       },
       (e) => setState({ kind: "fail", msg: FAIL[e.code] || FAIL[2] }),
@@ -96,7 +120,7 @@ export default function ShareLocation({ onFix }: { onFix?: (fix: GeoFix | null) 
   const clear = () => { setState({ kind: "idle" }); setFilled(false); };
 
   return (
-    <div ref={root} className="mt-1.5 text-[12.5px]">
+    <div ref={root} className="mb-3 text-[12.5px]">
       <input type="hidden" name="geo_lat" value={fix ? fix.lat.toFixed(6) : ""} />
       <input type="hidden" name="geo_lng" value={fix ? fix.lng.toFixed(6) : ""} />
       <input type="hidden" name="geo_accuracy" value={fix ? String(fix.accuracy) : ""} />
@@ -106,11 +130,18 @@ export default function ShareLocation({ onFix }: { onFix?: (fix: GeoFix | null) 
           <button type="button" onClick={clear} className="ml-1 font-normal text-ink/50 underline">hatayein</button>
         </p>
       ) : (
-        <button type="button" onClick={ask} disabled={state.kind === "asking"} className="text-left font-medium text-accent-700 underline decoration-dotted underline-offset-2 disabled:opacity-60">
-          {state.kind === "asking" ? "📍 Location li ja rahi hai…" : "📍 Apni current location add karein (rider ko ghar dhoondne mein asaani)"}
+        <button type="button" onClick={ask} disabled={state.kind === "asking"}
+          className="flex w-full items-center gap-3 rounded-xl border-2 border-dashed border-accent-400 bg-accent-50 px-3.5 py-3 text-left transition active:scale-[0.99] hover:bg-accent-100 disabled:opacity-70">
+          <span className="text-2xl leading-none" aria-hidden>📍</span>
+          <span className="min-w-0">
+            <span className="block text-[15px] font-semibold text-accent-700">
+              {state.kind === "asking" ? "Location li ja rahi hai…" : "Apni current location add karein"}
+            </span>
+            <span className="block text-[12.5px] text-ink/60">Shehar aur address khud likh jayega · rider ko ghar dhoondne mein asaani</span>
+          </span>
         </button>
       )}
-      {fix && filled && <p className="mt-0.5 text-ink/60">Address mein location likh di — ghar # / gali check kar lein.</p>}
+      {fix && filled && <p className="mt-0.5 text-ink/60">Shehar aur address location se likh diye — ghar # / gali check kar lein.</p>}
       {state.kind === "fail" && <p className="mt-1 text-ink/60" role="status">{state.msg}</p>}
     </div>
   );

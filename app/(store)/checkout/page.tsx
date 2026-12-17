@@ -199,9 +199,9 @@ export default function CheckoutPage() {
                 <datalist id="cities">{cities.map((c) => <option key={c} value={c} />)}</datalist>
               </div>
               <div className="sm:col-span-2">
+                <Suspense fallback={null}><ShareLocation onFix={() => { if (formRef.current) saveLead(formRef.current, items, subtotal); }} /></Suspense>
                 <Field label="Complete address" name="address" required placeholder="House #, street, area / block, landmark" autoComplete="street-address"
                   onBlur={(e) => { const v = e.target.value; if (v.trim()) looksThin(v).then(setAddrHint); else setAddrHint(false); }} />
-                <Suspense fallback={null}><ShareLocation onFix={() => { if (formRef.current) saveLead(formRef.current, items, subtotal); }} /></Suspense>
                 {addrHint && (
                   <p className="mt-1 text-xs text-amber-700" role="status">{ADDRESS_HINT}{addrNudged ? " — phir bhi order karna hai to dobara “Place order” dabayein." : ""}</p>
                 )}

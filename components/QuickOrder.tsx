@@ -295,11 +295,11 @@ export default function QuickOrder({ product, initialQty, onClose }: { product: 
               <datalist id="qo-cities">{cities.map((c) => <option key={c} value={c} />)}</datalist>
             </div>
             <div>
+              <Suspense fallback={null}><ShareLocation onFix={() => { const form = dialog.current?.querySelector("form"); if (form) saveLead(form, [item], subtotal); }} /></Suspense>
               <label className="label" htmlFor="qo-address">Complete address *</label>
               <input id="qo-address" name="address" autoComplete="street-address" placeholder="House #, street, area / block, landmark" aria-invalid={!!fieldErr.address}
                 onBlur={(e) => { const v = e.target.value; if (v.trim()) looksThin(v).then(setAddrHint); else setAddrHint(false); }}
                 className={`input ${fieldErr.address ? "border-rose-500" : ""}`} />
-              <Suspense fallback={null}><ShareLocation onFix={() => { const form = dialog.current?.querySelector("form"); if (form) saveLead(form, [item], subtotal); }} /></Suspense>
               {fieldErr.address ? (
                 <p className="mt-1 text-xs font-medium text-rose-600">{fieldErr.address}</p>
               ) : addrHint && (
