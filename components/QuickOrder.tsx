@@ -17,6 +17,8 @@ const POPULAR = ["Karachi", "Lahore", "Islamabad", "Rawalpindi", "Faisalabad", "
 const titleCase = (s: string) => s.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
 const norm = (v: string) => v.toLowerCase().replace(/[^a-z]/g, "");
 const SAVED_KEY = "hq.customer";
+const LAST_KEY = "hq.lastOrder"; // { order_number, phone, product_id, at } — warns before ordering the same thing twice
+type LastOrder = { order_number: string; phone: string; product_id: string; at: number };
 const remember = (form: HTMLFormElement) => {
   try {
     const f = new FormData(form);
@@ -48,6 +50,7 @@ export default function QuickOrder({ product, initialQty, onClose }: { product: 
   const { offer, msLeft } = useFlashOffer();
   const leadTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const dialog = useRef<HTMLDivElement>(null);
+  const [already, setAlready] = useState<LastOrder | null>(null);
 
   const price = Number(product.price);
   const bundleSave = Number(product.bundle_save || 0);
@@ -116,6 +119,11 @@ export default function QuickOrder({ product, initialQty, onClose }: { product: 
         }
       }
     } catch {}
+    // ordered this product in the last 3 hours on this phone: show it, so a Back + re-tap doesn't order it twice
+    try {
+      const last = JSON.parse(localStorage.getItem(LAST_KEY) || "null") as LastOrder | null;
+      if (last && last.product_id === product.id && Date.now() - last.at < 3 * 3600_000) setAlready(last);
+    } catch {}
     dialog.current?.querySelector<HTMLInputElement>("input[name=customer_name]")?.focus({ preventScroll: true });
     return () => {
       document.body.style.overflow = prev;
@@ -180,6 +188,7 @@ export default function QuickOrder({ product, initialQty, onClose }: { product: 
     track.purchase(order_number, [item, ...chosen.map((p) => ({ product_id: p.id, slug: p.slug, name: p.name, price: unitOf(p), image: p.images[0] || null, quantity: 1, stock: p.stock, bundle_save: Number(p.bundle_save || 0) }))], Number(serverTotal), 0, "cod");
     try {
       sessionStorage.setItem("homecart.lastOrder", JSON.stringify({ order_number, phone: customer.phone }));
+      localStorage.setItem(LAST_KEY, JSON.stringify({ order_number, phone: customer.phone, product_id: product.id, at: Date.now() }));
     } catch {}
     if (offer) markFlashUsed();
     router.push(`/order/${order_number}?phone=${encodeURIComponent(customer.phone)}`);
@@ -242,6 +251,13 @@ export default function QuickOrder({ product, initialQty, onClose }: { product: 
               <p className="bg-accent-50 px-3 py-2 text-sm text-accent-700">⚡ Extra {FLASH_OFFER.pct}% off applied (−{formatPrice(offerDiscount)}) · {mmss(msLeft)} left</p>
             )}
 
+            {already && (
+              <div className="rounded border border-leaf-600/40 bg-leaf-100 px-3 py-2.5 text-[13px] text-ink" role="status">
+                <p className="font-semibold text-leaf-600">✓ Aap ka order {already.order_number} pehle hi place ho chuka hai</p>
+                <p className="mt-0.5 text-ink/70">Dobara order karne ki zaroorat nahi — hum jald call / WhatsApp karenge.</p>
+                <a href={`/order/${already.order_number}?phone=${encodeURIComponent(already.phone)}`} className="mt-1 inline-block font-semibold text-accent-700 underline">Apna order dekhein →</a>
+              </div>
+            )}
             <p className="text-sm font-semibold">Delivery details</p>
             <div>
               <label className="label" htmlFor="qo-name">Full name *</label>

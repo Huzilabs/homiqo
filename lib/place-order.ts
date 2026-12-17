@@ -18,7 +18,9 @@ export async function placeOrderAndNotify(customer: Record<string, string>, item
   const { data, error } = await supabase.rpc("place_order", { customer, items });
   if (error || !data) return { error: error?.message || "Could not place your order" } as const;
 
-  const { order_number, total } = data as { order_number: string; total: number };
+  const { order_number, total, duplicate } = data as { order_number: string; total: number; duplicate?: boolean };
+  // same order placed again (Back button + pre-filled form): place_order returned the existing order — no new emails
+  if (duplicate) return { order_number, total: Number(total), duplicate: true } as const;
   revalidateTag(PRODUCTS_TAG); // stock changed
 
   after(async () => {
