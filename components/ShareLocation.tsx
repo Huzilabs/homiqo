@@ -1,0 +1,77 @@
+"use client";
+import { useEffect, useRef, useState } from "react";
+
+/**
+ * Optional "share my location" for the order forms. Uses only the browser's geolocation API (no map library):
+ * asks for permission on the tap, never on page load. The result goes into hidden inputs, so the form's
+ * FormData (order + abandoned-lead saving) picks it up. The order never waits for it.
+ */
+export type GeoFix = { lat: number; lng: number; accuracy: number };
+
+type State = { kind: "idle" | "asking" } | { kind: "ok"; fix: GeoFix } | { kind: "fail"; msg: string };
+
+const FAIL: Record<number, string> = {
+  1: "Location ki ijazat nahi mili — koi baat nahi, bas address poora likh dein.",
+  2: "Location nahi mil saki — dobara try karein ya address poora likh dein.",
+  3: "Location aane mein der ho gayi — dobara try karein ya address poora likh dein.",
+};
+
+export default function ShareLocation({ onFix }: { onFix?: (fix: GeoFix | null) => void }) {
+  const [state, setState] = useState<State>({ kind: "idle" });
+  const fix = state.kind === "ok" ? state.fix : null;
+  // tell the form after render, so the hidden inputs already hold the new values (abandoned-lead save reads them)
+  const cb = useRef(onFix);
+  cb.current = onFix;
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) { first.current = false; return; }
+    cb.current?.(fix);
+  }, [fix]);
+
+  const ask = () => {
+    if (!("geolocation" in navigator)) {
+      setState({ kind: "fail", msg: "Is browser mein location nahi chalti — address poora likh dein." });
+      return;
+    }
+    setState({ kind: "asking" });
+    navigator.geolocation.getCurrentPosition(
+      (p) => {
+        const f = { lat: p.coords.latitude, lng: p.coords.longitude, accuracy: Math.round(p.coords.accuracy) };
+        setState({ kind: "ok", fix: f });
+      },
+      (e) => setState({ kind: "fail", msg: FAIL[e.code] || FAIL[2] }),
+      { enableHighAccuracy: true, timeout: 10_000, maximumAge: 60_000 },
+    );
+  };
+
+  const clear = () => setState({ kind: "idle" });
+
+  return (
+    <div className="mt-1.5 text-[12.5px]">
+      <input type="hidden" name="geo_lat" value={fix ? fix.lat.toFixed(6) : ""} />
+      <input type="hidden" name="geo_lng" value={fix ? fix.lng.toFixed(6) : ""} />
+      <input type="hidden" name="geo_accuracy" value={fix ? String(fix.accuracy) : ""} />
+      {fix ? (
+        <p className="font-medium text-leaf-600" role="status">
+          ✓ Location add ho gayi (±{fix.accuracy} m){" "}
+          <button type="button" onClick={clear} className="ml-1 font-normal text-ink/50 underline">hatayein</button>
+        </p>
+      ) : (
+        <button type="button" onClick={ask} disabled={state.kind === "asking"} className="text-left font-medium text-accent-700 underline decoration-dotted underline-offset-2 disabled:opacity-60">
+          {state.kind === "asking" ? "📍 Location li ja rahi hai…" : "📍 Apni current location add karein (rider ko ghar dhoondne mein asaani)"}
+        </button>
+      )}
+      {state.kind === "fail" && <p className="mt-1 text-ink/60" role="status">{state.msg}</p>}
+    </div>
+  );
+}
+
+// Address completeness: a house/street/mohalla/block number or a landmark (Roman Urdu, English or Urdu script)
+const HAS_DETAIL =
+  /[0-9۰-۹]|\b(h\s*#|h\.?\s*no|house|ghar|makan|street|st|gali|galli|mohalla|mohallah|muhalla|block|sector|phase|colony|town|society|plot|flat|apartment|floor|chak|village|gaon|goth|basti|near|nazd|nazdeek|qareeb|opposite|samne|masjid|mosque|school|college|hospital|shop|dukan|dukaan|store|chowk|chowrangi|road|rd|bazar|bazaar|market|stop|adda|park|tower|plaza|post office|dakhana|dak khana)\b|مکان|گھر|گلی|محلہ|بلاک|سیکٹر|کالونی|ٹاؤن|چک|گاؤں|بستی|نزد|قریب|مسجد|سکول|اسکول|ہسپتال|دکان|چوک|روڈ|بازار|مارکیٹ|اڈہ|ڈاکخانہ/i;
+
+/** True when the address is very short or has no number / street / landmark — shown as a soft hint only. */
+export function addressLooksThin(address: string) {
+  const a = address.trim();
+  return a.length < 15 || !HAS_DETAIL.test(a);
+}

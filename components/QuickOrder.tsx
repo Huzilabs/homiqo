@@ -1,8 +1,14 @@
 "use client";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { LoaderCircle, Lock, Minus, Plus, X } from "lucide-react";
 import ProductImage from "@/components/ProductImage";
+import { ADDRESS_HINT } from "@/lib/address-check";
+// location button loads with the form, not with the page (keeps the product page JS the same)
+const loadLocation = () => import("@/components/ShareLocation");
+const ShareLocation = lazy(loadLocation);
+// address check from the same lazy file (already loading once the form is open); never blocks if it fails to load
+const looksThin = (a: string) => loadLocation().then((m) => m.addressLooksThin(a), () => false);
 import { track } from "@/lib/analytics";
 import { formatPrice } from "@/lib/format";
 import { FLASH_OFFER, STORE, flashDiscount, shippingFor } from "@/lib/config";
@@ -51,6 +57,8 @@ export default function QuickOrder({ product, initialQty, onClose }: { product: 
   const leadTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const dialog = useRef<HTMLDivElement>(null);
   const [already, setAlready] = useState<LastOrder | null>(null);
+  const [addrHint, setAddrHint] = useState(false); // soft "add house # / landmark" hint
+  const [addrNudged, setAddrNudged] = useState(false); // the hint stops one submit at most, never more
 
   const price = Number(product.price);
   const bundleSave = Number(product.bundle_save || 0);
@@ -144,8 +152,9 @@ export default function QuickOrder({ product, initialQty, onClose }: { product: 
     remember(e.currentTarget);
     const f = new FormData(e.currentTarget);
     const customer: Record<string, string> = Object.fromEntries(
-      ["customer_name", "phone", "address", "city", "notes"].map((k) => [k, String(f.get(k) || "").trim()]),
+      ["customer_name", "phone", "address", "city", "notes", "geo_lat", "geo_lng", "geo_accuracy"].map((k) => [k, String(f.get(k) || "").trim()]),
     );
+    for (const k of ["geo_lat", "geo_lng", "geo_accuracy"]) if (!customer[k]) delete customer[k];
     // friendly checks shown under each field (instead of the browser's popups)
     const errs: Record<string, string> = {};
     if (customer.customer_name.length < 2) errs.customer_name = "Please write your name";
@@ -157,6 +166,14 @@ export default function QuickOrder({ product, initialQty, onClose }: { product: 
     if (Object.keys(errs).length) {
       sendVisitEvent("checkout_error", { label: `quick form: ${Object.keys(errs).join(", ")}` });
       dialog.current?.querySelector<HTMLInputElement>(`[name=${Object.keys(errs)[0]}]`)?.focus();
+      return;
+    }
+    // thin address (no house # / street / landmark): ask once, then let the order through
+    if (!addrNudged && (await looksThin(customer.address))) {
+      setAddrNudged(true);
+      setAddrHint(true);
+      sendVisitEvent("checkout_error", { label: "quick form: address hint" });
+      dialog.current?.querySelector<HTMLInputElement>("[name=address]")?.focus();
       return;
     }
     customer.phone = normalizePkMobile(customer.phone);
@@ -279,8 +296,15 @@ export default function QuickOrder({ product, initialQty, onClose }: { product: 
             </div>
             <div>
               <label className="label" htmlFor="qo-address">Complete address *</label>
-              <input id="qo-address" name="address" autoComplete="street-address" placeholder="House #, street, area / block, landmark" aria-invalid={!!fieldErr.address} className={`input ${fieldErr.address ? "border-rose-500" : ""}`} />
-              {fieldErr.address && <p className="mt-1 text-xs font-medium text-rose-600">{fieldErr.address}</p>}
+              <input id="qo-address" name="address" autoComplete="street-address" placeholder="House #, street, area / block, landmark" aria-invalid={!!fieldErr.address}
+                onBlur={(e) => { const v = e.target.value; if (v.trim()) looksThin(v).then(setAddrHint); else setAddrHint(false); }}
+                className={`input ${fieldErr.address ? "border-rose-500" : ""}`} />
+              {fieldErr.address ? (
+                <p className="mt-1 text-xs font-medium text-rose-600">{fieldErr.address}</p>
+              ) : addrHint && (
+                <p className="mt-1 text-xs text-amber-700" role="status">{ADDRESS_HINT}{addrNudged ? " — phir bhi order karna hai to dobara “Place order” dabayein." : ""}</p>
+              )}
+              <Suspense fallback={null}><ShareLocation onFix={() => { const form = dialog.current?.querySelector("form"); if (form) saveLead(form, [item], subtotal); }} /></Suspense>
             </div>
             {addons.map((addon) => {
               const addOn = picked.includes(addon.id);

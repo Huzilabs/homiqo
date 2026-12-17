@@ -104,7 +104,7 @@ export default async function AdminOrders({
     return qb;
   };
   const BOARD_COLS =
-    "id, order_number, created_at, customer_name, phone, city, total, status, source, payment_method, offer_discount, courier, tracking_number, postex_status, postex_attempt_reason, replacement_tracking, call_status, call_attempts, call_note, issue_followup, issue_note";
+    "id, order_number, created_at, customer_name, phone, city, total, status, source, payment_method, offer_discount, courier, tracking_number, postex_status, postex_attempt_reason, replacement_tracking, call_status, call_attempts, call_note, issue_followup, issue_note, geo_lat, geo_lng, geo_accuracy";
   const sel = (cols: string) => (productId ? `${cols}, order_items!inner(product_id)` : cols);
 
   const base = () => {
@@ -385,6 +385,8 @@ export default async function AdminOrders({
             id: o.id, order_number: o.order_number, customer_name: o.customer_name, city: o.city, phone: o.phone, status: o.status,
             total: Number(o.total), payment_method: o.payment_method, courier: o.courier, tracking_number: o.tracking_number,
             postex_status: o.postex_status ?? null, call_status: o.call_status ?? null, call_note: o.call_note ?? null, call_attempts: o.call_attempts ?? 0, created_at: o.created_at, items: items.get(o.id) || [],
+            flags: risk.get(o.id) || [],
+            geo: o.geo_lat != null && o.geo_lng != null ? { lat: Number(o.geo_lat), lng: Number(o.geo_lng), accuracy: o.geo_accuracy == null ? null : Number(o.geo_accuracy) } : null,
           }))}
         />
       )}

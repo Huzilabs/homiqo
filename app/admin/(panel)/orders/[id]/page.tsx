@@ -20,6 +20,8 @@ import ProductImage from "@/components/ProductImage";
 import { createClient } from "@/lib/supabase/server";
 import { formatDate, formatPrice, STATUS_LABEL } from "@/lib/format";
 import type { Order, OrderEvent, OrderItem } from "@/lib/types";
+import OrderLocation from "@/components/admin/OrderLocation";
+import AskLocationButton from "@/components/admin/AskLocationButton";
 
 export default async function AdminOrderDetail({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -170,6 +172,18 @@ export default async function AdminOrderDetail({ params }: { params: Promise<{ i
               <div><dt className="text-gray-500">City</dt><dd className="font-medium">{o.city}</dd></div>
               <div><dt className="text-gray-500">Postal code</dt><dd className="font-medium">{o.postal_code || "—"}</dd></div>
               <div className="sm:col-span-2"><dt className="text-gray-500">Address</dt><dd className="font-medium">{o.address}</dd></div>
+              {o.geo_lat != null && o.geo_lng != null && (
+                <div className="sm:col-span-2 print:hidden">
+                  <dt className="text-gray-500">Customer&apos;s location</dt>
+                  <dd className="mt-1"><OrderLocation id={o.id} lat={Number(o.geo_lat)} lng={Number(o.geo_lng)} accuracy={o.geo_accuracy == null ? null : Number(o.geo_accuracy)} geoAddress={o.geo_address} city={o.city} /></dd>
+                </div>
+              )}
+              {o.geo_lat == null && ["pending", "confirmed", "packed"].includes(o.status) && (
+                <div className="sm:col-span-2 print:hidden">
+                  <dt className="text-gray-500">Customer&apos;s location</dt>
+                  <dd className="mt-1 flex flex-wrap items-center gap-2"><span className="text-gray-500">Not shared yet</span><AskLocationButton order={o} /></dd>
+                </div>
+              )}
               {o.notes && <div className="sm:col-span-2"><dt className="text-gray-500">Notes</dt><dd className="whitespace-pre-line font-medium">{o.notes}</dd></div>}
             </dl>
           </div>

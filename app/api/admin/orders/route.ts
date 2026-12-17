@@ -46,7 +46,11 @@ export async function POST(req: Request) {
     await supabase.from("order_events").insert({ order_id: row.id, status: "pending", note: b.lead_id ? "Created by admin from an abandoned checkout" : "Created by admin (WhatsApp / phone order)" });
     // "Confirmed" is set below by the courier booking (postex_book_order), not here — an order that is already
     // confirmed would not be booked again until the admin moved it back to pending.
-    await supabase.from("orders").update({ source: b.lead_id ? "abandoned" : "whatsapp" }).eq("id", row.id);
+    // an abandoned checkout keeps the location the customer shared on the order form
+    const { data: geo } = b.lead_id
+      ? await supabase.from("checkout_leads").select("geo_lat, geo_lng, geo_accuracy").eq("id", b.lead_id).maybeSingle()
+      : { data: null };
+    await supabase.from("orders").update({ source: b.lead_id ? "abandoned" : "whatsapp", ...(geo?.geo_lat != null ? geo : {}) }).eq("id", row.id);
     if (b.lead_id) await supabase.from("checkout_leads").update({ status: "converted", order_id: row.id, updated_at: new Date().toISOString() }).eq("id", b.lead_id);
   }
   // special price (repeat customer etc.): place_order always uses the shop price, so set the agreed price right after

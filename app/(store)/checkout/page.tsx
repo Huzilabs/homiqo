@@ -1,10 +1,16 @@
 "use client";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { Suspense, lazy, useEffect, useRef, useState } from "react";
 import { Banknote, Landmark, LoaderCircle, Lock } from "lucide-react";
 import BankDetails from "@/components/BankDetails";
 import ProductImage from "@/components/ProductImage";
+import { ADDRESS_HINT } from "@/lib/address-check";
+// location button loads with the form, not with the page (keeps the product page JS the same)
+const loadLocation = () => import("@/components/ShareLocation");
+const ShareLocation = lazy(loadLocation);
+// address check from the same lazy file (already loading once the form is open); never blocks if it fails to load
+const looksThin = (a: string) => loadLocation().then((m) => m.addressLooksThin(a), () => false);
 import { useCart } from "@/lib/cart";
 import { track } from "@/lib/analytics";
 import { formatPrice } from "@/lib/format";
@@ -40,6 +46,9 @@ export default function CheckoutPage() {
   const [error, setError] = useState<string | null>(null);
   const placed = useRef(false);
   const [cities, setCities] = useState<string[]>(POPULAR);
+  const [addrHint, setAddrHint] = useState(false); // soft "add house # / landmark" hint
+  const [addrNudged, setAddrNudged] = useState(false); // the hint stops one submit at most, never more
+  const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
     createClient()
@@ -75,8 +84,17 @@ export default function CheckoutPage() {
     setError(null);
     const f = new FormData(e.currentTarget);
     const customer: Record<string, string> = Object.fromEntries(
-      ["customer_name", "phone", "email", "address", "city", "postal_code", "notes"].map((k) => [k, String(f.get(k) || "").trim()]),
+      ["customer_name", "phone", "email", "address", "city", "postal_code", "notes", "geo_lat", "geo_lng", "geo_accuracy"].map((k) => [k, String(f.get(k) || "").trim()]),
     );
+    for (const k of ["geo_lat", "geo_lng", "geo_accuracy"]) if (!customer[k]) delete customer[k];
+    // thin address (no house # / street / landmark): ask once, then let the order through
+    if (!addrNudged && (await looksThin(customer.address))) {
+      setAddrNudged(true);
+      setAddrHint(true);
+      sendVisitEvent("checkout_error", { label: "checkout: address hint" });
+      formRef.current?.querySelector<HTMLInputElement>("[name=address]")?.focus();
+      return;
+    }
     customer.payment_method = payment;
     if (offer?.claimed) customer.flash_offer = offer.id;
     // Use the courier's spelling of the city when we can match it — but never block the order over it
@@ -154,6 +172,7 @@ export default function CheckoutPage() {
       </details>
 
       <form
+        ref={formRef}
         onSubmit={onSubmit}
         onChange={onFormChange}
         onBlur={onFormChange}
@@ -179,7 +198,14 @@ export default function CheckoutPage() {
                 <input id="city" name="city" list="cities" required className="input" autoComplete="address-level2" placeholder="Start typing your city" />
                 <datalist id="cities">{cities.map((c) => <option key={c} value={c} />)}</datalist>
               </div>
-              <Field label="Complete address" name="address" required placeholder="House #, street, area / block" autoComplete="street-address" className="sm:col-span-2" />
+              <div className="sm:col-span-2">
+                <Field label="Complete address" name="address" required placeholder="House #, street, area / block, landmark" autoComplete="street-address"
+                  onBlur={(e) => { const v = e.target.value; if (v.trim()) looksThin(v).then(setAddrHint); else setAddrHint(false); }} />
+                {addrHint && (
+                  <p className="mt-1 text-xs text-amber-700" role="status">{ADDRESS_HINT}{addrNudged ? " — phir bhi order karna hai to dobara “Place order” dabayein." : ""}</p>
+                )}
+                <Suspense fallback={null}><ShareLocation onFix={() => { if (formRef.current) saveLead(formRef.current, items, subtotal); }} /></Suspense>
+              </div>
             </div>
             <details className="mt-4 text-sm">
               <summary className="cursor-pointer font-medium text-brand-700">+ Add email, postal code or a note (optional)</summary>

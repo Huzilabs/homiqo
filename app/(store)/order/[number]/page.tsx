@@ -4,6 +4,7 @@ import { CircleCheck, Mail, PhoneCall, Truck } from "lucide-react";
 import BankDetails from "@/components/BankDetails";
 import OrderDetails from "@/components/OrderDetails";
 import ConfirmOrderBox from "@/components/ConfirmOrderBox";
+import OrderShareLocation from "@/components/OrderShareLocation";
 import OrderTimeline from "@/components/OrderTimeline";
 import { createClient } from "@/lib/supabase/server";
 import type { TrackedOrder } from "@/lib/types";
@@ -20,16 +21,18 @@ export default async function OrderPage({
   searchParams,
 }: {
   params: Promise<{ number: string }>;
-  searchParams: Promise<{ phone?: string }>;
+  searchParams: Promise<{ phone?: string; loc?: string }>;
 }) {
   const { number } = await params;
-  const { phone } = await searchParams;
+  const { phone, loc } = await searchParams;
   let order: TrackedOrder | null = null;
   if (phone) {
     const supabase = await createClient();
     const { data } = await supabase.rpc("track_order", { p_order_number: number, p_phone: phone });
     order = data as TrackedOrder | null;
   }
+
+  const askLocation = !!order && !!phone && ["pending", "confirmed", "packed", "shipped"].includes(order.status) && order.has_location === false;
 
   return (
     <div className="container-x max-w-3xl py-14">
@@ -43,12 +46,17 @@ export default async function OrderPage({
         </p>
       </div>
 
+      {askLocation && loc === "1" && <OrderShareLocation orderNumber={order!.order_number} phone={phone!} highlight />}
+
       {order && <OrderTimeline order={order} />}
 
       {/* the customer confirms (or cancels) — the WhatsApp link we send opens this page */}
       {order && phone && ["pending", "confirmed"].includes(order.status) && order.payment_method !== "bank_transfer" && (
         <ConfirmOrderBox orderNumber={order.order_number} phone={phone} total={Number(order.total)} response={order.customer_response} />
       )}
+
+      {/* location for the rider, until the order has one: first on the page from the WhatsApp request link (?loc=1) */}
+      {askLocation && loc !== "1" && <OrderShareLocation orderNumber={order!.order_number} phone={phone!} />}
 
       {/* Before delivery: tell the customer what the rider may NOT ask for, and to call us instead of refusing */}
       {order && ["pending", "confirmed", "packed", "shipped"].includes(order.status) && (

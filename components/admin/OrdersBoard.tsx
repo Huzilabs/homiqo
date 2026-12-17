@@ -3,6 +3,9 @@ import Link from "@/components/admin/AdminLink";
 import { isApiCourier } from "@/lib/courier";
 import { announceConfirmed } from "@/lib/confirm-event";
 import CallStatusSelect from "./CallStatusSelect";
+import OrderLocation from "./OrderLocation";
+import AskLocationButton from "./AskLocationButton";
+import { RiskChip } from "./OrderBadges";
 import { showsCallStatus } from "@/lib/call-status";
 import { BulkBar, OrdersSelection, RowCheckbox, SelectAll } from "./OrdersBulk";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
@@ -27,6 +30,8 @@ export type BoardOrder = {
   call_attempts?: number;
   created_at: string;
   items: { name: string; qty: number }[];
+  geo?: { lat: number; lng: number; accuracy: number | null } | null; // customer's shared location
+  flags?: string[]; // order_risk_flags
 };
 
 const COLUMNS = [
@@ -151,6 +156,9 @@ export default function OrdersBoard({ orders, totals = {}, step = 25 }: { orders
                     <p className="mt-1 truncate font-medium">{o.customer_name} <span className="font-normal text-gray-500">· {o.city}</span></p>
                     <p className="truncate text-xs text-gray-500">{o.items.map((i) => `${i.qty}× ${i.name}`).join(", ")}</p>
                     <p className="mt-1 text-[11px] text-gray-400">{when(o.created_at)}</p>
+                    {["pending", "confirmed"].includes(statusOf(o)) && <RiskChip flags={o.flags} />}
+                    {o.geo ? <OrderLocation compact id={o.id} lat={o.geo.lat} lng={o.geo.lng} accuracy={o.geo.accuracy} />
+                      : ["pending", "confirmed", "packed"].includes(statusOf(o)) && <AskLocationButton compact order={{ ...o, status: statusOf(o) }} />}
                     {isApiCourier(o.courier) && o.tracking_number && (
                       <p className="mt-1 inline-flex items-center gap-1 font-mono text-[11px] text-gray-600"><Truck className="h-3 w-3" /> {o.courier === "Runzo" ? "Runzo " : o.courier === "Run Courier" ? "RC " : ""}{o.tracking_number} · {o.postex_status || "Booked"}</p>
                     )}

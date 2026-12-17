@@ -71,6 +71,10 @@ export interface Order {
   postex_error?: string | null;
   postex_city?: string | null;
   replacement_tracking?: string | null;
+  geo_lat?: number | null; // customer's shared location from the order form (optional)
+  geo_lng?: number | null;
+  geo_accuracy?: number | null; // metres
+  geo_address?: string | null; // approx. area from one admin lookup (OpenStreetMap)
 }
 
 export interface OrderItem {
@@ -109,6 +113,7 @@ export interface TrackedOrder {
   created_at: string;
   items: Pick<OrderItem, "product_name" | "product_image" | "unit_price" | "quantity" | "line_total">[];
   events: OrderEvent[];
+  has_location?: boolean; // the order already has the customer's location (track_order, 17 Dec 2026)
 }
 
 export interface CartItem {
