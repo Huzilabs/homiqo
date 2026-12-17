@@ -67,21 +67,39 @@ function setValue(box: HTMLInputElement, v: string) {
   box.dispatchEvent(new FocusEvent("focusout", { bubbles: true })); // re-checks hints / errors
 }
 
-// Put the location into the form's address box: fill it when empty, otherwise add what's missing at the end
-function fillAddress(box: HTMLInputElement | null, area: string, code: string) {
+// Put the location into the form's address box: fill it when empty, otherwise add what's missing at the end.
+// "empty" = the box was empty: the cursor goes to the start so the customer types house # / gali in front.
+type Filled = false | "added" | "empty";
+function fillAddress(box: HTMLInputElement | null, area: string, code: string): Filled {
   if (!box) return false;
   const cur = box.value.trim();
   if (cur.includes(code)) return false;
   const missing = area && !cur.toLowerCase().includes(area.split(",")[0].toLowerCase()) ? area : "";
   const add = [missing, `Google Map: ${code}`].filter(Boolean).join(", ");
-  const next = cur ? `${cur.replace(/[,\s]+$/, "")}, ${add}` : add;
-  setValue(box, next);
-  return true;
+  if (cur) { setValue(box, `${cur.replace(/[,\s]+$/, "")}, ${add}`); return "added"; }
+  setValue(box, add);
+  box.dataset.geoFill = add;
+  if (!box.dataset.geoJoin) {
+    // "House 12 Gali 3" typed in front → "House 12 Gali 3, <filled text>" when they leave the box
+    box.dataset.geoJoin = "1";
+    box.addEventListener("blur", () => {
+      const fill = box.dataset.geoFill || "";
+      const v = box.value;
+      if (!fill || !v.endsWith(fill)) return;
+      const front = v.slice(0, -fill.length);
+      if (front.trim() && !/[,\s]$/.test(front)) setValue(box, `${front}, ${fill}`);
+      else if (front.trim() && /\S\s+$/.test(front) && !/,\s*$/.test(front)) setValue(box, `${front.trimEnd()}, ${fill}`);
+    });
+  }
+  box.focus({ preventScroll: true });
+  box.setSelectionRange(0, 0);
+  box.scrollLeft = 0;
+  return "empty";
 }
 
 export default function ShareLocation({ onFix }: { onFix?: (fix: GeoFix | null) => void }) {
   const [state, setState] = useState<State>({ kind: "idle" });
-  const [filled, setFilled] = useState(false);
+  const [filled, setFilled] = useState<Filled>(false);
   const root = useRef<HTMLDivElement>(null);
   const fix = state.kind === "ok" ? state.fix : null;
   // tell the form after render, so the hidden inputs already hold the new values (abandoned-lead save reads them)
@@ -141,7 +159,12 @@ export default function ShareLocation({ onFix }: { onFix?: (fix: GeoFix | null) 
           </span>
         </button>
       )}
-      {fix && filled && <p className="mt-0.5 text-ink/60">Shehar aur address location se likh diye — ghar # / gali check kar lein.</p>}
+      {fix && filled === "empty" && (
+        <p className="mt-1 rounded-lg bg-amber-50 px-2.5 py-1.5 text-[13px] font-medium text-amber-800">
+          ✍️ Address ke shuru mein ghar # / gali likh dein <span className="font-normal text-amber-700">(jaise: House 12, Gali 3)</span>
+        </p>
+      )}
+      {fix && filled === "added" && <p className="mt-0.5 text-ink/60">Location address mein add ho gayi — ghar # / gali check kar lein.</p>}
       {state.kind === "fail" && <p className="mt-1 text-ink/60" role="status">{state.msg}</p>}
     </div>
   );
