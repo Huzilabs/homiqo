@@ -299,12 +299,12 @@ export default function QuickOrder({ product, initialQty, onClose }: { product: 
               <input id="qo-address" name="address" autoComplete="street-address" placeholder="House #, street, area / block, landmark" aria-invalid={!!fieldErr.address}
                 onBlur={(e) => { const v = e.target.value; if (v.trim()) looksThin(v).then(setAddrHint); else setAddrHint(false); }}
                 className={`input ${fieldErr.address ? "border-rose-500" : ""}`} />
+              <Suspense fallback={null}><ShareLocation onFix={() => { const form = dialog.current?.querySelector("form"); if (form) saveLead(form, [item], subtotal); }} /></Suspense>
               {fieldErr.address ? (
                 <p className="mt-1 text-xs font-medium text-rose-600">{fieldErr.address}</p>
               ) : addrHint && (
                 <p className="mt-1 text-xs text-amber-700" role="status">{ADDRESS_HINT}{addrNudged ? " — phir bhi order karna hai to dobara “Place order” dabayein." : ""}</p>
               )}
-              <Suspense fallback={null}><ShareLocation onFix={() => { const form = dialog.current?.querySelector("form"); if (form) saveLead(form, [item], subtotal); }} /></Suspense>
             </div>
             {addons.map((addon) => {
               const addOn = picked.includes(addon.id);

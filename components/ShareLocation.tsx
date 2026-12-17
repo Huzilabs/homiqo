@@ -16,8 +16,53 @@ const FAIL: Record<number, string> = {
   3: "Location aane mein der ho gayi — dobara try karein ya address poora likh dein.",
 };
 
+// Google "plus code" (Open Location Code, 10 digits ≈ 14 m), worked out on the phone: riders can type it in Google Maps
+const OLC = "23456789CFGHJMPQRVWX";
+export function plusCode(lat: number, lng: number) {
+  let la = Math.min(Math.floor((lat + 90) * 8000), 180 * 8000 - 1);
+  let lo = Math.floor((((lng + 180) % 360) + 360) % 360 * 8000);
+  let code = "";
+  for (const [i, d] of [160000, 8000, 400, 20, 1].entries()) {
+    code += OLC[Math.floor(la / d)] + OLC[Math.floor(lo / d)];
+    la %= d; lo %= d;
+    if (i === 3) code += "+";
+  }
+  return code;
+}
+
+// street / area from OpenStreetMap (free, one lookup per tap); the city has its own field
+async function areaName(lat: number, lng: number): Promise<string> {
+  try {
+    const ctl = new AbortController();
+    const t = setTimeout(() => ctl.abort(), 5000);
+    const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=18&addressdetails=1&accept-language=en&lat=${lat}&lon=${lng}`, { signal: ctl.signal });
+    clearTimeout(t);
+    const a = (await r.json())?.address || {};
+    const road = [a.house_number, a.road].filter(Boolean).join(" ");
+    const parts = [road, a.neighbourhood, a.quarter, a.residential, a.hamlet, a.village, a.suburb, a.city_district]
+      .filter((x): x is string => !!x && !/^\d+$/.test(x));
+    return [...new Set(parts)].slice(0, 3).join(", ");
+  } catch { return ""; }
+}
+
+// Put the location into the form's address box: fill it when empty, otherwise add what's missing at the end
+function fillAddress(box: HTMLInputElement | null, area: string, code: string) {
+  if (!box) return false;
+  const cur = box.value.trim();
+  if (cur.includes(code)) return false;
+  const missing = area && !cur.toLowerCase().includes(area.split(",")[0].toLowerCase()) ? area : "";
+  const add = [missing, `Google Map: ${code}`].filter(Boolean).join(", ");
+  const next = cur ? `${cur.replace(/[,\s]+$/, "")}, ${add}` : add;
+  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set?.call(box, next);
+  box.dispatchEvent(new Event("input", { bubbles: true })); // React + abandoned-lead save see the new text
+  box.dispatchEvent(new FocusEvent("focusout", { bubbles: true })); // re-checks the "add house #" hint
+  return true;
+}
+
 export default function ShareLocation({ onFix }: { onFix?: (fix: GeoFix | null) => void }) {
   const [state, setState] = useState<State>({ kind: "idle" });
+  const [filled, setFilled] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
   const fix = state.kind === "ok" ? state.fix : null;
   // tell the form after render, so the hidden inputs already hold the new values (abandoned-lead save reads them)
   const cb = useRef(onFix);
@@ -38,16 +83,20 @@ export default function ShareLocation({ onFix }: { onFix?: (fix: GeoFix | null) 
       (p) => {
         const f = { lat: p.coords.latitude, lng: p.coords.longitude, accuracy: Math.round(p.coords.accuracy) };
         setState({ kind: "ok", fix: f });
+        if (f.accuracy <= 500) {
+          const box = root.current?.closest("form")?.querySelector<HTMLInputElement>("input[name=address]") ?? null;
+          areaName(f.lat, f.lng).then((area) => setFilled(fillAddress(box, area, plusCode(f.lat, f.lng))));
+        }
       },
       (e) => setState({ kind: "fail", msg: FAIL[e.code] || FAIL[2] }),
       { enableHighAccuracy: true, timeout: 10_000, maximumAge: 60_000 },
     );
   };
 
-  const clear = () => setState({ kind: "idle" });
+  const clear = () => { setState({ kind: "idle" }); setFilled(false); };
 
   return (
-    <div className="mt-1.5 text-[12.5px]">
+    <div ref={root} className="mt-1.5 text-[12.5px]">
       <input type="hidden" name="geo_lat" value={fix ? fix.lat.toFixed(6) : ""} />
       <input type="hidden" name="geo_lng" value={fix ? fix.lng.toFixed(6) : ""} />
       <input type="hidden" name="geo_accuracy" value={fix ? String(fix.accuracy) : ""} />
@@ -61,6 +110,7 @@ export default function ShareLocation({ onFix }: { onFix?: (fix: GeoFix | null) 
           {state.kind === "asking" ? "📍 Location li ja rahi hai…" : "📍 Apni current location add karein (rider ko ghar dhoondne mein asaani)"}
         </button>
       )}
+      {fix && filled && <p className="mt-0.5 text-ink/60">Address mein location likh di — ghar # / gali check kar lein.</p>}
       {state.kind === "fail" && <p className="mt-1 text-ink/60" role="status">{state.msg}</p>}
     </div>
   );
