@@ -281,3 +281,90 @@ begin
 end $$;
 revoke all on function public.customer_share_location(text, text, double precision, double precision, double precision) from public;
 grant execute on function public.customer_share_location(text, text, double precision, double precision, double precision) to anon, authenticated;
+
+-- track_order also says whether the order has a location yet (the order page shows "📍 Location bhejein" until it does).
+-- Same as the live 17 Dec function plus 'has_location'.
+CREATE OR REPLACE FUNCTION public.track_order(p_order_number text, p_phone text)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+declare v_order orders%rowtype;
+begin
+  select * into v_order from orders
+  where order_number = upper(trim(p_order_number))
+    and right(regexp_replace(phone, '\D', '', 'g'), 10) = right(regexp_replace(p_phone, '\D', '', 'g'), 10);
+  if not found then return null; end if;
+  return jsonb_build_object(
+    'order_number', v_order.order_number,
+    'customer_name', v_order.customer_name,
+    'city', v_order.city,
+    'status', v_order.status,
+    'courier', v_order.courier,
+    'tracking_number', v_order.tracking_number,
+    'postex_status', v_order.postex_status,
+    'postex_attempt_reason', v_order.postex_attempt_reason,
+    'customer_confirmed_at', v_order.customer_confirmed_at,
+    'customer_response', v_order.customer_response,
+    'subtotal', v_order.subtotal,
+    'shipping_fee', v_order.shipping_fee,
+    'discount', v_order.discount,
+    'total', v_order.total,
+    'payment_method', v_order.payment_method,
+    'created_at', v_order.created_at,
+    'has_location', v_order.geo_lat is not null,
+    'items', coalesce((select jsonb_agg(jsonb_build_object(
+                 'product_name', product_name, 'product_image', product_image,
+                 'unit_price', unit_price, 'quantity', quantity, 'line_total', line_total))
+               from order_items where order_id = v_order.id), '[]'::jsonb),
+    'events', coalesce((select jsonb_agg(jsonb_build_object('status', status, 'note', note, 'created_at', created_at) order by created_at)
+               from order_events where order_id = v_order.id), '[]'::jsonb)
+  );
+end $function$;
+
+-- Return-risk flags (admin). Live 26 Nov flags (blocked, refused_before, duplicate) unchanged; address and new signals:
+--  short_address  short address (as before) but only while there is NO shared location
+--  vague_address  no house # / street / mohalla / landmark (same word list as components/ShareLocation.tsx) and no location
+--  risky_city     the city's parcels came back ≥ 50% of the time (≥ 4 delivered/returned in 120 days; overall ≈ 35% on 17 Dec)
+--  many_orders    3+ other orders from this number in the last 30 days (not customer-cancelled)
+-- The level (🔴 high / 🟠 check) is worked out in components/admin/OrderBadges.tsx (riskLevel).
+CREATE OR REPLACE FUNCTION public.order_risk_flags(p_ids uuid[])
+ RETURNS TABLE(order_id uuid, flags text[])
+ LANGUAGE sql
+ STABLE SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+  with o as (
+    select id, right(regexp_replace(phone, '\D', '', 'g'), 10) p, address, lower(trim(city)) c, created_at, geo_lat
+    from orders where id = any(p_ids)
+  ),
+  city_rate as (
+    select lower(trim(x.city)) c,
+           count(*) filter (where x.postex_status ~* '^return' or x.postex_attempt_reason = 'Refused to receive')::numeric / count(*) rate
+    from orders x
+    where x.created_at > now() - interval '120 days' and lower(trim(x.city)) in (select c from o)
+      and (x.status = 'delivered' or x.postex_status ~* '^return' or x.postex_attempt_reason = 'Refused to receive')
+    group by 1 having count(*) >= 4
+  )
+  select o.id, array_remove(array[
+    case when exists (select 1 from blocked_phones b where b.phone10 = o.p) then 'blocked' end,
+    case when exists (
+      select 1 from orders x where right(regexp_replace(x.phone, '\D', '', 'g'), 10) = o.p and x.id <> o.id and x.created_at < o.created_at
+        and (x.postex_status ~* '^return' or x.postex_attempt_reason = 'Refused to receive' or (x.status = 'cancelled' and coalesce(x.customer_response,'') <> 'cancelled'))
+    ) then 'refused_before' end,
+    case when o.geo_lat is null and (length(regexp_replace(coalesce(o.address,''), '\s+', ' ', 'g')) < 20 or array_length(regexp_split_to_array(trim(coalesce(o.address,'')), '\s+'), 1) < 4) then 'short_address' end,
+    case when o.geo_lat is null and coalesce(o.address,'') !~* '[0-9۰-۹]|\m(h\s*#|h\.?\s*no|house|ghar|makan|street|st|gali|galli|mohalla|mohallah|muhalla|block|sector|phase|colony|town|society|plot|flat|apartment|floor|chak|village|gaon|goth|basti|near|nazd|nazdeek|qareeb|opposite|samne|masjid|mosque|school|college|hospital|shop|dukan|dukaan|store|chowk|chowrangi|road|rd|bazar|bazaar|market|stop|adda|park|tower|plaza|post office|dakhana|dak khana)\M|مکان|گھر|گلی|محلہ|بلاک|سیکٹر|کالونی|ٹاؤن|چک|گاؤں|بستی|نزد|قریب|مسجد|سکول|اسکول|ہسپتال|دکان|چوک|روڈ|بازار|مارکیٹ|اڈہ|ڈاکخانہ'
+         then 'vague_address' end,
+    case when exists (select 1 from city_rate r where r.c = o.c and r.rate >= 0.5) then 'risky_city' end,
+    case when exists (
+      select 1 from orders x where right(regexp_replace(x.phone, '\D', '', 'g'), 10) = o.p and x.id <> o.id and x.status <> 'cancelled'
+        and abs(extract(epoch from (x.created_at - o.created_at))) < 3 * 86400
+    ) then 'duplicate' end,
+    case when (select count(*) from orders x where right(regexp_replace(x.phone, '\D', '', 'g'), 10) = o.p and x.id <> o.id
+                 and coalesce(x.customer_response,'') <> 'cancelled' and x.created_at > o.created_at - interval '30 days' and x.created_at <= o.created_at + interval '30 days') >= 3
+         then 'many_orders' end
+  ], null)
+  from o
+  where public.is_admin() or session_user in ('postgres','supabase_admin')
+$function$;
