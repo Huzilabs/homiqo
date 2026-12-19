@@ -43,9 +43,14 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       .then(({ data }) => setCombos((data || []).map((c) => ({ id: c.id, price: Number(c.price), components: c.components || [] }))), () => {});
     createClient()
       .from("products")
-      .select("id, category")
+      .select("id, category, bundle_save")
       .eq("is_active", true)
-      .then(({ data }) => setCategories(Object.fromEntries((data || []).map((p) => [p.id as string, (p.category as string) ?? null]))), () => {});
+      .then(({ data }) => {
+        setCategories(Object.fromEntries((data || []).map((p) => [p.id as string, (p.category as string) ?? null])));
+        // carts saved earlier may hold an old "Buy 2" saving; the order always uses the product's current one
+        const save = new Map((data || []).map((p) => [p.id as string, Number(p.bundle_save || 0)]));
+        setItems((prev) => prev.map((i) => (save.has(i.product_id) && save.get(i.product_id) !== Number(i.bundle_save || 0) ? { ...i, bundle_save: save.get(i.product_id) } : i)));
+      }, () => {});
   }, []);
 
   useEffect(() => {

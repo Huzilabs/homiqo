@@ -79,6 +79,8 @@ export default async function CategoryPage({ params }: { params: Params }) {
     ]),
   ];
 
+  const saves = [...new Set(products.map((p) => Number(p.bundle_save || 0)).filter((n) => n > 0))];
+
   return (
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={ld(jsonLd)} />
@@ -93,6 +95,7 @@ export default async function CategoryPage({ params }: { params: Params }) {
         heroAlt={hero?.name || info.h1}
         banner={info.banner}
         freeShip={!products.length || products.some((p) => freeDelivery(p.category))}
+        buy2={saves.length === 1 ? `Buy 2, save Rs ${saves[0]}` : undefined}
       />
 
       <div className="container-x pt-10">

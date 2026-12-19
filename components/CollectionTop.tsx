@@ -34,6 +34,7 @@ export default function CollectionTop({
   heroAlt,
   banner,
   freeShip = true,
+  buy2 = "Buy 2, save up to Rs 300",
 }: {
   crumb: string;
   title: string;
@@ -43,6 +44,7 @@ export default function CollectionTop({
   heroAlt: string;
   banner?: HeroBanner; // designed hero: HTML text + product photo
   freeShip?: boolean; // false on the skincare collection (Rs 250 delivery)
+  buy2?: string; // "Buy 2" text; category pages pass the exact saving of their products
 }) {
   const crumbs = (
     <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[12.5px] text-ink/55">
@@ -149,7 +151,7 @@ export default function CollectionTop({
               { I: Banknote, t: "Cash on delivery" },
               { I: PackageOpen, t: "Open & check first" },
               { I: RefreshCw, t: "7-day replacement" },
-              { I: Tags, t: "Buy 2, save Rs 300" },
+              { I: Tags, t: buy2 },
             ].map(({ I, t }) => (
               <li key={t} className="flex shrink-0 items-center gap-2"><I className="h-5 w-5" strokeWidth={1.7} /> {t}</li>
             ))}

@@ -34,7 +34,7 @@ const getCatalog = unstable_cache(
     if (error) throw new Error(`getCatalog: ${error.message}`); // don't cache a failed read
     return ((data as Product[]) || []).map(normalize);
   },
-  ["catalog-v1"],
+  ["catalog-v2"],
   { tags: [PRODUCTS_TAG], revalidate: 10800 },
 );
 
