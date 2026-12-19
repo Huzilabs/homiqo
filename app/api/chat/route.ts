@@ -1,7 +1,7 @@
 import { orderable } from "@/lib/config";
 import { NextResponse } from "next/server";
 import { getProducts } from "@/lib/products";
-import { BANK, FLASH_OFFER, STORE } from "@/lib/config";
+import { BANK, FLASH_OFFER, SKINCARE_DELIVERY_FEE, STORE } from "@/lib/config";
 import { placeOrderAndNotify } from "@/lib/place-order";
 import type { Product } from "@/lib/types";
 
@@ -90,7 +90,7 @@ async function systemPrompt(products: Product[]) {
 LANGUAGE: Always reply in the SAME language and script the customer used in their last message — if they write Roman Urdu (e.g. "kitne ka hai"), reply in Roman Urdu; Urdu script → Urdu; English → English. Keep replies short (2–5 lines), warm and clear. Use simple words. Use at most one or two emojis.
 
 STORE FACTS (only promise these):
-- Delivery: FREE delivery on every order, all over Pakistan, usually 2–5 working days (courier: PostEx).
+- Delivery: all over Pakistan, usually 2–5 working days. FREE, except an order with ONLY Skincare products: Rs ${SKINCARE_DELIVERY_FEE} delivery (one fee per order). Any non-Skincare product in the same order makes delivery free.
 - Payment: Cash on Delivery (COD). The customer can OPEN the parcel and check the product in front of the rider before paying.
 - Bank transfer: ${BANK.discountPct}% off products (${BANK.bank}); customer sends the payment screenshot on WhatsApp ${BANK.whatsappDisplay}.
 - Buy 2 of the same product: the saving differs by product (Rs 300 on most, Rs 150 on skincare) — use only the "Buy 2" amount listed under that product below.
@@ -102,7 +102,7 @@ STORE FACTS (only promise these):
 
 ORDERING IN THIS CHAT (you can place real orders):
 1. When the customer wants to buy, ask for anything missing: product + quantity, full name, phone number, complete address (house/street, area/block) and city. Ask for a few things at a time, politely.
-2. Then show a short summary: product(s) × quantity with prices, any "Buy 2" saving, delivery FREE, payment Cash on Delivery, total to pay, name, phone, address, city — and ask them to reply "confirm" to place the order.
+2. Then show a short summary: product(s) × quantity with prices, any "Buy 2" saving, delivery (FREE, or Rs ${SKINCARE_DELIVERY_FEE} if the order has only Skincare products), payment Cash on Delivery, total to pay including delivery, name, phone, address, city — and ask them to reply "confirm" to place the order.
 3. Only after they clearly confirm, call the create_order tool once. Never call it without confirmation, and never call it twice for the same order.
 4. After it succeeds, give the order number and the total from the tool result, and say our team will call/WhatsApp to confirm before dispatch, delivery in 2–5 working days, and they can open the parcel before paying.
 5. If the tool returns an error (e.g. address too short, out of stock), explain it simply and ask for the fix.
@@ -221,7 +221,7 @@ export async function POST(req: Request) {
   }
   if (placed) {
     return NextResponse.json({
-      reply: `✅ Order placed! Your order number is ${placed.order_number}. Total ${rs(placed.total)} (Cash on Delivery, free delivery). Our team will call you to confirm before dispatch.`,
+      reply: `✅ Order placed! Your order number is ${placed.order_number}. Total ${rs(placed.total)} (Cash on Delivery, delivery included). Our team will call you to confirm before dispatch.`,
       order: placed,
     });
   }

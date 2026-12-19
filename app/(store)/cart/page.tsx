@@ -36,6 +36,7 @@ export default function CartPage() {
 
   return (
     <div className="container-x py-10">
+      {shipping > 0 && <span data-paid-delivery hidden />}
       <h1 className="font-serif text-4xl font-medium sm:text-5xl">Shopping cart</h1>
       <div className="mt-8 grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_380px]">
         <ul className="card min-w-0 divide-y">

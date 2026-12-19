@@ -86,6 +86,7 @@ export default async function CategoryPage({ params }: { params: Params }) {
       <script type="application/ld+json" dangerouslySetInnerHTML={ld(jsonLd)} />
       <TrackItemList listId={info.slug} listName={info.name} products={products} />
 
+      {products.length > 0 && !products.some((p) => freeDelivery(p.category)) && <span data-paid-delivery hidden />}
       <CollectionTop
         crumb={info.name}
         title={info.h1}

@@ -5,7 +5,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import { Menu, Search, ShoppingBag, X } from "lucide-react";
 import { useCart } from "@/lib/cart";
-import { BANK, STORE } from "@/lib/config";
+import { BANK, SKINCARE_DELIVERY_FEE, STORE } from "@/lib/config";
 import { formatPrice } from "@/lib/format";
 import { track } from "@/lib/analytics";
 import FlashOfferBanner from "./FlashOfferBanner";
@@ -75,7 +75,9 @@ export default function Header() {
     <>
       <FlashOfferBanner variant="float" />
       <div className="relative z-10 bg-leaf-600 px-4 py-2.5 text-center text-[11px] font-semibold uppercase tracking-[.16em] text-white">
-        🚚 Free delivery all over Pakistan <span className="mx-2 text-white/60">·</span> Buy 2, save up to Rs 300
+        {/* skincare pages (and a skincare-only cart) render data-paid-delivery; globals.css then swaps the text */}
+        <span className="on-free-delivery">🚚 Free delivery all over Pakistan <span className="mx-2 text-white/60">·</span> Buy 2, save up to Rs 300</span>
+        <span className="on-paid-delivery">🚚 Rs {SKINCARE_DELIVERY_FEE} delivery all over Pakistan <span className="mx-2 text-white/60">·</span> Buy 2, save Rs 150</span>
         <span className="hidden sm:inline"><span className="mx-3 text-accent-400">·</span> Cash on delivery</span>
         <span className="hidden sm:inline"><span className="mx-3 text-accent-400">·</span> {BANK.discountPct}% off on bank transfer</span>
       </div>

@@ -65,7 +65,7 @@ export default function FlashOfferPopup() {
         </div>
 
         <ul className="divide-y divide-ink/5 px-5 py-2 text-[14px] text-ink">
-          <li className="flex items-center gap-3 py-2.5"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-leaf-100 text-lg">🚚</span><span><b>Free delivery</b> all over Pakistan</span></li>
+          <li className="flex items-center gap-3 py-2.5"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-leaf-100 text-lg">🚚</span><span className="on-free-delivery"><b>Free delivery</b> all over Pakistan</span><span className="on-paid-delivery"><b>2–5 day delivery</b> all over Pakistan</span></li>
           <li className="flex items-center gap-3 py-2.5"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-leaf-100 text-lg">📦</span><span><b>Open &amp; check</b> the parcel before paying</span></li>
           <li className="flex items-center gap-3 py-2.5"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-leaf-100 text-lg">💵</span><span><b>Cash on delivery</b> · no advance</span></li>
         </ul>

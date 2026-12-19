@@ -139,6 +139,7 @@ export default function CheckoutPage() {
 
   return (
     <div className="container-x pb-32 pt-6 lg:py-10">
+      {shipping > 0 && <span data-paid-delivery hidden />}
       <h1 className="font-serif text-3xl font-medium sm:text-5xl">Checkout</h1>
 
       {/* Mobile: order summary first, so people see what they're buying and the total */}

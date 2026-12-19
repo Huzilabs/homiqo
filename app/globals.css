@@ -45,3 +45,8 @@
   width: max(100%, calc(100cqh * 16 / 9)); height: max(100%, calc(100cqw * 9 / 16));
   transform: translate(-50%, -50%); border: 0; pointer-events: none;
 }
+
+/* Delivery wording: skincare pages / a skincare-only cart render [data-paid-delivery] (Rs 250 delivery, not free) */
+.on-paid-delivery { display: none; }
+body:has([data-paid-delivery]) .on-paid-delivery { display: inline; }
+body:has([data-paid-delivery]) .on-free-delivery { display: none; }
