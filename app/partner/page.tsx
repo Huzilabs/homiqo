@@ -15,6 +15,8 @@ type Summary = {
   daily: { date: string; orders: number; units: number }[];
   abandoned_open: number;
   delivery: number;
+  ads: number; // Meta spend of this category's campaigns, before tax
+  ads_tax_rate: number;
 };
 
 const num = (n: number) => Math.round(n || 0).toLocaleString("en-PK");
@@ -34,6 +36,9 @@ export default async function PartnerOverview({ searchParams }: { searchParams: 
   const units = (s?.products || []).reduce((a, p) => a + Number(p.units), 0);
   const sales = (s?.products || []).reduce((a, p) => a + Number(p.sales), 0);
   const delivery = Number(s?.delivery || 0);
+  const ads = Number(s?.ads || 0);
+  const taxRate = Number(s?.ads_tax_rate || 0);
+  const adTax = ads * taxRate;
   const byDay = new Map((s?.daily || []).map((d) => [d.date, d]));
   const trend = eachDay(since, until).map((date) => ({ date, orders: Number(byDay.get(date)?.orders || 0), units: Number(byDay.get(date)?.units || 0) }));
   const f = s?.funnel || { visitors: 0, view_item: 0, add_to_cart: 0, begin_checkout: 0, purchase: 0 };
@@ -70,6 +75,16 @@ export default async function PartnerOverview({ searchParams }: { searchParams: 
             {t.hint && <p className="text-xs text-gray-400">{t.hint}</p>}
           </div>
         ))}
+      </div>
+
+      <div className="card p-4">
+        <h2 className="font-bold">Ad cost</h2>
+        <p className="text-xs text-gray-500">Facebook and Instagram ads for {s?.category || "Skincare"} products only. Updated every hour.</p>
+        <dl className="mt-3 max-w-md space-y-2 text-sm">
+          <div className="flex justify-between gap-4"><dt className="text-gray-600">Ads</dt><dd className="font-semibold">{rs(ads)}</dd></div>
+          <div className="flex justify-between gap-4"><dt className="text-gray-600">Tax ({num(taxRate * 100)}%)</dt><dd className="font-semibold">{rs(adTax)}</dd></div>
+          <div className="flex justify-between gap-4 border-t border-gray-200 pt-2 text-base"><dt className="font-bold">Total ad cost</dt><dd className="font-extrabold">{rs(ads + adTax)}</dd></div>
+        </dl>
       </div>
 
       <div className="card p-4">
