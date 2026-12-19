@@ -112,7 +112,7 @@ export default async function AdminOrders({
     let qb = filtered(supabase.from("orders").select(sel(BOARD_COLS), { count: "exact" }).order("created_at", { ascending: false }));
     if (q) {
       const term = q.replace(/[%,()]/g, " ").trim();
-      if (term) qb = qb.or(`order_number.ilike.%${term}%,customer_name.ilike.%${term}%,phone.ilike.%${term}%,city.ilike.%${term}%`);
+      if (term) qb = qb.or(`order_number.ilike.%${term}%,customer_name.ilike.%${term}%,phone.ilike.%${term}%,city.ilike.%${term}%,tracking_number.ilike.%${term}%,replacement_tracking.ilike.%${term}%`);
     }
     return qb;
   };
