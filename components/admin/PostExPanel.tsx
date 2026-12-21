@@ -6,7 +6,7 @@ import { LoaderCircle, PackageCheck, Printer, RefreshCw, Truck } from "lucide-re
 import { createClient } from "@/lib/supabase/client";
 import type { Order } from "@/lib/types";
 import CityPicker from "./CityPicker";
-import { isApiCourier, isLahore, runzoZone } from "@/lib/courier";
+import { isApiCourier, isFaisalabad, isLahore, runzoZone } from "@/lib/courier";
 import { syncCouriers } from "@/lib/courier-sync";
 
 const fmt = (d?: string | null) => (d ? new Date(d).toLocaleString("en-PK", { dateStyle: "medium", timeStyle: "short", timeZone: "Asia/Karachi" }) : "—");
@@ -35,6 +35,7 @@ export default function PostExPanel({ order, suggestedCity }: { order: Order; su
 
   // Lahore inside Runzo's area → Runzo; everywhere else (and Lahore beyond it) → Run Courier (Leopard first).
   const lahore = isLahore(city || order.city);
+  const fsd = isFaisalabad(city || order.city);
   const inZone = runzoZone(city || order.city, order.address, order.geo_lat, order.geo_lng);
   const courier = booked ? order.courier! : inZone && !forceRc ? "Runzo" : "Run Courier";
   const runzo = courier === "Runzo";
@@ -80,7 +81,7 @@ export default function PostExPanel({ order, suggestedCity }: { order: Order; su
   return (
     <div className="card space-y-4 p-6">
       <div className="flex items-center justify-between gap-3">
-        <h2 className="flex items-center gap-2 font-bold"><Truck className="h-5 w-5 text-brand-600" /> {runzo ? "Runzo · Lahore" : rc ? `Run Courier${booked && rcVendor ? ` · ${rcVendor}` : ""}` : courier}</h2>
+        <h2 className="flex items-center gap-2 font-bold"><Truck className="h-5 w-5 text-brand-600" /> {runzo ? `Runzo · ${(booked && order.postex_city) || (fsd ? "Faisalabad" : "Lahore")}` : rc ? `Run Courier${booked && rcVendor ? ` · ${rcVendor}` : ""}` : courier}</h2>
         {booked && (
           <span className="badge bg-sky-50 text-sky-800 ring-sky-600/20">{order.postex_status || "Booked"}</span>
         )}
@@ -134,9 +135,10 @@ export default function PostExPanel({ order, suggestedCity }: { order: Order; su
         <>
           <p className="text-sm text-gray-600">After confirming with the customer by phone, approve the order to create the {courier} shipment automatically.</p>
           {rc && <p className="rounded-md bg-sky-50 p-2.5 text-xs text-sky-900 ring-1 ring-sky-200">Booked on <b>Run Courier</b>, overnight with <b>Leopards</b> (~Rs 159).</p>}
-          {runzo && <p className="rounded-md bg-lime-50 p-2.5 text-xs text-lime-900 ring-1 ring-lime-200">Lahore order → booked on <b>Runzo</b> (overnight, ~Rs 144). Printing the airway bill marks it ready for the rider.</p>}
+          {runzo && <p className="rounded-md bg-lime-50 p-2.5 text-xs text-lime-900 ring-1 ring-lime-200">{fsd ? "Faisalabad" : "Lahore"} order → booked on <b>Runzo</b> (overnight, ~Rs 144). Printing the airway bill marks it ready for the rider.</p>}
           {lahore && !inZone && <p className="rounded-md bg-amber-50 p-2.5 text-xs text-amber-900 ring-1 ring-amber-200">Lahore, but <b>beyond Runzo&apos;s area</b> (past Kala Shah Kaku, Shahdara, Batapur, Rashid Latif, Bahria Town / Orchard) → Run Courier.</p>}
-          {lahore && inZone && (
+          {fsd && !inZone && <p className="rounded-md bg-amber-50 p-2.5 text-xs text-amber-900 ring-1 ring-amber-200">Faisalabad, but <b>beyond Runzo&apos;s area</b> (or a village it hasn&apos;t confirmed) → Run Courier.</p>}
+          {(lahore || fsd) && inZone && (
             <button type="button" onClick={() => setForceRc((v) => !v)} className="text-xs font-medium text-brand-700 underline-offset-4 hover:underline">
               {forceRc ? "← Back to Runzo" : "Outside Runzo's area? Send with Run Courier instead"}
             </button>
