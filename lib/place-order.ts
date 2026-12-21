@@ -1,6 +1,5 @@
 import { after } from "next/server";
-import { revalidateTag } from "next/cache";
-import { PRODUCTS_TAG } from "@/lib/products";
+import { refreshStoreIfLowStock } from "@/lib/store-refresh";
 import { createClient } from "@/lib/supabase/server";
 import { sendNewOrderAlert, sendOrderEmail } from "@/lib/email";
 import type { TrackedOrder } from "@/lib/types";
@@ -21,7 +20,9 @@ export async function placeOrderAndNotify(customer: Record<string, string>, item
   const { order_number, total, duplicate } = data as { order_number: string; total: number; duplicate?: boolean };
   // same order placed again (Back button + pre-filled form): place_order returned the existing order — no new emails
   if (duplicate) return { order_number, total: Number(total), duplicate: true } as const;
-  revalidateTag(PRODUCTS_TAG); // stock changed
+  // Rebuild the cached store only when a product of this order drops to low stock ("Only X left").
+  // Rebuilding every store page after every order burned Vercel CPU (free plan: 4 h/month for the whole account).
+  await refreshStoreIfLowStock(supabase, null, items.map((i) => i.product_id).filter(Boolean));
 
   after(async () => {
     const { data: details } = await supabase.rpc("track_order", { p_order_number: order_number, p_phone: customer.phone });
