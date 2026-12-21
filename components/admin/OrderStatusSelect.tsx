@@ -49,7 +49,7 @@ export default function OrderStatusSelect({ id, orderNumber, status, courier, tr
     setBusy(false);
     if (!res.ok) {
       setValue(prev);
-      setError(data.needs_city ? "City not on the courier lists — open the order to pick it" : data.error || "Update failed");
+      setError(data.error || "Update failed");
       return;
     }
     if (next === "confirmed" && prev !== "confirmed") announceConfirmed(id);

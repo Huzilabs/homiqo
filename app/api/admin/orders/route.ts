@@ -71,7 +71,7 @@ export async function POST(req: Request) {
   }
   await refreshStoreIfLowStock(supabase, row?.id || null); // stock changed
 
-  // Customer already confirmed: book it with the courier right away (Run Courier: Leopard → Trax → TCS; Lahore → Runzo).
+  // Customer already confirmed: book it with the courier right away (Run Courier: Leopards only; Lahore → Runzo).
   // Booking also sets the status to confirmed. If the booking fails the order stays pending so "Confirm" books it later.
   let booking: { ok: boolean; tracking_number?: string; courier?: string; error?: string } | null = null;
   if (b.confirm && row) {

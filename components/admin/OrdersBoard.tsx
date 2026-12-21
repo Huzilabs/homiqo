@@ -87,7 +87,7 @@ export default function OrdersBoard({ orders, totals = {}, step = 25 }: { orders
     setMoving(null);
     if (!res.ok) {
       setLocal((l) => ({ ...l, [o.id]: prev }));
-      setError(`${o.order_number}: ${data.needs_city ? "city not on PostEx list — open the order to pick it" : data.error || "update failed"}`);
+      setError(`${o.order_number}: ${data.error || "update failed"}`);
       return;
     }
     if (next === "confirmed" && prev !== "confirmed") announceConfirmed(o.id);
@@ -98,7 +98,7 @@ export default function OrdersBoard({ orders, totals = {}, step = 25 }: { orders
     <OrdersSelection>
     <div>
       {error && <p className="mb-3 border border-rose-200 bg-rose-50 p-3 text-sm text-rose-800">{error}</p>}
-      <p className="mb-3 text-xs text-gray-500">Drag a card to another column — or use its status menu — to update the order. Confirming books it with the courier (Leopard → Trax → TCS, Lahore → Runzo). Move it to Packed once it is packed — it goes to Shipped by itself when picked up.</p>
+      <p className="mb-3 text-xs text-gray-500">Drag a card to another column — or use its status menu — to update the order. Confirming books it with the courier (Leopards, Lahore → Runzo). Move it to Packed once it is packed — it goes to Shipped by itself when picked up.</p>
       <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-4 sm:mx-0 sm:px-0">
         {COLUMNS.map((c) => {
           const list = orders.filter((o) => statusOf(o) === c.key);

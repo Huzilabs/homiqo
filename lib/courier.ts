@@ -1,8 +1,27 @@
-/** Couriers booked through their API from the admin: Run Courier (Trax, all Pakistan — new bookings since 7 Dec 2026),
+/** Couriers booked through their API from the admin: Run Courier (Leopards, all Pakistan — new bookings since 7 Dec 2026),
  *  Runzo (Lahore, overnight) and PostEx (old parcels only, still synced). */
 export const isApiCourier = (c?: string | null) => c === "Run Courier" || c === "PostEx" || c === "Runzo";
 /** Lahore orders are booked on Runzo — keep in sync with public.is_lahore() in the database. */
 export const isLahore = (city?: string | null) => /^(lahore|lhr)\b/i.test((city || "").trim());
+/** Runzo only covers Lahore up to Kala Shah Kaku · Al Rehman Garden (Shahdara) · Batapur · Rashid Latif (FPR) ·
+ *  Bahria Town (Maraka) · Bahria Orchard. Keep in step with public.runzo_zone() (supabase/runzo_zone.sql). */
+export const RUNZO_RING: [number, number][] = [
+  [31.735, 74.275], [31.605, 74.505], [31.455, 74.545], [31.4, 74.47],
+  [31.355, 74.375], [31.295, 74.2], [31.383, 74.145], [31.64, 74.23],
+];
+export const OUTSIDE_RUNZO = /\b(muridke|sheikhupura|sheikupura|shekhupura|sharaqpur|sharakpur|kasur|qasur|pattoki|chunian|manga mandi|waga|wagah|wagha|jamber|bhai pheru|phool ?nagar|kot radha kishan|nankana|narang mandi|lalyani|raiwind)\b(?!\s*(road|rd)\b)/i;
+/** true = book on Runzo; false = Run Courier (outside Lahore, or a Lahore address beyond Runzo's area). */
+export function runzoZone(city?: string | null, address?: string | null, lat?: number | null, lng?: number | null) {
+  if (!isLahore(city)) return false;
+  if (OUTSIDE_RUNZO.test(address || "")) return false;
+  if (lat == null || lng == null) return true;
+  let inside = false;
+  for (let i = 0, j = RUNZO_RING.length - 1; i < RUNZO_RING.length; j = i++) {
+    const [yi, xi] = RUNZO_RING[i], [yj, xj] = RUNZO_RING[j];
+    if (yi > lat !== yj > lat && lng < ((xj - xi) * (lat - yi)) / (yj - yi) + xi) inside = !inside;
+  }
+  return inside;
+}
 export const RUNZO_API = "https://api.runzo.pk/v1";
 
 /** Runzo airway-bill PDF for one or more tracking numbers (3 labels per A4, in the given order). Server only. */
