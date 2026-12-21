@@ -64,8 +64,9 @@ export async function claimFlash(): Promise<FlashOfferState> {
   const cur = readFlash();
   if (!cur || cur.claimed) return cur;
   try {
-    const res = await fetch("/api/flash/claim", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ id: cur.id }) });
-    const d = await res.json();
+    // straight to the database (no Vercel function — saves the free plan's CPU hours)
+    const { createClient } = await import("@/lib/supabase/client");
+    const { data: d } = await createClient().rpc("claim_flash_offer", { p_id: cur.id });
     if (d?.ok) {
       const next = { id: cur.id, expires_at: d.expires_at as string, claimed: true };
       writeFlash(next);

@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { useFlashOffer } from "@/lib/flash";
+import { createClient } from "@/lib/supabase/client";
 
 type Recent = { first_name: string; city: string; product_name: string; product_slug: string; product_image: string | null; ordered_at: string };
 
@@ -43,7 +44,18 @@ export default function RecentOrderToast() {
 
   useEffect(() => {
     try { setOff(sessionStorage.getItem(HIDE_KEY) === "1"); } catch { setOff(false); }
-    fetch("/api/recent-orders").then((r) => r.json()).then((d) => Array.isArray(d) && setList(d)).catch(() => {});
+    // straight from the database, once per visit (no Vercel function — saves the free plan's CPU hours)
+    try {
+      const cached = JSON.parse(sessionStorage.getItem("hq.recent") || "null");
+      if (Array.isArray(cached)) { setList(cached); return; }
+    } catch {}
+    Promise.resolve(createClient().rpc("recent_purchases"))
+      .then(({ data: d }) => {
+        if (!Array.isArray(d)) return;
+        setList(d as Recent[]);
+        try { sessionStorage.setItem("hq.recent", JSON.stringify(d)); } catch {}
+      })
+      .catch(() => {});
   }, []);
 
   useEffect(() => {

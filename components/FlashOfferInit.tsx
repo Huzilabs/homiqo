@@ -2,6 +2,7 @@
 import { useEffect } from "react";
 import { useSearchParams } from "next/navigation";
 import { hadFlash, writeFlash } from "@/lib/flash";
+import { createClient } from "@/lib/supabase/client";
 
 const META = /^(facebook|instagram|fb|ig|meta)$/i;
 export const FLASH_POPUP_EVENT = "hq:flash-popup";
@@ -23,9 +24,9 @@ export default function FlashOfferInit() {
     if (!fromMeta || hadFlash()) return;
     const t = setTimeout(() => {
       if (hadFlash()) return;
-      fetch("/api/flash", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ source: source || "fbclid" }) })
-        .then((r) => (r.ok ? r.json() : null))
-        .then((d) => {
+      // straight to the database (no Vercel function — saves the free plan's CPU hours)
+      Promise.resolve(createClient().rpc("start_flash_offer", { p_source: String(source || "fbclid").slice(0, 40) }))
+        .then(({ data: d }) => {
           if (!d?.id) return;
           writeFlash({ id: d.id, expires_at: d.expires_at });
           window.dispatchEvent(new Event(FLASH_POPUP_EVENT));
