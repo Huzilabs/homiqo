@@ -5,8 +5,11 @@ import kvIncrementalCache from "@opennextjs/cloudflare/overrides/incremental-cac
 import kvNextTagCache from "@opennextjs/cloudflare/overrides/tag-cache/kv-next-tag-cache";
 import memoryQueue from "@opennextjs/cloudflare/overrides/queue/memory-queue";
 
-export default defineCloudflareConfig({
+const config = defineCloudflareConfig({
   incrementalCache: kvIncrementalCache,
   tagCache: kvNextTagCache,
   queue: memoryQueue,
 });
+// `npm run build` is the OpenNext build (Cloudflare runs it); OpenNext itself must run plain `next build`
+config.buildCommand = "npm run next:build";
+export default config;

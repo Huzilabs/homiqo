@@ -1,11 +1,11 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "homiqo",
+  "name": "homiqoo",
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-12-01",
   "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
-  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "homiqo" }],
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "homiqoo" }],
   "kv_namespaces": [
     { "binding": "NEXT_INC_CACHE_KV", "id": "967968ff0e3048cfb84a0bace438accf" },
     { "binding": "NEXT_TAG_CACHE_KV", "id": "967968ff0e3048cfb84a0bace438accf" }
