@@ -36,7 +36,7 @@ const nextConfig = {
       // The Vercel default domain and the old homiqo.site domain duplicate the site — 301 them to the real domain
       {
         source: "/:path*",
-        has: [{ type: "host", value: "(?<host>homiqo\\.vercel\\.app|homiqo\\.site|www\\.homiqo\\.site)" }],
+        has: [{ type: "host", value: "(?<host>homiqo\\.vercel\\.app|homiqo\\.site|www\\.homiqo\\.site|homiqoofficial\\.site|homiqoo\\.huzaifayaseen306\\.workers\\.dev)" }],
         destination: "https://www.homiqoofficial.site/:path*",
         permanent: true,
       },
