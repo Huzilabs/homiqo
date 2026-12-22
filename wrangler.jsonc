@@ -1,0 +1,20 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "homiqo",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "homiqo" }],
+  "kv_namespaces": [
+    { "binding": "NEXT_INC_CACHE_KV", "id": "967968ff0e3048cfb84a0bace438accf" },
+    { "binding": "NEXT_TAG_CACHE_KV", "id": "967968ff0e3048cfb84a0bace438accf" }
+  ],
+  "images": { "binding": "IMAGES" },
+  "observability": { "enabled": true },
+  "vars": {
+    "NEXT_PUBLIC_SUPABASE_URL": "https://izvgbhubnvcyyqsugvzl.supabase.co",
+    "META_AD_ACCOUNT_ID": "1469400392041921",
+    "CUSTOMER_EMAILS": "on"
+  }
+}
