@@ -34,7 +34,7 @@ const faqs = [
   { q: "Can I pay by bank transfer?", a: `Yes. Choose Bank Transfer at checkout to get ${BANK.discountPct}% off. Transfer the amount to our ${BANK.bank} account and send the payment screenshot on WhatsApp to ${BANK.whatsappDisplay} — we dispatch as soon as it is confirmed.` },
   { q: "How long does delivery take?", a: "Most orders arrive within 2–5 working days anywhere in Pakistan. Karachi, Lahore and Islamabad are usually faster." },
   { q: "How much is delivery?", a: "Delivery is free on every order, anywhere in Pakistan. There is no minimum order." },
-  { q: "Will I receive a confirmation?", a: "Yes. We call you to confirm your order before dispatch. If you add your email at checkout, you also get emails when your order is confirmed and shipped, with a PostEx tracking link." },
+  { q: "Will I receive a confirmation?", a: "Yes. We call you to confirm your order before dispatch. If you add your email at checkout, you also get emails when your order is confirmed and shipped, with your tracking number." },
   { q: "What if something arrives damaged?", a: "Write to us within 7 days of delivery and we’ll replace it or refund you. Please keep the original packaging." },
 ];
 

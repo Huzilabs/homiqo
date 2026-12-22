@@ -37,7 +37,7 @@ export default function OrderTimeline({ order }: { order: TrackedOrder }) {
       )}
       {order.tracking_number && !cancelled && (
         <p className="mt-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px] text-ink/70">
-          <Truck className="h-4 w-4 text-brand-600" /> {order.courier || "PostEx"} · <span className="font-mono">{order.tracking_number}</span>
+          <Truck className="h-4 w-4 text-brand-600" /> {order.courier || "Courier"} · <span className="font-mono">{order.tracking_number}</span>
           {ps && <span className="text-ink/55">· {ps}</span>}
         </p>
       )}

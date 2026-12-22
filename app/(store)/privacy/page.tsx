@@ -52,7 +52,7 @@ export default function PrivacyPage() {
           <h2 className="text-xl font-bold text-ink">Who we share it with</h2>
           <p className="mt-2">We share only what is needed with the service providers that help us run the store:</p>
           <ul className="mt-2 list-disc space-y-1.5 pl-5">
-            <li><b>PostEx</b> (courier): your name, phone number, delivery address, city and the amount to collect, so your parcel can be delivered.</li>
+            <li><b>Our courier partners</b> (Leopards via Run Courier, and Runzo): your name, phone number, delivery address, city and the amount to collect, so your parcel can be delivered.</li>
             <li><b>Supabase</b> and <b>Vercel</b>: secure hosting for our website and order database.</li>
             <li><b>Google</b> (Gmail): to send order emails.</li>
             <li><b>Google Analytics</b>, <b>Meta (Facebook &amp; Instagram)</b> and <b>Microsoft Clarity</b>: website analytics and advertising measurement (see below).</li>

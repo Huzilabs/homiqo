@@ -38,7 +38,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
     const r = c as { ok: boolean; error?: string } | null;
     if (ce || !r?.ok) {
       return NextResponse.json(
-        { error: `Couldn't cancel the PostEx booking to change the order (${ce?.message || r?.error || "PostEx error"}). The parcel may already be picked up.` },
+        { error: `Couldn't cancel the courier booking to change the order (${ce?.message || r?.error || "courier error"}). The parcel may already be picked up.` },
         { status: 400 },
       );
     }
@@ -60,7 +60,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ id: str
   if (wasBooked) {
     const { data: bk, error: be } = await supabase.rpc("postex_book_order", { p_order_id: id, p_city: before.postex_city, p_pickup_code: null, p_courier: before.courier === "Run Courier" ? "Run Courier" : null });
     const r = bk as { ok: boolean; error?: string; tracking_number?: string } | null;
-    if (be || !r?.ok) rebookError = be?.message || r?.error || "PostEx booking failed";
+    if (be || !r?.ok) rebookError = be?.message || r?.error || "Courier booking failed";
     else tracking = r.tracking_number || null;
   }
   const out = res as { total: number; old_total: number };

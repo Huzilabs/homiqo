@@ -187,7 +187,7 @@ export default function OrderFormModal({
               <textarea id="of-address" required minLength={5} rows={2} value={d.address} onChange={(e) => set("address", e.target.value)} className="input" placeholder="House #, street, area / block, landmark" />
             </div>
             <div className="sm:col-span-2">
-              <label className="label" htmlFor="of-notes">Note (printed on the PostEx airway bill)</label>
+              <label className="label" htmlFor="of-notes">Note (printed on the airway bill)</label>
               <input id="of-notes" value={d.notes} onChange={(e) => set("notes", e.target.value)} className="input" placeholder="e.g. Call before delivery" />
             </div>
           </section>

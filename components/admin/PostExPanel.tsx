@@ -158,7 +158,7 @@ export default function PostExPanel({ order, suggestedCity }: { order: Order; su
             {busy === "book" ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <PackageCheck className="h-4 w-4" />} Confirm &amp; book on {courier}
           </button>
           {courier === "PostEx" && <button onClick={() => call("preview")} disabled={!!busy} className="w-full text-xs font-medium text-gray-500 underline-offset-4 hover:text-gray-900 hover:underline">
-            {busy === "preview" ? "Loading…" : "Preview what will be sent to PostEx"}
+            {busy === "preview" ? "Loading…" : "Preview what will be sent to the courier"}
           </button>}
           {preview && (
             <dl className="space-y-1 border border-gray-100 bg-gray-50 p-3 text-xs">

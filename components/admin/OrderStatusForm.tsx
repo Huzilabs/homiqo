@@ -58,12 +58,12 @@ export default function OrderStatusForm({ order }: { order: Order }) {
       </div>
       <div>
         <label className="label" htmlFor="courier">Courier</label>
-        <input id="courier" name="courier" list="couriers" defaultValue={order.courier || ""} readOnly={isApiCourier(order.courier)} className="input read-only:bg-gray-50 read-only:text-gray-500" placeholder="e.g. TCS, Leopards, PostEx" />
+        <input id="courier" name="courier" list="couriers" defaultValue={order.courier || ""} readOnly={isApiCourier(order.courier)} className="input read-only:bg-gray-50 read-only:text-gray-500" placeholder="e.g. TCS, Leopards, M&P" />
         <datalist id="couriers">
-          {["TCS", "Leopards", "PostEx", "M&P", "Trax", "Call Courier", "BlueEx", "Pakistan Post"].map((c) => <option key={c} value={c} />)}
+          {["TCS", "Leopards", "M&P", "Trax", "Call Courier", "BlueEx", "Pakistan Post"].map((c) => <option key={c} value={c} />)}
         </datalist>
         {!isApiCourier(order.courier) && (
-          <p className="mt-1 text-xs text-gray-500">Setting the status to <b>Confirmed</b> books the order on PostEx automatically. Type another courier here only if you are not using PostEx.</p>
+          <p className="mt-1 text-xs text-gray-500">Setting the status to <b>Confirmed</b> books the order with the courier automatically (Runzo inside its area, otherwise Leopards via Run Courier). Type another courier here only if you are sending it some other way.</p>
         )}
       </div>
       <div>

@@ -10,7 +10,7 @@ export const ISSUE_FOLLOWUPS = [
   { key: "whatsapp", label: "Messaged on WhatsApp", emoji: "💬", style: "bg-sky-50 text-sky-800 ring-sky-200" },
   { key: "will_receive", label: "Talked — will receive", emoji: "✅", style: "bg-emerald-50 text-emerald-800 ring-emerald-200" },
   { key: "new_address", label: "Got correct address", emoji: "📍", style: "bg-emerald-50 text-emerald-800 ring-emerald-200" },
-  { key: "reattempt", label: "Asked PostEx to re-attempt", emoji: "🔁", style: "bg-indigo-50 text-indigo-800 ring-indigo-200" },
+  { key: "reattempt", label: "Asked the courier to re-attempt", emoji: "🔁", style: "bg-indigo-50 text-indigo-800 ring-indigo-200" },
   { key: "refused", label: "Customer refused / cancel", emoji: "❌", style: "bg-rose-50 text-rose-800 ring-rose-200" },
 ] as const;
 

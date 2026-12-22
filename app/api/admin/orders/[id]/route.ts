@@ -113,7 +113,7 @@ export async function DELETE(_req: Request, { params }: { params: Promise<{ id: 
     const r = res as { ok: boolean; error?: string } | null;
     if (error || !r?.ok) {
       return NextResponse.json(
-        { error: `Could not cancel the PostEx shipment (${error?.message || r?.error || "unknown error"}) — it may already be picked up, so the order was not deleted.` },
+        { error: `Could not cancel the courier shipment (${error?.message || r?.error || "unknown error"}) — it may already be picked up, so the order was not deleted.` },
         { status: 400 },
       );
     }

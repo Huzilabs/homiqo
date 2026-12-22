@@ -70,7 +70,7 @@ export default async function AdminOrderDetail({ params }: { params: Promise<{ i
             {o.payment_method === "bank_transfer" && <span className="badge bg-violet-50 text-violet-700 ring-violet-600/20">Bank transfer</span>}
           </h1>
           {o.payment_method === "bank_transfer" && o.status === "pending" && (
-            <p className="mt-1 text-sm font-medium text-violet-700">Check the payment screenshot on WhatsApp ({BANK.whatsappDisplay}) before confirming. PostEx will collect Rs 0 for this order.</p>
+            <p className="mt-1 text-sm font-medium text-violet-700">Check the payment screenshot on WhatsApp ({BANK.whatsappDisplay}) before confirming. The courier will collect Rs 0 for this order.</p>
           )}
           <p className="text-sm text-gray-500">Placed {formatDate(o.created_at)}</p>
           <OrderBadges o={o} flags={riskFlags} />
@@ -125,11 +125,11 @@ export default async function AdminOrderDetail({ params }: { params: Promise<{ i
       </div>
 
       {o.customer_response === "cancel_requested" && ["pending", "confirmed"].includes(o.status) && (
-        <p className="border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800"><b>The customer asked to cancel this order</b> from their order page. It&apos;s already booked — cancel it on PostEx (set the status to Cancelled) before pickup, or call them first.</p>
+        <p className="border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800"><b>The customer asked to cancel this order</b> from their order page. It&apos;s already booked — cancel the courier booking (set the status to Cancelled) before pickup, or call them first.</p>
       )}
       {o.postex_attempt_reason && deliveringNow && (
         <div className="border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
-          <b>⚠ Delivery problem:</b> {o.postex_attempt_reason}{o.postex_attempt_at ? ` (${formatDate(o.postex_attempt_at)})` : ""}. Call the customer now, then ask PostEx to re-attempt so the parcel doesn&apos;t come back.
+          <b>⚠ Delivery problem:</b> {o.postex_attempt_reason}{o.postex_attempt_at ? ` (${formatDate(o.postex_attempt_at)})` : ""}. Call the customer now, then ask the courier to re-attempt so the parcel doesn&apos;t come back.
           <IssueFollowUp key={`${o.issue_followup}-${o.issue_note}`} id={o.id} status={o.status} value={o.issue_followup} note={o.issue_note} />
         </div>
       )}
@@ -208,7 +208,7 @@ export default async function AdminOrderDetail({ params }: { params: Promise<{ i
           {showsCallStatus(o.status) && (
             <div className="card p-6">
               <h2 className="font-bold">Confirmation call</h2>
-              <p className="mt-1 text-sm text-gray-500">Website only — PostEx never sees this. Unanswered tries are counted.</p>
+              <p className="mt-1 text-sm text-gray-500">Website only — the courier never sees this. Unanswered tries are counted.</p>
               <div className="mt-3"><CallStatusSelect key={`${o.id}-${o.call_status}-${o.call_note}`} id={o.id} value={o.call_status} note={o.call_note} attempts={o.call_attempts} /></div>
             </div>
           )}

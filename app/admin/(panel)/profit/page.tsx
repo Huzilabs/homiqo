@@ -105,7 +105,7 @@ export default async function Profit({ searchParams }: { searchParams: Promise<{
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-xl font-bold tracking-tight">Profit per product</h1>
-          <p className="text-[13px] text-gray-500">Orders placed in the last {days} days. Profit = delivered sales − product cost − courier charges (PostEx, Run Courier, Runzo) − Meta ads.</p>
+          <p className="text-[13px] text-gray-500">Orders placed in the last {days} days. Profit = delivered sales − product cost − courier charges (Run Courier, Runzo, old PostEx) − Meta ads.</p>
         </div>
         <div className="inline-flex overflow-hidden rounded-lg border border-gray-200 bg-white text-[13px] font-medium shadow-sm">
           {RANGES.map((d) => (

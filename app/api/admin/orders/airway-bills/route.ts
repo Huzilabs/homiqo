@@ -49,7 +49,7 @@ export async function GET(req: Request) {
   }
 
   const got = pdfs.filter((p): p is Uint8Array => !!p);
-  if (!got.length && !runzoPdf) return new NextResponse("No airway bills available — are these orders booked on Run Courier, Runzo or PostEx? (Parcels booked by hand on the Run Courier portal print from the portal.)", { status: 400 });
+  if (!got.length && !runzoPdf) return new NextResponse("No airway bills available — are these orders booked on Run Courier or Runzo? (Parcels booked by hand on the Run Courier portal print from the portal.)", { status: 400 });
   // 3 labels per A4 page (PostEx gives one per page); Runzo pages added as they come
   let out: Uint8Array = got.length ? await airwayBills3PerPage(got) : new Uint8Array();
   const extra = [runzoPdf].filter((p): p is Uint8Array => !!p);
