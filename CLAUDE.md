@@ -3,12 +3,13 @@
 Pakistani cash-on-delivery store **homiqoofficial.site** (Electric Coffee Beater, Portable Mesh Nebulizer, food choppers) + admin panel at `/admin` (installable phone app "Homiqo Admin").
 
 ## Working rules (from the owner)
-- After every change: build/type-check, **commit and push to `main`** (Vercel auto-deploys from GitHub `Huzilabs/homiqo`). No need to ask first.
+- After every change: build/type-check, **commit and push to `main`** (Cloudflare Workers Builds auto-deploys from GitHub `Huzilabs/homiqo`). No need to ask first.
 - Owner writes short, informal messages, often with screenshots. WhatsApp order screenshots = "create this order" (usually mark **Confirmed**; then they book PostEx themselves).
 - Customer-facing WhatsApp text is Roman Urdu; admin UI is English.
 - Ask before spending money or changing ad budgets / pausing ads; reading data is fine.
 
 ## Stack
+- **Hosting: Cloudflare Workers (since 22 Dec 2026)**, worker `homiqoo` (Workers Paid $5/month), test URL homiqoo.huzaifayaseen306.workers.dev. Vercel's free plan disabled the project for its CPU limit, so the Vercel notes below are history. Build = `npm run build` → `opennextjs-cloudflare build` (which runs `npm run next:build`); deploy = `npx wrangler deploy` (`wrangler.jsonc`, `open-next.config.ts`: ISR cache + tags in KV `homiqo-next-cache`, Images binding). Public build env in `.env.production` (Supabase URL + anon key only). Secrets (SMTP_PASS, META_ACCESS_TOKEN, OPENROUTER_API_KEY…) go in Cloudflare → worker → Settings → Variables and Secrets. Deploying from a cloud session fails (the proxy overwrites the assets-upload auth header), so deploy by pushing to main.
 - Next.js 15 App Router + Tailwind, TypeScript (`npx tsc --noEmit -p .`). Store pages in `app/(store)`, admin in `app/admin/(panel)`, admin components in `components/admin`.
 - **Supabase** project `izvgbhubnvcyyqsugvzl` in org `scxvmhhtvoexltgfhnce` (Mumbai; moved here 14 Dec 2026 after the old project `pzekxtnuucfufhntstrp` was blocked for egress — the Supabase MCP may only reach the old org, so use the Management API `POST /v1/projects/{ref}/database/query` with a personal access token). Business logic lives in SQL functions: `place_order`, `admin_update_order`, `admin_delete_order`, `postex_*` (book/cancel/sync), `submit_review`, `submit_open_review`, `start_flash_offer`, `save_checkout_lead`. SQL change notes are kept in `supabase/*.sql` (record every DB change there).
 - Secrets are in Supabase Vault (e.g. `meta_ads_token`, PostEx) and Vercel env — never commit them.
