@@ -49,10 +49,10 @@ export default function ProductActions({ product }: { product: Product }) {
     };
   }, [product.id]);
 
-  // Lets the floating WhatsApp button mention this product
+  // Lets the floating WhatsApp button mention this product (and the Meta-offer popup show its price)
   useEffect(() => {
-    const w = window as unknown as { __hqProduct?: { name: string; price: string; url: string } };
-    w.__hqProduct = { name: product.name, price: formatPrice(product.price), url: `${STORE.siteUrl.replace(/\/$/, "")}/product/${product.slug}` };
+    const w = window as unknown as { __hqProduct?: { name: string; price: string; amount: number; url: string } };
+    w.__hqProduct = { name: product.name, price: formatPrice(product.price), amount: Number(product.price), url: `${STORE.siteUrl.replace(/\/$/, "")}/product/${product.slug}` };
     return () => {
       delete w.__hqProduct;
     };

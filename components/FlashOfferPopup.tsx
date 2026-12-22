@@ -2,7 +2,8 @@
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { X, Zap } from "lucide-react";
-import { FLASH_OFFER } from "@/lib/config";
+import { FLASH_OFFER, flashDiscount } from "@/lib/config";
+import { formatPrice } from "@/lib/format";
 import { mmss, useFlashOffer } from "@/lib/flash";
 import { FLASH_POPUP_EVENT } from "./FlashOfferInit";
 
@@ -11,14 +12,18 @@ export const BUY_NOW_EVENT = "hq:buy-now";
 /** Meta-ad visitors: after 10 s on the site, a popup with the 2-minute extra-discount offer + delivery promises. */
 export default function FlashOfferPopup() {
   const [open, setOpen] = useState(false);
+  const [price, setPrice] = useState(0); // product on screen (set by ProductActions), 0 elsewhere
   const { offer, msLeft } = useFlashOffer();
   const pathname = usePathname();
   const onProduct = pathname.startsWith("/product/");
+  const onProductRef = () => window.location.pathname.startsWith("/product/");
 
   useEffect(() => {
     const show = () => {
       // don't cover an order form / cart that's already open
       if (document.querySelector('[role="dialog"]')) return;
+      const p = (window as unknown as { __hqProduct?: { amount?: number } }).__hqProduct;
+      setPrice(onProductRef() && p?.amount ? Number(p.amount) : 0);
       setOpen(true);
     };
     window.addEventListener(FLASH_POPUP_EVENT, show);
@@ -55,6 +60,13 @@ export default function FlashOfferPopup() {
             <Zap className="h-3 w-3 fill-current" /> Only for you
           </span>
           <p className="mt-3 text-[34px] font-extrabold leading-none">Extra {FLASH_OFFER.pct}% OFF</p>
+          {price > 0 && (
+            <div className="mx-auto mt-3 inline-flex items-baseline gap-2 rounded-xl bg-white/15 px-4 py-2">
+              <s className="text-[15px] font-semibold text-white/70">{formatPrice(price)}</s>
+              <span className="text-[26px] font-extrabold leading-none">{formatPrice(price - flashDiscount(price))}</span>
+              <span className="rounded bg-white px-1.5 py-0.5 text-[11px] font-bold text-accent-700">Save {formatPrice(flashDiscount(price))}</span>
+            </div>
+          )}
           <p className="mt-2 text-[13px] text-white/85">if you place your order within</p>
           <div className="mt-3 flex items-center justify-center gap-1.5 font-bold tabular-nums">
             <span className="w-14 rounded-lg bg-white py-2 text-2xl text-accent-700 shadow">{left[0]}</span>
