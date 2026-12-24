@@ -3,6 +3,8 @@
 --   (Jhang Rd), City Housing (Sargodha Rd), Small Industrial Estate (Daewoo Rd), Aminpur Bangla / Narwala Rd, Chak 117 JB,
 --   Ghati 202 RB, Bhaiwala 202 RB (dry port), Canal Rd 208 Chak, Wapda City.
 -- Map box 31.325-31.525 / 72.92-73.22: traced with Runzo price quotes (POST /rates), west side widened to Sadhar bypass.
+-- 24 Dec 2026: owner wants EVERY Faisalabad order on Runzo directly (no town/village check; HC-697 '74 JB Thikriwala'
+--   had gone via Run Courier, which handed it to Runzo itself). Runzo answering "outside" still → Leopards.
 -- runzo_zone() decides; if Runzo answers "outside" the order goes to Leopards. Latest version of runzo_zone / postex_book_order
 -- (replaces those in runzo_zone.sql). Copy of the rule in lib/courier.ts (runzoZone).
 
@@ -27,16 +29,8 @@ declare
     [31.640, 74.230]]; -- Al Rehman Garden Ph 1-2, Shahdara
   n int := array_length(ring, 1); i int; j int; inside boolean := false;
 begin
-  if public.is_faisalabad(p_city) then
-    -- towns beyond Runzo's Faisalabad area ("Jaranwala Road", "Samundri bypass" … are inside)
-    if lower(coalesce(p_address, '')) ~ '\m(jhumra|jhumraj|khurr?ianwala|jaranwala|samundri|tandlianwala|dijkot|satiana|satyana|painsra|pansra|gojra|chiniot)\M(?!\s*(road|rd|by ?pass|by-pass)\M)' then return false; end if;
-    if p_lat is not null and p_lng is not null then
-      return p_lat between 31.325 and 31.525 and p_lng between 72.92 and 73.22;
-    end if;
-    -- a numbered village (84 JB, 275-JB …) other than the ones Runzo confirmed: unknown, so Run Courier
-    return not exists (select 1 from regexp_matches(lower(coalesce(p_address, '')), '(\d{1,3})\s*-?\s*([jrg])\.?\s?b\M', 'g') m
-                       where m[1] || m[2] not in ('117j', '202r', '208r'));
-  end if;
+  -- owner 24 Dec 2026: every Faisalabad order goes to Runzo directly (if Runzo itself says outside → Leopards)
+  if public.is_faisalabad(p_city) then return true; end if;
   if not public.is_lahore(p_city) then return false; end if;
   if lower(coalesce(p_address, '')) ~ '\m(muridke|sheikhupura|sheikupura|shekhupura|sharaqpur|sharakpur|kasur|qasur|pattoki|chunian|manga mandi|waga|wagah|wagha|jamber|bhai pheru|phool ?nagar|kot radha kishan|nankana|narang mandi|lalyani|raiwind)\M(?!\s*(road|rd)\M)' then
     return false;

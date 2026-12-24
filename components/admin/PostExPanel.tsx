@@ -137,7 +137,6 @@ export default function PostExPanel({ order, suggestedCity }: { order: Order; su
           {rc && <p className="rounded-md bg-sky-50 p-2.5 text-xs text-sky-900 ring-1 ring-sky-200">Booked on <b>Run Courier</b>, overnight with <b>Leopards</b> (~Rs 159).</p>}
           {runzo && <p className="rounded-md bg-lime-50 p-2.5 text-xs text-lime-900 ring-1 ring-lime-200">{fsd ? "Faisalabad" : "Lahore"} order → booked on <b>Runzo</b> (overnight, ~Rs 144). Printing the airway bill marks it ready for the rider.</p>}
           {lahore && !inZone && <p className="rounded-md bg-amber-50 p-2.5 text-xs text-amber-900 ring-1 ring-amber-200">Lahore, but <b>beyond Runzo&apos;s area</b> (past Kala Shah Kaku, Shahdara, Batapur, Rashid Latif, Bahria Town / Orchard) → Run Courier.</p>}
-          {fsd && !inZone && <p className="rounded-md bg-amber-50 p-2.5 text-xs text-amber-900 ring-1 ring-amber-200">Faisalabad, but <b>beyond Runzo&apos;s area</b> (or a village it hasn&apos;t confirmed) → Run Courier.</p>}
           {(lahore || fsd) && inZone && (
             <button type="button" onClick={() => setForceRc((v) => !v)} className="text-xs font-medium text-brand-700 underline-offset-4 hover:underline">
               {forceRc ? "← Back to Runzo" : "Outside Runzo's area? Send with Run Courier instead"}

@@ -10,17 +10,11 @@ export const RUNZO_RING: [number, number][] = [
   [31.355, 74.375], [31.295, 74.2], [31.383, 74.145], [31.64, 74.23],
 ];
 export const OUTSIDE_RUNZO = /\b(muridke|sheikhupura|sheikupura|shekhupura|sharaqpur|sharakpur|kasur|qasur|pattoki|chunian|manga mandi|waga|wagah|wagha|jamber|bhai pheru|phool ?nagar|kot radha kishan|nankana|narang mandi|lalyani|raiwind)\b(?!\s*(road|rd)\b)/i;
-/** Runzo's second city (supabase/runzo_faisalabad.sql). Towns beyond it → Run Courier. */
+/** Runzo's second city (supabase/runzo_faisalabad.sql). Owner 24 Dec 2026: every Faisalabad order goes to Runzo directly. */
 export const isFaisalabad = (city?: string | null) => /^(fais[ae]?l ?a?bad|fais[ae]?la ?bad|faysalabad|fsd|lyallpur|فیصل ?آباد)([^a-z]|$)/i.test((city || "").trim());
-export const OUTSIDE_RUNZO_FSD = /\b(jhumra|jhumraj|khurr?ianwala|jaranwala|samundri|tandlianwala|dijkot|satiana|satyana|painsra|pansra|gojra|chiniot)\b(?!\s*(road|rd|by ?pass|by-pass)\b)/i;
-/** true = book on Runzo; false = Run Courier (outside Lahore, or a Lahore address beyond Runzo's area). */
+/** true = book on Runzo; false = Run Courier (outside Lahore/Faisalabad, or a Lahore address beyond Runzo's area). */
 export function runzoZone(city?: string | null, address?: string | null, lat?: number | null, lng?: number | null) {
-  if (isFaisalabad(city)) {
-    const a = address || "";
-    if (OUTSIDE_RUNZO_FSD.test(a)) return false;
-    if (lat != null && lng != null) return lat >= 31.325 && lat <= 31.525 && lng >= 72.92 && lng <= 73.22;
-    return ![...a.toLowerCase().matchAll(/(\d{1,3})\s*-?\s*([jrg])\.?\s?b\b/g)].some((m) => !["117j", "202r", "208r"].includes(m[1] + m[2]));
-  }
+  if (isFaisalabad(city)) return true;
   if (!isLahore(city)) return false;
   if (OUTSIDE_RUNZO.test(address || "")) return false;
   if (lat == null || lng == null) return true;
