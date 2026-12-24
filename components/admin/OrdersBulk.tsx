@@ -1,7 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { createContext, useContext, useMemo, useState } from "react";
-import { Download, LoaderCircle, Printer, Trash2, X } from "lucide-react";
+import { Download, LoaderCircle, Printer, Trash2, X, ClipboardList } from "lucide-react";
 import { STATUS_LABEL } from "@/lib/format";
 import { ORDER_STATUSES } from "@/lib/config";
 
@@ -121,6 +121,17 @@ export function BulkBar({ orders, replacement }: { orders: { id: string; order_n
               className="inline-flex h-10 items-center gap-1.5 border border-gray-300 bg-white px-3 text-xs font-semibold text-gray-800 hover:bg-gray-50"
             >
               <Printer className="h-4 w-4" /> Print {replacement ? "replacement " : ""}airway bills ({booked.length})
+            </a>
+          )}
+          {booked.length > 0 && !replacement && (
+            <a
+              href={`/api/admin/orders/load-sheet?ids=${booked.map((o) => o.id).join(",")}`}
+              target="_blank"
+              rel="noopener"
+              title={booked.length < picked.length ? `${picked.length - booked.length} selected order(s) aren't booked with a courier yet` : undefined}
+              className="inline-flex h-10 items-center gap-1.5 border border-gray-300 bg-white px-3 text-xs font-semibold text-gray-800 hover:bg-gray-50"
+            >
+              <ClipboardList className="h-4 w-4" /> Load sheet ({booked.length})
             </a>
           )}
           <button onClick={() => run("delete")} disabled={!!busy} className="inline-flex h-10 items-center gap-1.5 border border-rose-300 px-3 text-xs font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-40">
