@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { adminClient } from "@/lib/admin-auth";
-import { runzoLabels } from "@/lib/courier";
+import { runzoLabelsFor, runzoMarkReady } from "@/lib/runzo-label";
 
 /** Streams the PostEx airway bill (shipping label) PDF for printing. */
 export async function GET(req: Request, { params }: { params: Promise<{ id: string }> }) {
@@ -12,10 +12,12 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   // Run Courier (Trax / Leopard / TCS): their own airway bill page
   if (o?.courier === "Run Courier" && !replacement) return NextResponse.redirect(new URL(`/api/admin/orders/runcourier-airway?ids=${id}`, req.url));
   if (o?.courier === "Runzo" && o.tracking_number && !replacement) {
-    const { data: key } = await supabase.rpc("runzo_api_key");
     try {
-      const pdf = await runzoLabels(String(key), [o.tracking_number]);
-      return new NextResponse(Buffer.from(pdf), { headers: { "Content-Type": "application/pdf", "Content-Disposition": `inline; filename="runzo-${o.tracking_number}.pdf"` } });
+      const made = await runzoLabelsFor(supabase, [id]);
+      if (!made) return new NextResponse("Runzo label not available", { status: 400 });
+      const { data: key } = await supabase.rpc("runzo_api_key");
+      if (key) await runzoMarkReady(String(key), made.trackingNos);
+      return new NextResponse(Buffer.from(made.pdf), { headers: { "Content-Type": "application/pdf", "Content-Disposition": `inline; filename="runzo-${o.tracking_number}.pdf"` } });
     } catch (e) {
       return new NextResponse(String((e as Error).message), { status: 400 });
     }

@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { adminClient } from "@/lib/admin-auth";
 import { PDFDocument } from "pdf-lib";
 import { airwayBills3PerPage } from "@/lib/airway-layout";
-import { runzoLabels } from "@/lib/courier";
+import { runzoLabelsFor, runzoMarkReady } from "@/lib/runzo-label";
 
 export const maxDuration = 60;
 
@@ -14,7 +14,7 @@ export async function GET(req: Request) {
   const ids = (new URL(req.url).searchParams.get("ids") || "").split(",").filter(Boolean).slice(0, 60);
   if (!ids.length) return new NextResponse("No orders selected", { status: 400 });
 
-  // Runzo (Lahore) parcels: Runzo's own label PDF, already 3 per A4 — appended after the PostEx pages
+  // Runzo (Lahore / Faisalabad) parcels: our own small labels, 6 per A4 (lib/runzo-label.ts) — appended after the PostEx pages
   const { data: rows } = await supabase.from("orders").select("id, courier, tracking_number").in("id", ids);
   const byId = new Map((rows || []).map((r) => [r.id as string, r as { courier: string | null; tracking_number: string | null }]));
   // Run Courier (Trax / Leopard / TCS) airway bills are HTML pages: show them on one print page, other couriers linked from there as PDF
@@ -24,14 +24,18 @@ export async function GET(req: Request) {
     const to = new URL(`/api/admin/orders/runcourier-airway?ids=${rcIds.join(",")}${rest.length ? `&others=${rest.join(",")}` : ""}`, req.url);
     return NextResponse.redirect(to);
   }
-  const runzoNos = replacement ? [] : ids.map((id) => byId.get(id)).filter((r) => r?.courier === "Runzo" && r.tracking_number).map((r) => r!.tracking_number!);
+  const runzoIds = replacement ? [] : ids.filter((id) => byId.get(id)?.courier === "Runzo" && byId.get(id)?.tracking_number);
   let runzoPdf: Uint8Array | null = null;
-  if (runzoNos.length) {
-    const { data: key } = await supabase.rpc("runzo_api_key");
-    try { runzoPdf = await runzoLabels(String(key), runzoNos); } catch { /* reported below as missing */ }
+  if (runzoIds.length) {
+    const made = await runzoLabelsFor(supabase, runzoIds).catch(() => null);
+    if (made) {
+      runzoPdf = made.pdf;
+      const { data: key } = await supabase.rpc("runzo_api_key");
+      if (key) await runzoMarkReady(String(key), made.trackingNos);
+    }
   }
   const postexIds = replacement ? ids : ids.filter((id) => !["Runzo", "Run Courier"].includes(byId.get(id)?.courier || ""));
-  if (!postexIds.length && !runzoNos.length) return new NextResponse("No airway bills to print here.", { status: 400 });
+  if (!postexIds.length && !runzoIds.length) return new NextResponse("No airway bills to print here.", { status: 400 });
 
   // fetch 4 at a time from PostEx, keep the order the admin picked them in
   const pdfs: (Uint8Array | null)[] = new Array(postexIds.length).fill(null);
@@ -50,7 +54,7 @@ export async function GET(req: Request) {
 
   const got = pdfs.filter((p): p is Uint8Array => !!p);
   if (!got.length && !runzoPdf) return new NextResponse("No airway bills available — are these orders booked on Run Courier or Runzo? (Parcels booked by hand on the Run Courier portal print from the portal.)", { status: 400 });
-  // 3 labels per A4 page (PostEx gives one per page); Runzo pages added as they come
+  // 3 labels per A4 page (PostEx gives one per page); Runzo pages (6 per A4) added after
   let out: Uint8Array = got.length ? await airwayBills3PerPage(got) : new Uint8Array();
   const extra = [runzoPdf].filter((p): p is Uint8Array => !!p);
   if (extra.length) {
