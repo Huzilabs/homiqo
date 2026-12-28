@@ -81,3 +81,6 @@ revoke all on function private.meta_post(text, jsonb) from public, anon, authent
 --   RT FB Page engagers 60d 52550147696774, RT IG engagers 60d 52550147713174; exclude EX Purchasers 30d 52550727932174.
 --   Ad 52563527634774 = the winning Video 3 post 1396317066896934_122121127131511206 (old campaign 52554586595774, ~Rs 55k spent, ROAS 3.3-4.1).
 --   Note: a Nebulizer-page URL audience (52563527603974) is BLOCKED by Meta as health data -> can't retarget by product page.
+-- 28 Dec (owner: "you dont give headlines"): RT ad 52563527634774 now uses creative 1810912916875186 =
+--   Video 3 (1539110411383677) + 5 primary texts + 5 emoji headlines + 5 emoji descriptions, WhatsApp wa.link/tosfij, no price,
+--   "FREE delivery" claim dropped. (Was the boosted post 1396317066896934_122121127131511206, which carries only 1 headline.)
