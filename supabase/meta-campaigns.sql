@@ -57,3 +57,14 @@ begin
   return jsonb_build_object('status', r.status, 'body', case when left(r.content,1) in ('{','[') then r.content::jsonb else to_jsonb(left(r.content, 500)) end);
 end $function$;
 revoke all on function private.meta_post(text, jsonb) from public, anon, authenticated;
+
+-- Nebulizer campaign #2, 29 Dec 2026 01:40 PKT (ABO, 3 x Rs 700/day, Sales, pixel 1461422069206467 PURCHASE)
+-- Campaign 52563507505174 "Nebulizer | Sales | 3 Ad Sets | Rs 700 each | 29 Dec"
+--   Ad Set 1 Detailed (parenting/childcare/baby food, healthcare industry, pharmacy, pulmonology; 22-55; A+A off) 52563507517974
+--   Ad Set 2 Advantage+ Audience (suggestion 22-55)                                                    52563507542374
+--   Ad Set 3 Broad (PK 18-65, A+A off)                                                                 52563507543374
+-- Creatives (same 5 texts / 5 headlines / 5 descriptions, WhatsApp wa.link/tosfij, SHOP_NOW, display homiqoofficial.site, utm url_tags):
+--   Video 4 Unboxing 1225797873206696 | Video 5 Demo 1210030944799197 | Video 6 Baby Winter 1217156790643435
+-- Ads: AS1 52563507735974 / 52563507735774 / 52563507739774; AS2 52563507739974 / 52563507746374 / 52563507748374;
+--      AS3 52563507748174 / 52563507748774 / 52563507748974
+-- Old Nebulizer campaign 52554586595774 was already paused when this one was built.
