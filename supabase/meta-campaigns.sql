@@ -73,3 +73,6 @@ revoke all on function private.meta_post(text, jsonb) from public, anon, authent
 --   Old Broad ad set 52563507543374 PAUSED (Meta refused the creative swap there: "Messaging Customer Base Access Denied")
 --   New Broad ad set 52563511881774 "Ad Set 3 | Broad (Nebulizer) | PK v2" (same targeting, Rs 700) ads 52563511896974 / 52563511896774 / 52563511904574
 --   Leftover unpublished drafts in the old Broad ad set (3 creative swaps + 3 "v2" ads 52563511807774/807974/808374) can be discarded in Ads Manager.
+-- 28 Dec (owner: emojis in headlines + descriptions too): v3 creatives V4 2841873249561720 | V5 3814685645358651 | V6 1825796665390290
+--   Live on AS1 + AS2 (6 ads). Broad v2 ads stay on the no-price v2 creatives: Meta refuses any edit there via the API
+--   ("Messaging Customer Base Access Denied"); the v3 swap is left staged as a draft on those 3 ads for Ads Manager.
