@@ -76,3 +76,8 @@ revoke all on function private.meta_post(text, jsonb) from public, anon, authent
 -- 28 Dec (owner: emojis in headlines + descriptions too): v3 creatives V4 2841873249561720 | V5 3814685645358651 | V6 1825796665390290
 --   Live on AS1 + AS2 (6 ads). Broad v2 ads stay on the no-price v2 creatives: Meta refuses any edit there via the API
 --   ("Messaging Customer Base Access Denied"); the v3 swap is left staged as a draft on those 3 ads for Ads Manager.
+-- 28 Dec: Nebulizer RETARGETING campaign 52563527625974 "Nebulizer | Retargeting | Winning Video 3 | Rs 300" (Sales, CBO Rs 300/day, Purchase)
+--   Ad set 52563527633174: PK, Advantage+ audience OFF; include RT Website visitors 30d 52550733639974, RT Checkout 14d 52550536581374,
+--   RT FB Page engagers 60d 52550147696774, RT IG engagers 60d 52550147713174; exclude EX Purchasers 30d 52550727932174.
+--   Ad 52563527634774 = the winning Video 3 post 1396317066896934_122121127131511206 (old campaign 52554586595774, ~Rs 55k spent, ROAS 3.3-4.1).
+--   Note: a Nebulizer-page URL audience (52563527603974) is BLOCKED by Meta as health data -> can't retarget by product page.
