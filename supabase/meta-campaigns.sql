@@ -68,3 +68,8 @@ revoke all on function private.meta_post(text, jsonb) from public, anon, authent
 -- Ads: AS1 52563507735974 / 52563507735774 / 52563507739774; AS2 52563507739974 / 52563507746374 / 52563507748374;
 --      AS3 52563507748174 / 52563507748774 / 52563507748974
 -- Old Nebulizer campaign 52554586595774 was already paused when this one was built.
+-- 28 Dec update (owner: remove price from all text): new no-price creatives
+--   Video 4 1728756035508702 | Video 5 1224601247166558 | Video 6 1800165688781830 (swapped onto AS1 + AS2 ads)
+--   Old Broad ad set 52563507543374 PAUSED (Meta refused the creative swap there: "Messaging Customer Base Access Denied")
+--   New Broad ad set 52563511881774 "Ad Set 3 | Broad (Nebulizer) | PK v2" (same targeting, Rs 700) ads 52563511896974 / 52563511896774 / 52563511904574
+--   Leftover unpublished drafts in the old Broad ad set (3 creative swaps + 3 "v2" ads 52563511807774/807974/808374) can be discarded in Ads Manager.
