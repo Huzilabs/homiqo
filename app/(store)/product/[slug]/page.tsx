@@ -12,6 +12,7 @@ import Stars from "@/components/Stars";
 import { DealTimer } from "@/components/UrgencyBox";
 import { recentOrderCounts } from "@/lib/recent";
 import { getProductReviews } from "@/lib/reviews";
+import ReviewPhoto from "@/components/ReviewPhoto";
 import { categoryPath } from "@/lib/categories";
 import MediaGallery from "@/components/MediaGallery";
 import ProductActions from "@/components/ProductActions";
@@ -334,10 +335,7 @@ export default async function ProductPage({ params }: { params: Params }) {
                   </div>
                   {r.comment && <p className="mt-3 whitespace-pre-line text-[15px] leading-relaxed text-ink/75">{r.comment}</p>}
                   {r.photo_url && (
-                    <a href={r.photo_url} target="_blank" rel="noopener noreferrer" className="mt-3 inline-block">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={r.photo_url} alt={`Photo from ${r.name}`} loading="lazy" className="h-28 w-28 object-cover" />
-                    </a>
+                    <ReviewPhoto src={r.photo_url} alt={`Photo from ${r.name}`} />
                   )}
                 </li>
               ))}
