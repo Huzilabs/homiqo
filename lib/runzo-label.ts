@@ -2,7 +2,7 @@ import { PDFDocument, PDFFont, PDFPage, StandardFonts, rgb } from "pdf-lib";
 import { RUNZO_API } from "@/lib/courier";
 
 /**
- * Small Runzo airway bills drawn by us: 105 × 99 mm labels, 6 per A4 sheet (2 × 3), with cut lines.
+ * Small Runzo airway bills drawn by us: 105 × 99 mm labels, one per row, 3 per A4 sheet (owner, 29 Dec), with cut lines.
  * Runzo's own /labels PDF is a wide strip (a third of an A4) that doesn't fit our parcels.
  * The barcode is Code 128 of the Runzo tracking number, the same thing their label carries.
  */
@@ -147,18 +147,22 @@ function drawLabel(page: PDFPage, o: RunzoLabelOrder, x0: number, y0: number, w:
   wrap(o.note, f, 7.5, W - 42, Math.min(room, 3)).forEach((line, i) => text(line, L + 42, y - i * 9, 7.5));
 }
 
-/** A4 PDF with the orders' Runzo labels, 6 per sheet (2 columns × 3 rows). */
+/** A4 PDF with the orders' Runzo labels: one label per row (left half of the sheet), 3 per sheet. */
 export async function runzoSmallLabels(orders: RunzoLabelOrder[]): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
   const f = await doc.embedFont(StandardFonts.Helvetica);
   const b = await doc.embedFont(StandardFonts.HelveticaBold);
   const PW = 595.28, PH = 841.89, w = PW / 2, h = PH / 3;
-  for (let i = 0; i < orders.length; i += 6) {
+  for (let i = 0; i < orders.length; i += 3) {
     const page = doc.addPage([PW, PH]);
-    orders.slice(i, i + 6).forEach((o, k) => drawLabel(page, o, (k % 2) * w, PH - (Math.floor(k / 2) + 1) * h, w, h, f, b));
+    const batch = orders.slice(i, i + 3);
+    batch.forEach((o, k) => drawLabel(page, o, 0, PH - (k + 1) * h, w, h, f, b));
     const dash = { thickness: 0.6, color: rgb(0.6, 0.6, 0.6), dashArray: [5, 4] };
-    page.drawLine({ start: { x: w, y: 10 }, end: { x: w, y: PH - 10 }, ...dash });
-    for (const yy of [h, 2 * h]) page.drawLine({ start: { x: 10, y: yy }, end: { x: PW - 10, y: yy }, ...dash });
+    page.drawLine({ start: { x: w, y: PH - batch.length * h }, end: { x: w, y: PH - 10 }, ...dash });
+    for (let k = 1; k <= batch.length; k++) {
+      const yy = PH - k * h;
+      if (yy > 1) page.drawLine({ start: { x: 10, y: yy }, end: { x: w, y: yy }, ...dash });
+    }
   }
   return doc.save();
 }
