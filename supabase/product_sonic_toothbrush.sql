@@ -42,3 +42,7 @@ returning id, slug, price;
 update products set images = array['/media/img/sonic-electric-toothbrush-x3-main.webp','/media/img/sonic-electric-toothbrush-x3-features.webp',
   '/media/img/sonic-electric-toothbrush-x3.webp','/media/img/sonic-electric-toothbrush-x3-heads.webp'],
   videos = array['/media/video/sonic-electric-toothbrush-x3.mp4'] where slug = 'sonic-electric-toothbrush-x3';
+
+-- 29 Dec (owner): removed his 2 phone photos from the gallery and the video. Images = main + features card; video = those 2 slides.
+update products set images = array['/media/img/sonic-electric-toothbrush-x3-main.webp','/media/img/sonic-electric-toothbrush-x3-features.webp']
+  where slug = 'sonic-electric-toothbrush-x3';
