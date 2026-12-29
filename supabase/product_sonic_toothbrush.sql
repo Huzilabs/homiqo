@@ -36,3 +36,9 @@ Cash on delivery across Pakistan, usually delivered in 2–5 working days. Open 
 )
 on conflict do nothing
 returning id, slug, price;
+
+-- 29 Dec: better media. main = X-3 stock box photo (Daraz listing, 3 colours), features card (made by us from the manual's specs),
+-- owner's 2 photos; video = 12 s slideshow of those 4 (public/media/video/sonic-electric-toothbrush-x3.mp4).
+update products set images = array['/media/img/sonic-electric-toothbrush-x3-main.webp','/media/img/sonic-electric-toothbrush-x3-features.webp',
+  '/media/img/sonic-electric-toothbrush-x3.webp','/media/img/sonic-electric-toothbrush-x3-heads.webp'],
+  videos = array['/media/video/sonic-electric-toothbrush-x3.mp4'] where slug = 'sonic-electric-toothbrush-x3';
