@@ -2,7 +2,7 @@ import { PDFDocument, PDFFont, PDFPage, StandardFonts, rgb } from "pdf-lib";
 import { RUNZO_API } from "@/lib/courier";
 
 /**
- * Small Runzo airway bills drawn by us: full-width labels (A4 minus a 25 mm tear strip on the left) × 99 mm, one per row, 3 per A4 sheet (owner, 29 Dec), with cut lines.
+ * Small Runzo airway bills drawn by us: labels 70% of the A4 width (8 mm left margin) × 99 mm, one per row, 3 per A4 sheet (owner, 29 Dec), with cut lines.
  * Runzo's own /labels PDF is a wide strip (a third of an A4) that doesn't fit our parcels.
  * The barcode is Code 128 of the Runzo tracking number, the same thing their label carries.
  */
@@ -147,23 +147,24 @@ function drawLabel(page: PDFPage, o: RunzoLabelOrder, x0: number, y0: number, w:
   wrap(o.note, f, 7.5, W - 42, Math.min(room, 3)).forEach((line, i) => text(line, L + 42, y - i * 9, 7.5));
 }
 
-/** A4 PDF with the orders' Runzo labels: one label per row across the sheet, 3 per sheet, with a blank strip on the left
- *  (TEAR_LEFT) so the label can be torn off to fit the flyer, which is narrower than A4 (owner, 29 Dec). */
-const TEAR_LEFT = 25 * 2.835; // 25 mm
+/** A4 PDF with the orders' Runzo labels: one per row, 3 per sheet. Each label is 70% of the A4 width with a small
+ *  margin on the left; the dashed line on its right is where it is torn to fit the flyer (owner, 29 Dec). */
+const LEFT_GAP = 8 * 2.835; // 8 mm
+const LABEL_SHARE = 0.7;
 export async function runzoSmallLabels(orders: RunzoLabelOrder[]): Promise<Uint8Array> {
   const doc = await PDFDocument.create();
   const f = await doc.embedFont(StandardFonts.Helvetica);
   const b = await doc.embedFont(StandardFonts.HelveticaBold);
-  const PW = 595.28, PH = 841.89, w = PW - TEAR_LEFT, h = PH / 3;
+  const PW = 595.28, PH = 841.89, w = PW * LABEL_SHARE, h = PH / 3, x0 = LEFT_GAP, xr = x0 + w;
   for (let i = 0; i < orders.length; i += 3) {
     const page = doc.addPage([PW, PH]);
     const batch = orders.slice(i, i + 3);
-    batch.forEach((o, k) => drawLabel(page, o, TEAR_LEFT, PH - (k + 1) * h, w, h, f, b));
+    batch.forEach((o, k) => drawLabel(page, o, x0, PH - (k + 1) * h, w, h, f, b));
     const dash = { thickness: 0.6, color: rgb(0.6, 0.6, 0.6), dashArray: [5, 4] };
-    page.drawLine({ start: { x: TEAR_LEFT, y: PH - batch.length * h }, end: { x: TEAR_LEFT, y: PH - 10 }, ...dash });
+    page.drawLine({ start: { x: xr, y: Math.max(10, PH - batch.length * h) }, end: { x: xr, y: PH - 10 }, ...dash });
     for (let k = 1; k <= batch.length; k++) {
       const yy = PH - k * h;
-      if (yy > 1) page.drawLine({ start: { x: 10, y: yy }, end: { x: PW - 10, y: yy }, ...dash });
+      if (yy > 1) page.drawLine({ start: { x: 10, y: yy }, end: { x: xr, y: yy }, ...dash });
     }
   }
   return doc.save();

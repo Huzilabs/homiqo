@@ -14,7 +14,7 @@ export async function GET(req: Request) {
   const ids = (new URL(req.url).searchParams.get("ids") || "").split(",").filter(Boolean).slice(0, 60);
   if (!ids.length) return new NextResponse("No orders selected", { status: 400 });
 
-  // Runzo (Lahore / Faisalabad) parcels: our own labels, one full-width row each, 3 per A4 (lib/runzo-label.ts) — appended after the PostEx pages
+  // Runzo (Lahore / Faisalabad) parcels: our own labels, one per row at 70% width, 3 per A4 (lib/runzo-label.ts) — appended after the PostEx pages
   const { data: rows } = await supabase.from("orders").select("id, courier, tracking_number").in("id", ids);
   const byId = new Map((rows || []).map((r) => [r.id as string, r as { courier: string | null; tracking_number: string | null }]));
   // Run Courier (Trax / Leopard / TCS) airway bills are HTML pages: show them on one print page, other couriers linked from there as PDF
