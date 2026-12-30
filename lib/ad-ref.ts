@@ -1,6 +1,6 @@
 "use client";
 /**
- * Remembers which Meta ad brought the visitor (for 7 days) so WhatsApp order messages can carry a short reference.
+ * Remembers which Meta ad brought the visitor (for 7 days) (the WhatsApp message no longer shows it: owner, 30 Dec 2026).
  * Meta fills these from the ad's URL parameters: hq_as={{adset.id}}, utm_adset={{adset.name}}, utm_campaign={{campaign.name}}.
  */
 const KEY = "hq.adref";
@@ -16,17 +16,4 @@ export function captureAdRef() {
     const fromAd = as || ((an || c) && (q.get("fbclid") || /facebook|instagram|fb|ig/i.test(q.get("utm_source") || "")));
     if (fromAd) localStorage.setItem(KEY, JSON.stringify({ as: as || undefined, an: an || undefined, c: c || undefined, t: Date.now() } satisfies AdRef));
   } catch {}
-}
-
-/** "\n\nRef: Ad set: <name> (AS id)" — empty when the visitor didn't come from an ad in the last 7 days */
-export function adRefNote() {
-  try {
-    const r = JSON.parse(localStorage.getItem(KEY) || "null") as AdRef | null;
-    if (!r || Date.now() - r.t > TTL) return "";
-    if (r.an && r.as) return `\n\nRef: Ad set: ${r.an} (AS ${r.as})`;
-    if (r.an) return `\n\nRef: Ad set: ${r.an}`;
-    if (r.as) return `\n\nRef: AS ${r.as}`;
-    if (r.c) return `\n\nRef: Campaign: ${r.c}`;
-  } catch {}
-  return "";
 }
