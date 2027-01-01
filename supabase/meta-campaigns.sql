@@ -84,3 +84,19 @@ revoke all on function private.meta_post(text, jsonb) from public, anon, authent
 -- 28 Dec (owner: "you dont give headlines"): RT ad 52563527634774 now uses creative 1810912916875186 =
 --   Video 3 (1539110411383677) + 5 primary texts + 5 emoji headlines + 5 emoji descriptions, WhatsApp wa.link/tosfij, no price,
 --   "FREE delivery" claim dropped. (Was the boosted post 1396317066896934_122121127131511206, which carries only 1 headline.)
+
+-- Toothbrush X-3 campaign, built 1 Jan 2027 (ABO, 3 x Rs 700/day, Sales, pixel 1461422069206467 PURCHASE, starts 2 Jan 00:10 PKT)
+-- Campaign 52564390983374 "Toothbrush X-3 | Sales | 3 Ad Sets | Rs 700 each | 2 Jan"
+--   AS1 Detailed 52564390990574: PK 20-50, A+A off; interests electric toothbrush 6002959320320, toothbrush 6004175997295,
+--       Oral-B 6003584428038, Colgate toothpaste 6003161786033, Sensodyne 6003287355000, Mouthwash 6003379757181,
+--       Personal care (toiletries) 6003135449040, Daraz Online Shopping 429633153865508
+--   AS2 Advantage+ 52564390991174: PK, A+A on, age suggestion 20-50
+--   AS3 Broad 52564390991374: PK 18-65, A+A off
+-- Media: public/media/ads/toothbrush-ad-video-1.mp4 (owner's UGC video + end card) -> video 1212090467926678,
+--        toothbrush-ad-video-2.mp4 (starts at the box reveal, skips the stained-teeth shot, free-delivery banner + end card) -> 1183161154461593,
+--        toothbrush-ad-image.jpg (logo + FREE DELIVERY ALL OVER PAKISTAN) -> hash 77e0d1289b1caa1a9d0466a4ee439bb7
+-- Creatives (same 5 primary / 5 headlines / 5 descriptions, emojis, no price, WhatsApp wa.link/0f2mbu, SHOP_NOW,
+--   display homiqoofficial.site, url_tags utm_source=facebook&utm_medium=paid_social&utm_campaign={{campaign.name}}&utm_adset={{adset.name}}&utm_content={{ad.name}}&hq_as={{adset.id}}):
+--   Video 1 1233882549600473 | Video 2 1859664818573645 | Image 2472379776912512
+-- Ads: AS1 52564391052574 / 52564391052774 / 52564391054574; AS2 52564391054774 / 52564391055574 / 52564391056174;
+--      AS3 52564391056374 / 52564391056574 / 52564391056774  (published; in review on 1 Jan)
