@@ -34,7 +34,7 @@ const getCatalog = unstable_cache(
     if (error) throw new Error(`getCatalog: ${error.message}`); // don't cache a failed read
     return ((data as Product[]) || []).map(normalize);
   },
-  ["catalog-v2"],
+  ["catalog-v3"], // bump to force fresh product data after a deploy (Cloudflare KV kept an old copy, 2 Jan 2027)
   { tags: [PRODUCTS_TAG], revalidate: 10800 },
 );
 

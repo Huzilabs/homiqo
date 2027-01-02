@@ -13,6 +13,7 @@ import { SKINCARE_DELIVERY_FEE, STORE, freeDelivery } from "@/lib/config";
 import QuickOrder from "@/components/QuickOrder";
 import { quickOrderVariant } from "@/lib/ab";
 import { BUY_NOW_EVENT } from "./FlashOfferPopup";
+import { PICK_DEAL_EVENT } from "./DealStrip";
 
 export default function ProductActions({ product }: { product: Product }) {
   const { add } = useCart();
@@ -85,6 +86,16 @@ export default function ProductActions({ product }: { product: Product }) {
     window.addEventListener(BUY_NOW_EVENT, onBuy);
     return () => window.removeEventListener(BUY_NOW_EVENT, onBuy);
   });
+  // the "Buy 3 + 1 FREE" strip above the photos (DealStrip) picks the 4-pack and brings the deal box into view
+  useEffect(() => {
+    const onPick = (e: Event) => {
+      const n = Number((e as CustomEvent).detail) || 4;
+      setQty(Math.min(n, max));
+      document.getElementById("deal-picker")?.scrollIntoView({ behavior: "smooth", block: "center" });
+    };
+    window.addEventListener(PICK_DEAL_EVENT, onPick);
+    return () => window.removeEventListener(PICK_DEAL_EVENT, onPick);
+  });
 
 
   return (
@@ -93,7 +104,7 @@ export default function ProductActions({ product }: { product: Product }) {
         {/* Choose your deal (Buy 1 / Buy 2) — or a plain quantity stepper for products without a Buy-2 saving */}
         {!soldOut && (bundleSave > 0 || bundle4 > 0) && max >= 2 ? (
           <div>
-            <p className="mb-2 text-[13px] font-semibold text-ink/70">Choose your deal</p>
+            <p id="deal-picker" className="mb-2 scroll-mt-24 text-[13px] font-semibold text-ink/70">Choose your deal</p>
             <div className="flex flex-col gap-2" role="radiogroup" aria-label="Choose your deal">
               {[1, ...(bundleSave > 0 ? [2] : []), ...(bundle4 > 0 && max >= 4 ? [4] : [])].map((n) => {
                 const top = bundle4 > 0 && max >= 4 ? 4 : 2;

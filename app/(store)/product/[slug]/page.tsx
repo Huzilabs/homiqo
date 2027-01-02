@@ -15,6 +15,7 @@ import { getProductReviews } from "@/lib/reviews";
 import ReviewPhoto from "@/components/ReviewPhoto";
 import { categoryPath } from "@/lib/categories";
 import MediaGallery from "@/components/MediaGallery";
+import DealStrip from "@/components/DealStrip";
 import ProductActions from "@/components/ProductActions";
 import ProductCard from "@/components/ProductCard";
 import { getProductBySlug, getProducts } from "@/lib/products";
@@ -109,6 +110,7 @@ export default async function ProductPage({ params }: { params: Params }) {
       {!freeDelivery(product.category) && <span data-paid-delivery hidden />}
       <CoffeeBackdrop />
       <div className="container-x pb-4 pt-3 lg:pb-10 lg:pt-8">
+        {orderable(product) && <DealStrip price={Number(product.price)} bundle4={Number(product.bundle4_price || 0)} />}
         <div className="grid grid-cols-[minmax(0,1fr)] gap-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:gap-16">
           <MediaGallery name={product.name} images={product.images} videos={preview ? [preview] : []} productId={product.id} badge={off > 0 ? `-${off}%` : undefined} freeShip={freeDelivery(product.category)} />
 
