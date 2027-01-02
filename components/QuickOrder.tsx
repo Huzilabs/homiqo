@@ -11,7 +11,7 @@ const ShareLocation = lazy(loadLocation);
 const looksThin = (a: string) => loadLocation().then((m) => m.addressLooksThin(a), () => false);
 import { track } from "@/lib/analytics";
 import { formatPrice } from "@/lib/format";
-import { STORE, flashDiscount, shippingFor } from "@/lib/config";
+import { STORE, bundleLine, flashDiscount, shippingFor } from "@/lib/config";
 import { claimFlash, markFlashUsed, mmss, offerActive, offerPct, useFlashOffer } from "@/lib/flash";
 import { createClient } from "@/lib/supabase/client";
 import { clearLead, saveLead } from "@/lib/checkout-lead";
@@ -62,16 +62,19 @@ export default function QuickOrder({ product, initialQty, onClose }: { product: 
 
   const price = Number(product.price);
   const bundleSave = Number(product.bundle_save || 0);
+  const bundle4 = Number(product.bundle4_price || 0); // "Buy 3 + 1 FREE": price of 4
+  const deals = [1, ...(bundleSave > 0 ? [2] : []), ...(bundle4 > 0 && max >= 4 ? [4] : [])];
+  const topDeal = deals[deals.length - 1];
   // add-on price: the special order-form price (e.g. knife sharpener Rs 550) when one is set
   const unitOf = (p: Product) => Number(p.addon_price || p.price);
   const chosen = addons.filter((p) => picked.includes(p.id));
   const addonPrice = chosen.reduce((s, p) => s + unitOf(p), 0);
   const subtotal = price * qty + addonPrice;
-  const bundle = Math.floor(qty / 2) * bundleSave;
+  const bundle = bundleLine(price, qty, bundleSave, bundle4);
   const offerDiscount = offerActive(offer) ? flashDiscount(subtotal, offerPct(offer)) : 0;
   const shipping = shippingFor([product.category, ...chosen.map((p) => p.category)]);
   const total = subtotal - bundle - offerDiscount + shipping;
-  const item: CartItem = { product_id: product.id, slug: product.slug, name: product.name, price, image: product.images[0] || null, quantity: qty, stock: product.stock, bundle_save: bundleSave, category: product.category };
+  const item: CartItem = { product_id: product.id, slug: product.slug, name: product.name, price, image: product.images[0] || null, quantity: qty, stock: product.stock, bundle_save: bundleSave, bundle4_price: bundle4 || null, category: product.category };
 
   // Opening the form counts as reaching checkout (Meta InitiateCheckout + the 2-minute offer is locked in)
   useEffect(() => {
@@ -249,16 +252,17 @@ export default function QuickOrder({ product, initialQty, onClose }: { product: 
           className="flex min-h-0 flex-1 flex-col"
         >
           <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-4">
-            {bundleSave > 0 && max >= 2 && (
-              <div className="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Quantity deal">
-                {[1, 2].map((n) => {
-                  const on = n === 1 ? qty === 1 : qty >= 2;
+            {deals.length > 1 && max >= 2 && (
+              <div className={`grid gap-2 ${deals.length > 2 ? "grid-cols-3" : "grid-cols-2"}`} role="radiogroup" aria-label="Quantity deal">
+                {deals.map((n) => {
+                  const on = n === 1 ? qty === 1 : n === topDeal ? qty >= n : qty >= n && qty < topDeal;
+                  const dealSave = bundleLine(price, n, bundleSave, bundle4);
                   return (
                     <button key={n} type="button" role="radio" aria-checked={on} onClick={() => setQty(n)}
                       className={`relative rounded border px-3 py-2.5 text-left transition ${on ? "border-accent-600 bg-accent-50 ring-1 ring-accent-600" : "border-ink/15 bg-white"}`}>
-                      {n === 2 && <span className="absolute -top-2 right-2 rounded-sm bg-leaf-600 px-1.5 py-0.5 text-[10px] font-semibold text-white">SAVE {formatPrice(bundleSave)}</span>}
-                      <span className="block text-[12.5px] text-ink/60">{n === 1 ? "Buy 1" : "Make it 2"}</span>
-                      <span className="block text-[15px] font-semibold">{formatPrice(price * n - (n === 2 ? bundleSave : 0))}</span>
+                      {n > 1 && <span className="absolute -top-2 right-2 rounded-sm bg-leaf-600 px-1.5 py-0.5 text-[10px] font-semibold text-white">SAVE {formatPrice(dealSave)}</span>}
+                      <span className="block text-[12.5px] text-ink/60">{n === 1 ? "Buy 1" : n === 2 ? "Make it 2" : "3 + 1 FREE"}</span>
+                      <span className="block text-[15px] font-semibold">{formatPrice(price * n - dealSave)}</span>
                     </button>
                   );
                 })}

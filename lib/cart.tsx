@@ -44,13 +44,16 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       .then(({ data }) => setCombos((data || []).map((c) => ({ id: c.id, price: Number(c.price), components: c.components || [] }))), () => {});
     createClient()
       .from("products")
-      .select("id, category, bundle_save")
+      .select("id, category, bundle_save, bundle4_price")
       .eq("is_active", true)
       .then(({ data }) => {
         setCategories(Object.fromEntries((data || []).map((p) => [p.id as string, (p.category as string) ?? null])));
         // carts saved earlier may hold an old "Buy 2" saving; the order always uses the product's current one
-        const save = new Map((data || []).map((p) => [p.id as string, Number(p.bundle_save || 0)]));
-        setItems((prev) => prev.map((i) => (save.has(i.product_id) && save.get(i.product_id) !== Number(i.bundle_save || 0) ? { ...i, bundle_save: save.get(i.product_id) } : i)));
+        const deal = new Map((data || []).map((p) => [p.id as string, { s: Number(p.bundle_save || 0), b4: Number(p.bundle4_price || 0) || null }]));
+        setItems((prev) => prev.map((i) => {
+          const d = deal.get(i.product_id);
+          return d && (d.s !== Number(i.bundle_save || 0) || d.b4 !== (Number(i.bundle4_price || 0) || null)) ? { ...i, bundle_save: d.s, bundle4_price: d.b4 } : i;
+        }));
       }, () => {});
   }, []);
 
@@ -75,7 +78,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       const max = p.stock > 0 ? Math.max(1, Math.min(p.stock, 20)) : 20; // stock 0 = backorder, still orderable
       if (existing) {
         return prev.map((i) =>
-          i.product_id === p.id ? { ...i, quantity: Math.min(i.quantity + qty, max), stock: p.stock, price: Number(p.price), bundle_save: Number(p.bundle_save || 0), category: p.category ?? null } : i,
+          i.product_id === p.id ? { ...i, quantity: Math.min(i.quantity + qty, max), stock: p.stock, price: Number(p.price), bundle_save: Number(p.bundle_save || 0), bundle4_price: Number(p.bundle4_price || 0) || null, category: p.category ?? null } : i,
         );
       }
       return [
@@ -89,6 +92,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
           quantity: Math.min(qty, max),
           stock: p.stock,
           bundle_save: Number(p.bundle_save || 0),
+          bundle4_price: Number(p.bundle4_price || 0) || null,
           category: p.category ?? null,
         },
       ];

@@ -15,6 +15,7 @@ export interface Product {
   compare_at_price: number | null;
   stock: number;
   bundle_save?: number;
+  bundle4_price?: number | null; // price for 4 units ("Buy 3 + 1 FREE"), see lib/config.ts bundleLine()
   addon_price?: number | null; // special price when added from the order form next to another product
   components?: string[] | null;
   sale_ends_at?: string | null;
@@ -125,5 +126,6 @@ export interface CartItem {
   quantity: number;
   stock: number;
   bundle_save?: number;
+  bundle4_price?: number | null; // price for 4 units ("Buy 3 + 1 FREE"), see lib/config.ts bundleLine()
   category?: string | null;
 }

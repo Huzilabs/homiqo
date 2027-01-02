@@ -1,11 +1,12 @@
 "use client";
+import { bundleLine } from "@/lib/config";
 import { useEffect, useMemo, useState } from "react";
 import { LoaderCircle, Plus, Trash2, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { formatPrice } from "@/lib/format";
 import { PK_MOBILE_PATTERN } from "@/lib/phone";
 
-export type AdminProduct = { id: string; name: string; price: number; stock: number; bundle_save?: number | null };
+export type AdminProduct = { id: string; name: string; price: number; stock: number; bundle_save?: number | null; bundle4_price?: number | null };
 export type OrderDraft = {
   customer_name: string;
   phone: string;
@@ -68,7 +69,7 @@ export default function OrderFormModal({
   const lines = d.items.map((i) => {
     const p = byId.get(i.product_id);
     const price = Number(i.unit_price || p?.price || 0);
-    const bundle = Math.floor(i.quantity / 2) * Number(p?.bundle_save || 0);
+    const bundle = bundleLine(Number(p?.price || price), i.quantity, p?.bundle_save, p?.bundle4_price);
     return { ...i, p, price, total: price * i.quantity - bundle, bundle };
   });
   const total = lines.reduce((s, l) => s + l.total, 0);

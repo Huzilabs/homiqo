@@ -1,5 +1,5 @@
 "use client";
-import { orderable } from "@/lib/config";
+import { bundleLine, orderable } from "@/lib/config";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Minus, Plus } from "lucide-react";
@@ -22,7 +22,8 @@ export default function ProductActions({ product }: { product: Product }) {
   const soldOut = !orderable(product);
   const max = product.stock > 0 ? Math.min(product.stock, 20) : 20;
   const bundleSave = Number(product.bundle_save || 0);
-  const lineTotal = Number(product.price) * qty - Math.floor(qty / 2) * bundleSave;
+  const bundle4 = Number(product.bundle4_price || 0); // "Buy 3 + 1 FREE": price of 4
+  const lineTotal = Number(product.price) * qty - bundleLine(Number(product.price), qty, bundleSave, bundle4);
 
   useEffect(() => {
     track.viewItem(product);
@@ -90,14 +91,15 @@ export default function ProductActions({ product }: { product: Product }) {
     <>
       <div className="mt-3 flex flex-col gap-3">
         {/* Choose your deal (Buy 1 / Buy 2) — or a plain quantity stepper for products without a Buy-2 saving */}
-        {!soldOut && bundleSave > 0 && max >= 2 ? (
+        {!soldOut && (bundleSave > 0 || bundle4 > 0) && max >= 2 ? (
           <div>
             <p className="mb-2 text-[13px] font-semibold text-ink/70">Choose your deal</p>
             <div className="flex flex-col gap-2" role="radiogroup" aria-label="Choose your deal">
-              {[1, 2].map((n) => {
-                const on = (n === 1 && qty === 1) || (n === 2 && qty >= 2);
+              {[1, ...(bundleSave > 0 ? [2] : []), ...(bundle4 > 0 && max >= 4 ? [4] : [])].map((n) => {
+                const top = bundle4 > 0 && max >= 4 ? 4 : 2;
+                const on = n === 1 ? qty === 1 : n === top ? qty >= top : qty >= n && qty < top;
                 const full = Number(product.price) * n;
-                const total = full - (n === 2 ? bundleSave : 0);
+                const total = full - bundleLine(Number(product.price), n, bundleSave, bundle4);
                 return (
                   <button
                     key={n}
@@ -112,20 +114,21 @@ export default function ProductActions({ product }: { product: Product }) {
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="flex flex-wrap items-center gap-2 text-[14px] font-semibold text-ink">
-                        {n === 1 ? "Buy 1" : "Buy 2"}
-                        {n === 2 && <span className="rounded-sm bg-leaf-100 px-1.5 py-0.5 text-[11px] font-semibold text-leaf-600">Save {formatPrice(bundleSave)}</span>}
+                        {n === 1 ? "Buy 1" : n === 2 ? "Buy 2" : "Buy 3 + 1 FREE"}
+                        {n > 1 && <span className="rounded-sm bg-leaf-100 px-1.5 py-0.5 text-[11px] font-semibold text-leaf-600">Save {formatPrice(full - total)}</span>}
                       </span>
                       {n === 2 && <span className="block text-[12px] text-ink/55">Most popular</span>}
+                      {n === 4 && <span className="block text-[12px] text-ink/55">4 pieces · best value</span>}
                     </span>
                     <span className="text-right">
                       <span className="block text-[15px] font-semibold text-ink">{formatPrice(total)}</span>
-                      {n === 2 && <span className="block text-[12px] text-ink/40 line-through">{formatPrice(full)}</span>}
+                      {n > 1 && <span className="block text-[12px] text-ink/40 line-through">{formatPrice(full)}</span>}
                     </span>
                   </button>
                 );
               })}
             </div>
-            {qty > 2 && <p className="mt-2 text-[12.5px] font-medium text-accent-700">{qty} pieces · {formatPrice(lineTotal)}</p>}
+            {qty > (bundle4 > 0 && max >= 4 ? 4 : 2) && <p className="mt-2 text-[12.5px] font-medium text-accent-700">{qty} pieces · {formatPrice(lineTotal)}</p>}
           </div>
         ) : (
           !soldOut && (

@@ -46,9 +46,21 @@ export const flashDiscount = (subtotal: number, pct: number = FLASH_OFFER.pct) =
 
 export const bankDiscount = (subtotal: number) => Math.round(subtotal * BANK.discountPct / 100);
 
-/** Bundle saving: Rs `bundle_save` off for every 2 units of the same product. Keep in sync with public.place_order(). */
-export const bundleDiscount = (items: { quantity: number; bundle_save?: number }[]) =>
-  items.reduce((s, i) => s + Math.floor(i.quantity / 2) * Number(i.bundle_save || 0), 0);
+/**
+ * Multi-buy saving for one product line. Every 4 units cost `bundle4_price` when set ("Buy 3 + 1 FREE", e.g. toothbrush
+ * 4 for Rs 4,500); the units left over get Rs `bundle_save` off per pair. Keep in sync with public.place_order()
+ * (supabase/bundle4_deal.sql).
+ */
+export function bundleLine(price: number, qty: number, bundleSave?: number | null, bundle4Price?: number | null) {
+  const save2 = Number(bundleSave || 0);
+  const save4 = Number(bundle4Price || 0) > 0 ? Math.max(4 * Number(price) - Number(bundle4Price), 0) : 0;
+  if (save4 > 0) return Math.floor(qty / 4) * save4 + Math.floor((qty % 4) / 2) * save2;
+  return Math.floor(qty / 2) * save2;
+}
+
+/** Bundle saving for a list of lines. Keep in sync with public.place_order(). */
+export const bundleDiscount = (items: { price: number; quantity: number; bundle_save?: number; bundle4_price?: number | null }[]) =>
+  items.reduce((s, i) => s + bundleLine(i.price, i.quantity, i.bundle_save, i.bundle4_price), 0);
 
 export type ComboDef = { id: string; price: number; components: string[] };
 
@@ -57,7 +69,7 @@ export type ComboDef = { id: string; price: number; components: string[] };
  * first; buy-2 savings apply to the units left over.
  */
 export function cartSavings(
-  items: { product_id: string; price: number; quantity: number; bundle_save?: number }[],
+  items: { product_id: string; price: number; quantity: number; bundle_save?: number; bundle4_price?: number | null }[],
   combos: ComboDef[],
 ) {
   const qty = new Map(items.map((i) => [i.product_id, i.quantity]));
@@ -72,7 +84,7 @@ export function cartSavings(
       c.components.forEach((id) => qty.set(id, (qty.get(id) || 0) - n));
     }
   }
-  const bundle = items.reduce((s, i) => s + Math.floor((qty.get(i.product_id) || 0) / 2) * Number(i.bundle_save || 0), 0);
+  const bundle = items.reduce((s, i) => s + bundleLine(i.price, qty.get(i.product_id) || 0, i.bundle_save, i.bundle4_price), 0);
   return { combo, bundle };
 }
 
