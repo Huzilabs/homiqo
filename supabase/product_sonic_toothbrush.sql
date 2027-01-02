@@ -59,3 +59,6 @@ update products set images = array['/media/img/sonic-electric-toothbrush-x3-box.
 
 -- 2 Jan 2027 (owner): video deleted (videos = '{}', file removed from public/media/video)
 update products set videos = '{}' where slug = 'sonic-electric-toothbrush-x3';
+
+-- 2 Jan 2027 (owner: white bars): family photo made square (blurred fill), new file name
+update products set images = array_replace(images, '/media/img/sonic-electric-toothbrush-x3-family.webp', '/media/img/sonic-electric-toothbrush-x3-family-sq.webp'), updated_at = now() where slug = 'sonic-electric-toothbrush-x3';
