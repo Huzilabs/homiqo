@@ -9,7 +9,8 @@ export const ORDER_SOURCES = [
   { key: "whatsapp", label: "💬 WhatsApp" },
   { key: "abandoned", label: "🛒 Abandoned checkout" },
   { key: "unconfirmed", label: "⏳ Customer not confirmed" },
-  { key: "problems", label: "⚠ Delivery problems" },
+  { key: "problems", label: "⚠ Delivery problems (under 3 days)" },
+  { key: "old_problems", label: "⚠ Delivery problems 3+ days" },
 ] as const;
 
 export const ORDER_COURIERS = [

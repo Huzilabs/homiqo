@@ -61,6 +61,7 @@ export interface Order {
   postex_attempt_at?: string | null;
   issue_followup?: string | null; // what the admin did about a delivery problem
   issue_note?: string | null;
+  issue_since?: string | null;
   issue_updated_at?: string | null;
   call_attempts?: number;
   call_status_at?: string | null;

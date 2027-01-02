@@ -30,6 +30,7 @@ const TILE: Record<string, { label: string; dot: string }> = {
   delivered: { label: "Delivered", dot: "bg-emerald-500" },
   cancelled: { label: "Cancelled", dot: "bg-rose-500" },
   issues: { label: "Issues", dot: "bg-red-600" },
+  old_issues: { label: "Issues 3+ days", dot: "bg-red-900" },
   runzo: { label: "Runzo", dot: "bg-lime-500" },
   replacements: { label: "Replacements", dot: "bg-indigo-500" },
 };
@@ -41,6 +42,12 @@ const isIssue = (o: Order) =>
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const deliveryIssues = (qb: any) =>
   qb.not("postex_attempt_reason", "is", null).in("status", ["confirmed", "packed", "shipped"]).not("postex_status", "ilike", "return*").not("postex_status", "ilike", "delivered*");
+// Owner 2 Jan 2027: an issue open more than 3 days (issue_since, supabase/issue_since.sql) moves to "Issues 3+ days"
+const ISSUE_OLD_MS = 3 * 86400e3;
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const newIssues = (qb: any) => deliveryIssues(qb).or(`issue_since.is.null,issue_since.gte.${new Date(Date.now() - ISSUE_OLD_MS).toISOString()}`);
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+const oldIssues = (qb: any) => deliveryIssues(qb).lt("issue_since", new Date(Date.now() - ISSUE_OLD_MS).toISOString());
 
 const waNumber = (phone: string) => {
   const d = phone.replace(/\D/g, "");
@@ -72,7 +79,7 @@ export default async function AdminOrders({
 
   const productsForForm = adminProducts(supabase);
   const allProducts = await productsForForm;
-  const src = ["website", "whatsapp", "abandoned", "meta", "problems", "unconfirmed", "runzo", "replacements"].includes(srcParam || "") ? srcParam : undefined;
+  const src = ["website", "whatsapp", "abandoned", "meta", "problems", "old_problems", "unconfirmed", "runzo", "replacements"].includes(srcParam || "") ? srcParam : undefined;
   const productId = allProducts.some((p) => p.id === productParam) ? productParam : undefined;
   // date ranges in Pakistan time (UTC+5)
   const PK = 5 * 3600e3;
@@ -87,7 +94,8 @@ export default async function AdminOrders({
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const filtered = (qb: any) => {
     if (src === "meta") qb = qb.gt("offer_discount", 0);
-    else if (src === "problems") qb = deliveryIssues(qb);
+    else if (src === "problems") qb = newIssues(qb);
+    else if (src === "old_problems") qb = oldIssues(qb);
     else if (src === "runzo") qb = qb.eq("courier", "Runzo");
     else if (src === "replacements") qb = qb.not("replacement_tracking", "is", null);
     else if (src === "unconfirmed") qb = qb.eq("status", "pending").is("customer_response", null);
@@ -104,7 +112,7 @@ export default async function AdminOrders({
     return qb;
   };
   const BOARD_COLS =
-    "id, order_number, created_at, customer_name, phone, city, total, status, source, payment_method, offer_discount, courier, tracking_number, postex_status, postex_attempt_reason, replacement_tracking, call_status, call_attempts, call_note, issue_followup, issue_note, geo_lat, geo_lng, geo_accuracy";
+    "id, order_number, created_at, customer_name, phone, city, total, status, source, payment_method, offer_discount, courier, tracking_number, postex_status, postex_attempt_reason, replacement_tracking, call_status, call_attempts, call_note, issue_followup, issue_note, issue_since, geo_lat, geo_lng, geo_accuracy";
   const sel = (cols: string) => (productId ? `${cols}, order_items!inner(product_id)` : cols);
 
   const base = () => {
@@ -131,9 +139,10 @@ export default async function AdminOrders({
       })
     : query.range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1).then((r: { data: unknown[] | null; count: number | null }) => ({ ...r, totals: {} as Record<string, number> }));
 
-  const [{ count: todayCount }, { count: issueCount }, { count: runzoCount }, { count: replCount }, { data: callRows }, { data, count, totals: boardTotals }, ...statusCounts] = await Promise.all([
+  const [{ count: todayCount }, { count: issueCount }, { count: oldIssueCount }, { count: runzoCount }, { count: replCount }, { data: callRows }, { data, count, totals: boardTotals }, ...statusCounts] = await Promise.all([
     supabase.from("orders").select("id", { count: "exact", head: true }).gte("created_at", pkMidnight(0)),
-    deliveryIssues(supabase.from("orders").select("id", { count: "exact", head: true })),
+    newIssues(supabase.from("orders").select("id", { count: "exact", head: true })),
+    oldIssues(supabase.from("orders").select("id", { count: "exact", head: true })),
     supabase.from("orders").select("id", { count: "exact", head: true }).eq("courier", "Runzo").not("status", "in", "(delivered,cancelled)"),
     supabase.from("orders").select("id", { count: "exact", head: true }).not("replacement_tracking", "is", null),
     supabase.from("orders").select("call_status").not("call_status", "is", null).in("status", ["pending", "confirmed"]),
@@ -144,6 +153,7 @@ export default async function AdminOrders({
   const counts: Record<string, number> = { all: statusCounts[0].count || 0 };
   ORDER_STATUSES.forEach((s, i) => (counts[s] = statusCounts[i + 1].count || 0));
   counts.issues = issueCount || 0;
+  counts.old_issues = oldIssueCount || 0;
   counts.runzo = runzoCount || 0; // Runzo parcels still on the way
   counts.replacements = replCount || 0;
 
@@ -182,13 +192,13 @@ export default async function AdminOrders({
     return `/admin/orders${str ? `?${str}` : ""}`;
   };
 
-  const activeKey = src === "problems" && !status ? "issues" : src === "runzo" && !status ? "runzo" : src === "replacements" && !status ? "replacements" : status && TILE[status] ? status : "all";
+  const activeKey = src === "problems" && !status ? "issues" : src === "old_problems" && !status ? "old_issues" : src === "runzo" && !status ? "runzo" : src === "replacements" && !status ? "replacements" : status && TILE[status] ? status : "all";
 
-  const tabs = ["all", ...ORDER_STATUSES, "issues", "runzo", "replacements"] as string[];
+  const tabs = ["all", ...ORDER_STATUSES, "issues", "old_issues", "runzo", "replacements"] as string[];
   // the Issues tab is a filter (src=problems), the other tabs are order statuses
   const tabHref = (k: string) => {
-    if (!["issues", "runzo", "replacements"].includes(k)) return href({ status: k === "all" ? undefined : k, page: 1 }).replace(/([?&])src=(problems|runzo|replacements)&?/, "$1").replace(/[?&]$/, "");
-    const sp = new URLSearchParams({ src: k === "issues" ? "problems" : k });
+    if (!["issues", "old_issues", "runzo", "replacements"].includes(k)) return href({ status: k === "all" ? undefined : k, page: 1 }).replace(/([?&])src=(problems|old_problems|runzo|replacements)&?/, "$1").replace(/[?&]$/, "");
+    const sp = new URLSearchParams({ src: k === "issues" ? "problems" : k === "old_issues" ? "old_problems" : k });
     if (q) sp.set("q", q);
     return `/admin/orders?${sp.toString()}`;
   };
@@ -225,13 +235,13 @@ export default async function AdminOrders({
                 key={k}
                 href={tabHref(k)}
                 className={`-mb-px flex shrink-0 items-center gap-1.5 border-b-2 px-3 py-3 text-[13px] font-medium transition ${
-                  activeKey === k ? (k === "issues" ? "border-red-600 text-red-700" : "border-gray-900 text-gray-900") : k === "issues" && counts.issues > 0 ? "border-transparent text-red-600 hover:text-red-700" : "border-transparent text-gray-500 hover:text-gray-900"
+                  activeKey === k ? (k === "issues" || k === "old_issues" ? "border-red-600 text-red-700" : "border-gray-900 text-gray-900") : (k === "issues" || k === "old_issues") && counts[k] > 0 ? "border-transparent text-red-600 hover:text-red-700" : "border-transparent text-gray-500 hover:text-gray-900"
                 }`}
               >
                 {k !== "all" && <span className={`h-1.5 w-1.5 rounded-full ${TILE[k].dot}`} />}
                 {TILE[k].label}
                 <span className={`rounded-md px-1.5 py-0.5 text-[11px] tabular-nums ${
-                  k === "issues" && counts.issues > 0 ? "bg-red-600 text-white" : activeKey === k ? "bg-gray-900 text-white" : "bg-gray-100 text-gray-600"
+                  (k === "issues" || k === "old_issues") && counts[k] > 0 ? (k === "old_issues" ? "bg-red-900 text-white" : "bg-red-600 text-white") : activeKey === k ? "bg-gray-900 text-white" : "bg-gray-100 text-gray-600"
                 }`}>{counts[k]}</span>
               </Link>
             ))}
@@ -296,7 +306,7 @@ export default async function AdminOrders({
                       </div>
                       <p className="text-xs text-gray-500"><a href={`tel:${o.phone}`} className="tabular-nums text-gray-700 hover:underline">{o.phone}</a> · {o.city}</p>
                       <OrderBadges o={o} flags={risk.get(o.id)} />
-                      {isIssue(o) && <IssueFollowUp key={`${o.id}-${o.issue_followup}-${o.issue_note}`} id={o.id} status={o.status} value={o.issue_followup} note={o.issue_note} />}
+                      {isIssue(o) && <IssueFollowUp key={`${o.id}-${o.issue_followup}-${o.issue_note}`} id={o.id} status={o.status} value={o.issue_followup} note={o.issue_note} since={o.issue_since} />}
                     </td>
                     <td className="whitespace-nowrap px-3 py-2.5 text-right font-medium tabular-nums text-gray-900">
                       {formatPrice(o.total)}
@@ -352,7 +362,7 @@ export default async function AdminOrders({
                     </div>
                     <p className="mt-0.5 truncate text-xs text-gray-500">{it.names}</p>
                     <OrderBadges o={o} flags={risk.get(o.id)} />
-                      {isIssue(o) && <IssueFollowUp key={`${o.id}-${o.issue_followup}-${o.issue_note}`} id={o.id} status={o.status} value={o.issue_followup} note={o.issue_note} />}
+                      {isIssue(o) && <IssueFollowUp key={`${o.id}-${o.issue_followup}-${o.issue_note}`} id={o.id} status={o.status} value={o.issue_followup} note={o.issue_note} since={o.issue_since} />}
                     <div className="mt-2 flex items-center justify-between gap-2">
                       <span className="flex min-w-0 flex-wrap items-center gap-1.5">
                         <OrderStatusSelect id={o.id} orderNumber={o.order_number} status={o.status} courier={o.courier} trackingNumber={o.tracking_number} />

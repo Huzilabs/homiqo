@@ -130,7 +130,7 @@ export default async function AdminOrderDetail({ params }: { params: Promise<{ i
       {o.postex_attempt_reason && deliveringNow && (
         <div className="border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900">
           <b>⚠ Delivery problem:</b> {o.postex_attempt_reason}{o.postex_attempt_at ? ` (${formatDate(o.postex_attempt_at)})` : ""}. Call the customer now, then ask the courier to re-attempt so the parcel doesn&apos;t come back.
-          <IssueFollowUp key={`${o.issue_followup}-${o.issue_note}`} id={o.id} status={o.status} value={o.issue_followup} note={o.issue_note} />
+          <IssueFollowUp key={`${o.issue_followup}-${o.issue_note}`} id={o.id} status={o.status} value={o.issue_followup} note={o.issue_note} since={o.issue_since} />
         </div>
       )}
       <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
