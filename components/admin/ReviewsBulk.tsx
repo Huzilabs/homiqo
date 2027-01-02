@@ -1,4 +1,5 @@
 "use client";
+import { refreshStore } from "@/lib/refresh-store";
 import { createContext, useContext, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, LoaderCircle, X } from "lucide-react";
@@ -26,7 +27,7 @@ export function ReviewsSelection({ ids, status, children }: { ids: string[]; sta
     setBusy(false);
     if (error) return setError(error.message);
     setPicked(new Set());
-    fetch("/api/revalidate", { method: "POST" }).catch(() => {}); // refresh product pages
+    void refreshStore(); // refresh product pages
     router.refresh();
   }
 

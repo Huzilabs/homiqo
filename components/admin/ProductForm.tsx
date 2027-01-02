@@ -1,4 +1,5 @@
 "use client";
+import { refreshStore } from "@/lib/refresh-store";
 import Image from "next/image";
 import Link from "@/components/admin/AdminLink";
 import { useRouter } from "next/navigation";
@@ -14,7 +15,6 @@ const MAX_IMAGE_MB = 8;
 const MAX_VIDEO_MB = 50; // Supabase free plan per-file limit
 
 /** Tell the storefront cache that products changed, so customers see edits immediately. */
-const refreshStore = () => fetch("/api/revalidate", { method: "POST" }).catch(() => {});
 
 export default function ProductForm({ product, categories, cost }: { product?: Product; categories: string[]; cost?: number | null }) {
   const router = useRouter();

@@ -1,4 +1,5 @@
 "use client";
+import { refreshStore } from "@/lib/refresh-store";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Check, LoaderCircle, Trash2, X } from "lucide-react";
@@ -20,7 +21,7 @@ export default function ReviewActions({ id, status }: { id: string; status: stri
         : await sb.from("reviews").update({ status: action, approved_at: action === "approved" ? new Date().toISOString() : null }).eq("id", id);
     setBusy(false);
     if (error) return setError(error.message);
-    fetch("/api/revalidate", { method: "POST" }).catch(() => {}); // update product pages + Google stars
+    void refreshStore(); // update product pages + Google stars
     router.refresh();
   }
 

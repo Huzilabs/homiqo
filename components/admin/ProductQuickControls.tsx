@@ -1,4 +1,5 @@
 "use client";
+import { refreshStore } from "@/lib/refresh-store";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { LoaderCircle } from "lucide-react";
@@ -38,7 +39,7 @@ export default function ProductQuickControls({
       setError(error.message);
       return;
     }
-    fetch("/api/revalidate", { method: "POST" }).catch(() => {}); // refresh the storefront cache
+    void refreshStore(); // refresh the storefront cache
     router.refresh();
   }
 
