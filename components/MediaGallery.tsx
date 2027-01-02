@@ -26,6 +26,7 @@ export default function MediaGallery({ name, images, videos, productId, badge, f
       ];
   const [index, setIndex] = useState(0);
   const [videoReady, setVideoReady] = useState(false);
+  const [playingUrl, setPlayingUrl] = useState<string | null>(null); // video that has actually started showing frames
   useEffect(() => {
     if (!fileVideo) return;
     const start = () => setTimeout(() => setVideoReady(true), 800);
@@ -89,7 +90,15 @@ export default function MediaGallery({ name, images, videos, productId, badge, f
           ) : index === 0 && fileVideo && !videoReady ? (
             <ProductImage src={images[0]} alt={name} priority sizes="(max-width:1024px) 100vw, 50vw" />
           ) : (
-            <video key={current.url} src={current.url} poster={images[0]} autoPlay muted loop={media.length < 2} playsInline controls onEnded={() => media.length > 1 && go(1)} onPlay={() => { if (!videoSent[current.url]) { videoSent[current.url] = true; sendVisitEvent("video_play", { pid: productId }); } }} className="absolute inset-0 h-full w-full bg-black object-cover" />
+            <>
+              {/* the photo stays on screen until the video really plays — no black box / loading spinner (owner, 2 Jan 2027) */}
+              <video key={current.url} src={current.url} poster={images[0]} autoPlay muted loop={media.length < 2} playsInline controls={playingUrl === current.url} preload="auto" onPlaying={() => setPlayingUrl(current.url)} onEnded={() => media.length > 1 && go(1)} onPlay={() => { if (!videoSent[current.url]) { videoSent[current.url] = true; sendVisitEvent("video_play", { pid: productId }); } }} className={`absolute inset-0 h-full w-full bg-black object-cover transition-opacity duration-300 ${playingUrl === current.url ? "opacity-100" : "opacity-0"}`} />
+              {playingUrl !== current.url && images[0] && (
+                <div className="pointer-events-none absolute inset-0">
+                  <ProductImage src={images[0]} alt={name} priority={index === 0} sizes="(max-width:1024px) 100vw, 50vw" />
+                </div>
+              )}
+            </>
           )
         )}
         {badge && (
