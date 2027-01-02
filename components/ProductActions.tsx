@@ -91,7 +91,7 @@ export default function ProductActions({ product }: { product: Product }) {
     const onPick = (e: Event) => {
       const n = Number((e as CustomEvent).detail) || 4;
       setQty(Math.min(n, max));
-      document.getElementById("deal-picker")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      (document.getElementById(`deal-${n}`) || document.getElementById("deal-picker"))?.scrollIntoView({ behavior: "smooth", block: "center" });
     };
     window.addEventListener(PICK_DEAL_EVENT, onPick);
     return () => window.removeEventListener(PICK_DEAL_EVENT, onPick);
@@ -114,6 +114,7 @@ export default function ProductActions({ product }: { product: Product }) {
                 return (
                   <button
                     key={n}
+                    id={`deal-${n}`}
                     type="button"
                     role="radio"
                     aria-checked={on}
