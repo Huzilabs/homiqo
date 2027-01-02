@@ -53,3 +53,6 @@ update products set images = array['/media/img/sonic-electric-toothbrush-x3-hero
 
 -- 2 Jan 2027 (owner): Buy 2 = Rs 3,000 (price is now Rs 1,799, so bundle_save = 2 x 1799 - 3000 = 598)
 update products set bundle_save = price * 2 - 3000 where slug = 'sonic-electric-toothbrush-x3';
+
+-- 2 Jan 2027 (owner): two designed photos (box + 3 colours, family heads) first; owner's hero/colours put back
+update products set images = array['/media/img/sonic-electric-toothbrush-x3-box.webp','/media/img/sonic-electric-toothbrush-x3-family.webp','/media/img/sonic-electric-toothbrush-x3-hero.webp','/media/img/sonic-electric-toothbrush-x3-colours.webp','/media/img/sonic-electric-toothbrush-x3-main.webp','/media/img/sonic-electric-toothbrush-x3-features.webp'], updated_at = now() where slug = 'sonic-electric-toothbrush-x3';
