@@ -91,8 +91,9 @@ export default function MediaGallery({ name, images, videos, productId, badge, f
             <ProductImage src={images[0]} alt={name} priority sizes="(max-width:1024px) 100vw, 50vw" />
           ) : (
             <>
-              {/* the photo stays on screen until the video really plays — no black box / loading spinner (owner, 2 Jan 2027) */}
-              <video key={current.url} src={current.url} poster={images[0]} autoPlay muted loop={media.length < 2} playsInline controls={playingUrl === current.url} preload="auto" onPlaying={() => setPlayingUrl(current.url)} onEnded={() => media.length > 1 && go(1)} onPlay={() => { if (!videoSent[current.url]) { videoSent[current.url] = true; sendVisitEvent("video_play", { pid: productId }); } }} className={`absolute inset-0 h-full w-full bg-black object-cover transition-opacity duration-300 ${playingUrl === current.url ? "opacity-100" : "opacity-0"}`} />
+              {/* the photo stays on screen until the video really plays — no black box / loading spinner (owner, 2 Jan 2027).
+                  No native controls: iPhone Safari lays a grey bar + haze over the picture (tap = pause / play) */}
+              <video key={current.url} src={current.url} poster={images[0]} autoPlay muted loop={media.length < 2} playsInline disablePictureInPicture controlsList="nodownload nofullscreen noremoteplayback" preload="auto" onClick={(e) => { const v = e.currentTarget; if (v.paused) void v.play(); else v.pause(); }} onPlaying={() => setPlayingUrl(current.url)} onEnded={() => media.length > 1 && go(1)} onPlay={() => { if (!videoSent[current.url]) { videoSent[current.url] = true; sendVisitEvent("video_play", { pid: productId }); } }} className={`absolute inset-0 h-full w-full bg-black object-cover transition-opacity duration-300 ${playingUrl === current.url ? "opacity-100" : "opacity-0"}`} />
               {playingUrl !== current.url && images[0] && (
                 <div className="pointer-events-none absolute inset-0">
                   <ProductImage src={images[0]} alt={name} priority={index === 0} sizes="(max-width:1024px) 100vw, 50vw" />
