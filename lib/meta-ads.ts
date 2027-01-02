@@ -6,7 +6,8 @@ const VERSION = process.env.META_API_VERSION || "v23.0";
 const TOKEN = process.env.META_ACCESS_TOKEN;
 const ACCOUNT = (process.env.META_AD_ACCOUNT_ID || "").replace(/^act_/, "");
 
-export const metaAdsConfigured = () => Boolean(TOKEN && ACCOUNT);
+/** Always on: without env vars the numbers come through the admin-only rpc admin_meta_insights (vault token). */
+export const metaAdsConfigured = () => true;
 
 type Action = { action_type: string; value: string };
 interface RawRow {
@@ -82,6 +83,14 @@ function parse(r: RawRow): AdMetrics {
 const FIELDS = "spend,impressions,reach,clicks,inline_link_clicks,ctr,cpc,cpm,frequency,actions,action_values";
 
 async function insights(params: Record<string, string>): Promise<RawRow[]> {
+  if (!(TOKEN && ACCOUNT)) {
+    // Cloudflare (since Dec 2026): the token lives in the Supabase vault; supabase/meta_insights_rpc.sql
+    const { createClient } = await import("@/lib/supabase/server");
+    const { data, error } = await (await createClient()).rpc("admin_meta_insights", { p_params: params });
+    if (error) throw new Error(error.message);
+    if (data?.error) throw new Error(data.error);
+    return (data?.data || []) as RawRow[];
+  }
   const url = new URL(`${process.env.META_GRAPH_BASE || "https://graph.facebook.com"}/${VERSION}/act_${ACCOUNT}/insights`);
   Object.entries({ ...params, access_token: TOKEN! }).forEach(([k, v]) => url.searchParams.set(k, v));
   const res = await fetch(url, { next: { revalidate: 300 } });

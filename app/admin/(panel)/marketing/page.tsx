@@ -96,7 +96,7 @@ export default async function MarketingPage({ searchParams }: { searchParams: Pr
       {adsError && (
         <div className="border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">
           <b>Meta Ads error:</b> {adsError}
-          <p className="mt-1 text-rose-700">Check that META_ACCESS_TOKEN is valid (tokens can expire) and has the <code>ads_read</code> permission for this ad account.</p>
+          <p className="mt-1 text-rose-700">Check that the Meta token in the Supabase vault (<code>meta_ads_token</code>) is still valid (tokens can expire) and has the <code>ads_read</code> permission for this ad account.</p>
         </div>
       )}
 
