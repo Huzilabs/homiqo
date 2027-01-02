@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/client";
 import type { CartItem, Product } from "./types";
 import { cartSavings, shippingFor, type ComboDef } from "./config";
 import { track } from "./analytics";
+import { startOffer } from "./flash";
 
 const KEY = "homecart.cart.v1";
 
@@ -93,6 +94,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       ];
     });
     track.addToCart(p, qty);
+    void startOffer("cart"); // extra 10% if they order within 1 minute
     if (openDrawer) setDrawerOpen(true);
   }, []);
 

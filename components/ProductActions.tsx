@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { Minus, Plus } from "lucide-react";
 import { useCart } from "@/lib/cart";
 import { track } from "@/lib/analytics";
+import { startOffer } from "@/lib/flash";
 import { sendVisitEvent } from "@/lib/visits";
 import { formatPrice } from "@/lib/format";
 import type { Product } from "@/lib/types";
@@ -70,6 +71,7 @@ export default function ProductActions({ product }: { product: Product }) {
     // 50/50 test: half of visitors order in a form on this page, half go to the checkout page
     if (quickOrderVariant() === "sheet") {
       track.addToCart(product, qty);
+      void startOffer("cart"); // extra 10% if they order within 1 minute
       setQuick(true);
       return;
     }

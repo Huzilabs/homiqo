@@ -284,7 +284,7 @@ export default async function AdminOrders({
                     <td className="py-2.5 pl-4"><RowCheckbox id={o.id} label={o.order_number} /></td>
                     <td className="whitespace-nowrap px-3 py-2.5">
                       <Link href={`/admin/orders/${o.id}`} className="font-semibold text-gray-900 hover:underline">{o.order_number}</Link>
-                      {Number(o.offer_discount || 0) > 0 && <span className="ml-1.5 align-middle text-[11px]" title="Meta offer">⚡</span>}
+                      {Number(o.offer_discount || 0) > 0 && <span className="ml-1.5 align-middle text-[11px]" title="Timed offer (Meta 5% or cart/exit 10%)">⚡</span>}
                       {o.source === "whatsapp" && <span className="ml-1 align-middle text-[11px]" title="WhatsApp order">💬</span>}
                       <p className="text-xs text-gray-500">{t.date}, {t.time}</p>
                     </td>

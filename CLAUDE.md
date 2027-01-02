@@ -34,7 +34,8 @@ Pakistani cash-on-delivery store **homiqoofficial.site** (Electric Coffee Beater
 ## Marketing
 - Meta ad account **1469400392041921** (PKR). Meta Ads connector (mcp.facebook.com/ads) may be connected; otherwise read Graph API via SQL `http_get` with the vault token.
 - Live campaigns: "Coffee Beater & Milk Frother | Sales | 3 Ad Sets | Rs 800 each" and "Nebulizer | Sales | 3 Ad Sets | 13 Nov" (only Ad Set 3 Broad active).
-- Meta-ad visitors get a popup after 10 s: extra **5%** off if they order within 2 min (`FLASH_OFFER` in `lib/config.ts`, DB `place_order` uses 0.05). Test link: `/product/<slug>?offer=test`.
+- Meta-ad visitors get a popup after 10 s: extra **5%** off if they order within 2 min (`FLASH_OFFER` in `lib/config.ts`). Test link: `/product/<slug>?offer=test`.
+- **Extra 10% offers (2 Jan 2027)**: add to cart / Buy now → 10% if the order is placed within 1 minute (`CART_OFFER`); trying to leave a product/cart/checkout page (desktop mouse to the top, phone back button) → "Wait! Don't go" popup with 10% for 3 minutes (`EXIT_OFFER`, `components/ExitIntentOffer.tsx`). Once per browser each, no stacking (one `flash_offers` row per order; `flash_offers.pct` 5 or 10, used by `place_order`; server allows 1 min grace). Notes: `supabase/cart_exit_offer.sql`. `offer_discount > 0` now means any timed offer, not only Meta.
 - Buy now = order form sheet on the product page (won the A/B test; `lib/ab.ts`).
 - Site analytics: browser → Supabase rpc `track_event` (no Vercel function; `supabase/track_event.sql`) → `analytics_events` table (pageview, view_item, begin_checkout, purchase, engaged_10s, scroll_50, video_play, checkout_error).
 

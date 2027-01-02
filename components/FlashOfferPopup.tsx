@@ -2,9 +2,9 @@
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { X, Zap } from "lucide-react";
-import { FLASH_OFFER, flashDiscount } from "@/lib/config";
+import { flashDiscount } from "@/lib/config";
 import { formatPrice } from "@/lib/format";
-import { mmss, useFlashOffer } from "@/lib/flash";
+import { mmss, offerPct, useFlashOffer } from "@/lib/flash";
 import { FLASH_POPUP_EVENT } from "./FlashOfferInit";
 
 export const BUY_NOW_EVENT = "hq:buy-now";
@@ -44,6 +44,8 @@ export default function FlashOfferPopup() {
   };
 
   const left = mmss(msLeft).split(":");
+  const pct = offerPct(offer);
+  const exit = offer.source === "exit"; // "don't leave" offer
   return (
     <div className="fixed inset-0 z-[70] flex items-center justify-center bg-ink/60 p-5 backdrop-blur-[2px]" onClick={close} role="presentation">
       <div
@@ -57,14 +59,15 @@ export default function FlashOfferPopup() {
 
         <div className="bg-gradient-to-br from-accent-500 to-accent-700 px-6 pb-6 pt-7 text-center text-white">
           <span className="inline-flex items-center gap-1 rounded-full bg-white/20 px-3 py-1 text-[10px] font-bold uppercase tracking-[.18em]">
-            <Zap className="h-3 w-3 fill-current" /> Only for you
+            <Zap className="h-3 w-3 fill-current" /> {exit ? "Wait! Don't go" : "Only for you"}
           </span>
-          <p className="mt-3 text-[34px] font-extrabold leading-none">Extra {FLASH_OFFER.pct}% OFF</p>
+          {exit && <p className="mt-3 text-[15px] font-semibold text-white/90">Here&apos;s a special gift for you 🎁</p>}
+          <p className="mt-3 text-[34px] font-extrabold leading-none">Extra {pct}% OFF</p>
           {price > 0 && (
             <div className="mx-auto mt-3 inline-flex items-baseline gap-2 rounded-xl bg-white/15 px-4 py-2">
               <s className="text-[15px] font-semibold text-white/70">{formatPrice(price)}</s>
-              <span className="text-[26px] font-extrabold leading-none">{formatPrice(price - flashDiscount(price))}</span>
-              <span className="rounded bg-white px-1.5 py-0.5 text-[11px] font-bold text-accent-700">Save {formatPrice(flashDiscount(price))}</span>
+              <span className="text-[26px] font-extrabold leading-none">{formatPrice(price - flashDiscount(price, pct))}</span>
+              <span className="rounded bg-white px-1.5 py-0.5 text-[11px] font-bold text-accent-700">Save {formatPrice(flashDiscount(price, pct))}</span>
             </div>
           )}
           <p className="mt-2 text-[13px] text-white/85">if you place your order within</p>

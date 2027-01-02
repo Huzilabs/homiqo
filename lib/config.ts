@@ -38,7 +38,11 @@ export const BANK = {
 /** Meta-ad visitor offer: reach checkout within 2 minutes of arriving → extra 5% off, locked in for 30 minutes to finish the order.
  *  Keep in sync with start_flash_offer() / claim_flash_offer() / place_order(). */
 export const FLASH_OFFER = { reachMinutes: 2, completeMinutes: 30, pct: 5 };
-export const flashDiscount = (subtotal: number) => Math.round(subtotal * FLASH_OFFER.pct / 100);
+/** Extra 10% for visitors who add to cart and order within 1 minute, and for visitors who try to leave (3 minutes).
+ *  Once per browser each; set in start_flash_offer() (supabase/cart_exit_offer.sql). */
+export const CART_OFFER = { pct: 10, seconds: 60 };
+export const EXIT_OFFER = { pct: 10, minutes: 3 };
+export const flashDiscount = (subtotal: number, pct: number = FLASH_OFFER.pct) => Math.round(subtotal * pct / 100);
 
 export const bankDiscount = (subtotal: number) => Math.round(subtotal * BANK.discountPct / 100);
 

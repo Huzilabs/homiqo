@@ -11,8 +11,8 @@ const ShareLocation = lazy(loadLocation);
 const looksThin = (a: string) => loadLocation().then((m) => m.addressLooksThin(a), () => false);
 import { track } from "@/lib/analytics";
 import { formatPrice } from "@/lib/format";
-import { FLASH_OFFER, STORE, flashDiscount, shippingFor } from "@/lib/config";
-import { claimFlash, markFlashUsed, mmss, useFlashOffer } from "@/lib/flash";
+import { STORE, flashDiscount, shippingFor } from "@/lib/config";
+import { claimFlash, markFlashUsed, mmss, offerActive, offerPct, useFlashOffer } from "@/lib/flash";
 import { createClient } from "@/lib/supabase/client";
 import { clearLead, saveLead } from "@/lib/checkout-lead";
 import { isPkMobile, normalizePkMobile } from "@/lib/phone";
@@ -68,7 +68,7 @@ export default function QuickOrder({ product, initialQty, onClose }: { product: 
   const addonPrice = chosen.reduce((s, p) => s + unitOf(p), 0);
   const subtotal = price * qty + addonPrice;
   const bundle = Math.floor(qty / 2) * bundleSave;
-  const offerDiscount = offer?.claimed ? flashDiscount(subtotal) : 0;
+  const offerDiscount = offerActive(offer) ? flashDiscount(subtotal, offerPct(offer)) : 0;
   const shipping = shippingFor([product.category, ...chosen.map((p) => p.category)]);
   const total = subtotal - bundle - offerDiscount + shipping;
   const item: CartItem = { product_id: product.id, slug: product.slug, name: product.name, price, image: product.images[0] || null, quantity: qty, stock: product.stock, bundle_save: bundleSave, category: product.category };
@@ -178,7 +178,7 @@ export default function QuickOrder({ product, initialQty, onClose }: { product: 
     }
     customer.phone = normalizePkMobile(customer.phone);
     customer.payment_method = "cod";
-    if (offer?.claimed) customer.flash_offer = offer.id;
+    if (offer && offerActive(offer)) customer.flash_offer = offer.id;
     const typed = norm(customer.city);
     const match = cities.find((c) => norm(c) === typed) || (typed.length >= 4 ? cities.find((c) => norm(c).startsWith(typed) || typed.startsWith(norm(c))) : undefined);
     customer.city = match || titleCase(customer.city);
@@ -265,7 +265,7 @@ export default function QuickOrder({ product, initialQty, onClose }: { product: 
               </div>
             )}
             {offerDiscount > 0 && (
-              <p className="bg-accent-50 px-3 py-2 text-sm text-accent-700">⚡ Extra {FLASH_OFFER.pct}% off applied (−{formatPrice(offerDiscount)}) · {mmss(msLeft)} left</p>
+              <p className="bg-accent-50 px-3 py-2 text-sm text-accent-700">⚡ Extra {offerPct(offer)}% off applied (−{formatPrice(offerDiscount)}) · {mmss(msLeft)} left</p>
             )}
 
             {already && (

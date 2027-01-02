@@ -14,8 +14,8 @@ const looksThin = (a: string) => loadLocation().then((m) => m.addressLooksThin(a
 import { useCart } from "@/lib/cart";
 import { track } from "@/lib/analytics";
 import { formatPrice } from "@/lib/format";
-import { BANK, FLASH_OFFER, STORE, bankDiscount, flashDiscount } from "@/lib/config";
-import { claimFlash, markFlashUsed, mmss, useFlashOffer } from "@/lib/flash";
+import { BANK, STORE, bankDiscount, flashDiscount } from "@/lib/config";
+import { claimFlash, markFlashUsed, mmss, offerActive, offerPct, useFlashOffer } from "@/lib/flash";
 import { createClient } from "@/lib/supabase/client";
 import { clearLead, saveLead } from "@/lib/checkout-lead";
 import { PK_MOBILE_PATTERN } from "@/lib/phone";
@@ -37,7 +37,7 @@ export default function CheckoutPage() {
   useEffect(() => {
     claimFlash(); // reached checkout: lock the Meta offer in if still within the 2 minutes
   }, []);
-  const offerDiscount = offer?.claimed ? flashDiscount(subtotal) : 0;
+  const offerDiscount = offerActive(offer) ? flashDiscount(subtotal, offerPct(offer)) : 0;
   const discount = (isBank ? bankDiscount(subtotal) : 0) + offerDiscount + bundle + combo;
   const shipping = codShipping;
   const total = subtotal - discount + shipping;
@@ -96,7 +96,7 @@ export default function CheckoutPage() {
       return;
     }
     customer.payment_method = payment;
-    if (offer?.claimed) customer.flash_offer = offer.id;
+    if (offer && offerActive(offer)) customer.flash_offer = offer.id;
     // Use the courier's spelling of the city when we can match it — but never block the order over it
     // (admin can pick the PostEx city when confirming)
     const norm = (v: string) => v.toLowerCase().replace(/[^a-z]/g, "");
@@ -289,7 +289,7 @@ export default function CheckoutPage() {
             {isBank && <div className="flex justify-between text-leaf-600"><dt>Bank transfer discount ({BANK.discountPct}%)</dt><dd>−{formatPrice(bankDiscount(subtotal))}</dd></div>}
             {offerDiscount > 0 && (
               <div className="flex justify-between text-accent-700">
-                <dt>Special offer ({FLASH_OFFER.pct}%) · <span className="tabular-nums">{mmss(msLeft)}</span> left</dt>
+                <dt>Special offer ({offerPct(offer)}%) · <span className="tabular-nums">{mmss(msLeft)}</span> left</dt>
                 <dd>−{formatPrice(offerDiscount)}</dd>
               </div>
             )}
