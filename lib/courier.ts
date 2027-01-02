@@ -7,7 +7,7 @@ export const isLahore = (city?: string | null) => /^(lahore|lhr)\b/i.test((city 
  *  Bahria Town (Maraka) · Bahria Orchard. Keep in step with public.runzo_zone() (supabase/runzo_zone.sql). */
 export const RUNZO_RING: [number, number][] = [
   [31.735, 74.275], [31.605, 74.505], [31.455, 74.545], [31.4, 74.47],
-  [31.355, 74.375], [31.295, 74.2], [31.383, 74.145], [31.64, 74.23],
+  [31.355, 74.375], [31.295, 74.2], [31.285, 74.15], [31.383, 74.145], [31.64, 74.23],
 ];
 export const OUTSIDE_RUNZO = /\b(muridke|sheikhupura|sheikupura|shekhupura|sharaqpur|sharakpur|kasur|qasur|pattoki|chunian|manga mandi|waga|wagah|wagha|jamber|bhai pheru|phool ?nagar|kot radha kishan|nankana|narang mandi|lalyani|raiwind)\b(?!\s*(road|rd)\b)/i;
 /** Runzo's second city (supabase/runzo_faisalabad.sql). Owner 24 Dec 2026: every Faisalabad order goes to Runzo directly. */
